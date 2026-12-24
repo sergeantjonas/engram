@@ -23,35 +23,48 @@ the wrong one; nothing an ingest reported can be deleted through the API.
 **Webhooks are an optimization, not the source of truth.** Plex does not always
 emit a clean playback-stop (app killed, network drop, server restart), so a
 push-only design silently loses episodes. Tautulli's webhook gives freshness; a
-nightly pull of its history gives correctness. Ingest is idempotent on
+nightly walk of the Plex library gives correctness. Ingest is idempotent on
 `(source, source_event_id)`, so reconciliation is free to re-run.
 
-**Metadata is cached locally.** Posters, titles, runtimes and air dates come
-from TMDB and are stored here. The moment the UI has to ask Plex for a poster,
-the dependency this project exists to remove is back.
+**Metadata is cached locally.** Titles, runtimes, air dates and poster paths come
+from TMDB and are stored here; the images load from TMDB's CDN. The moment the UI
+has to ask Plex for a poster, the dependency this project exists to remove is back.
 
 ## Architecture
 
-```
-Tautulli webhook  ─┐
-Tautulli history  ─┼─→ normalize → watch_event (append-only) ─→ watch_state
-Plex history dump ─┘        ↑                                      ↓
-                          TMDB ──────────────────────────────→ read model
+```mermaid
+flowchart LR
+  tautulli[Tautulli] -->|webhook| api["apps/api"]
+  sonarr[Sonarr] -->|webhook| api
+  walker["engram-walker<br/>nightly Plex library walk"] --> api
+  owner["The owner, by hand"] --> web["apps/web"] --> api
+  tmdb[TMDB] -->|metadata| api
+
+  api --> events[("watch_event<br/>append-only")] --> state["watch_state<br/>a view"]
+  api --> library[("library_event,<br/>library_episode")] --> alert[("alert")] --> hub["notify.vyoh.gg<br/>to Discord"]
 ```
 
-- `apps/api` — Fastify. Webhook receiver, reconcile job, TMDB enrichment,
-  Plex write-back.
+Plays and library changes are pushed to the API. It never connects to Plex,
+Tautulli or Sonarr, and it writes nothing back to them. Plex's own history came
+in once, from a dump.
+
+- `apps/api` — Fastify. The Tautulli and Sonarr webhooks, the library ingest
+  route, the owner's own marks, TMDB enrichment and episode alerts.
 - `apps/web` — Vite + React SPA. TanStack Router and Query, Tailwind with Radix
   primitives.
 - `packages/shared` — types and the GUID normalizer, shared by both.
-- `tools/` — one-shot scripts. Currently the Plex history archiver.
+- `tools/` — the library walker, which runs nightly beside Plex as the
+  `engram-walker` image, and one-shot scripts: the Plex history archiver and the
+  id resolver.
+- `ops/` and `deploy/` — backup, backfill and heartbeat scripts, with the nginx
+  and systemd files that run them.
 
 ### Why Fastify and not NestJS
 
 The author's other project, `vyoh.gg`, is NestJS + Prisma, and this one
-deliberately is not. Engram has one user and a surface measured in single-digit
-routes; `buildApp({ config, db, tmdb, github })` is the entire dependency graph,
-which is a thing to read rather than a container to configure. The API's whole
+deliberately is not. Engram has one user and fewer than thirty routes;
+`buildApp({ config, db, tmdb, github })` is the entire dependency graph, which is
+a thing to read rather than a container to configure. The API's whole
 runtime dependency list is `fastify`, `drizzle-orm`, `postgres`, `zod` and the
 shared package — no decorators, no `reflect-metadata`, nothing between the
 request and the function that answers it.
@@ -65,8 +78,13 @@ projects would have avoided that; the smaller surface was judged worth it.
 
 ## Status
 
-Early. The history archiver works, and the API has identity, ingest, a manual
-write path and owner-only authentication. The web app is not built yet.
+Live at <https://engram.vyoh.gg> since 2026-09-21. Plays arrive on their own, and
+a recently aired episode of a followed show sends a Discord alert when it lands. The web app has the wall,
+title pages, a year view, search and add, and the owner's settings with an export.
+
+CI builds the images. `scripts/deploy.sh` puts the API and the web app on the VPS,
+and `scripts/deploy-walker.sh` puts the walker on the host beside Plex. The
+account is in [go-live.md](docs/working-notes/go-live.md).
 
 ## Getting started
 
@@ -96,10 +114,12 @@ are strict, so a collision fails loudly instead of quietly breaking CORS.
 Use `localhost` for both, not `127.0.0.1`: the session cookie is host-only in
 development, and the registered callback URL names `localhost`.
 
-The record reads without a session: `GET /titles` and `GET /titles/:id` answer
-anyone, so a bare `curl` gets the wall and any title page on it. Everything that
-writes needs an owner session, and so does `GET /search`, which spends the TMDB
-key. The two open reads answer the owner more fully than a stranger — excluded
+The record reads without a session: the wall, a title and its activity, the
+history, what is next and what is playing answer anyone, so a bare `curl` of
+`GET /titles` gets the wall. The owner's writes need an owner session, and so do
+the export and `GET /search`, which spends the TMDB key. Tautulli, Sonarr and the
+library walk each present a shared secret instead. `GET /titles` and
+`GET /titles/:id` answer the owner more fully than a stranger — excluded
 titles and the notes on a hole are the owner's alone. Sign in from the SPA's
 header, or by opening `http://localhost:2012/auth/github/login` in a browser.
 

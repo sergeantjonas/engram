@@ -5,7 +5,8 @@ walk, the claim-grain rule, owner-only ingest and the measured Tautulli
 payload, 2026-09-27 with where the nightly walk runs, and 2026-09-29 with
 what the slot's units had to work around. Owner-only ingest, the whole
 Tautulli path, the walk's ingest route and its image and units are built
-rather than planned; the units are not installed yet. Read before chunk 4.
+rather than planned, and the slot has walked nightly since 2026-09-29. Read
+before changing ingest code.
 
 ## Sources
 
@@ -242,7 +243,7 @@ And on 2026-09-29, while writing the units:
 - systemd is 249 and takes a timezone in `OnCalendar`, and the rootless
   daemon (24.0.2) runs a container read-only, with every capability dropped
   and `--init`. A real walk under those flags, run from the laptop, arrived
-  whole; the slot itself has only run another image with them so far.
+  whole, and the slot's first walk under them ran on 2026-09-29.
 
 ## Whose history this is
 

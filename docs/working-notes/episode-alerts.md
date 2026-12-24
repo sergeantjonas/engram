@@ -1,20 +1,12 @@
 # Episode alerts
 
-**Status:** Built — all five chunks deployed by 2026-10-10. Scoped
-2026-10-07, when chunk 1, the Sonarr receiver, was deployed and its first
-grabs, imports and series add read against the source; a delete and a series
-delete have not fired yet. Chunks 2 to 5 — the ready decision, the walk
-keeping every episode as `library_episode`, stuck and overdue decided hourly
-in the API, and delivery through the notify hub at `notify.vyoh.gg` —
-deployed 2026-10-10. A ready alert inserted by hand reached Discord that
-afternoon; no stuck or overdue has fired yet, and the next episode of a
-followed show airs 2026-10-20. Sonarr's *Manual Interaction Required* was
-read from 2026-10-10; the first, a Cyberpunk: Edgerunners season pack the
-owner had just added on 2026-10-14, was kept and alerted nothing at the
-time, which led to the 2026-10-14 decision below — built that night and not
-yet deployed. Its first pass reads two days back, so that pack pings once
-on deploy if it is still waiting. Built 2026-10-15 with it: a title Sonarr
-creates is filled from TMDB at once instead of at the next nightly backfill.
+**Status:** Done — all five chunks deployed by 2026-10-10. Two later changes are
+live as well: a blocked download as an alert of its own, built 2026-10-14, and a
+title Sonarr creates filled from TMDB at once instead of at the next nightly
+backfill, built 2026-10-15. By 2026-12-24 production had delivered 21 ready, 8
+stuck and 2 blocked alerts, the first ready one inserted by hand as a test, and
+the hub had refused none. Not seen yet: an overdue alert, and a series delete
+that took its files.
 
 A new episode of a show being followed lands on disk at some hour of the
 night, and nothing says so. Sonarr can post to Discord, but it pings for every
@@ -392,18 +384,18 @@ after all" is news either way.
 ## Needed from the owner
 
 - ~~The Sonarr version~~ — `4.0.20.3012`, given 2026-10-07.
-- After chunk 1 deploys: a webhook under Settings → Connect, pointed at the
+- ~~After chunk 1 deploys~~ — connected 2026-10-07: a webhook under Settings → Connect, pointed at the
   same base URL Tautulli posts to, with an `x-engram-token` header carrying
   the secret, under the form's advanced settings; username and password left
   empty. Triggers on: *On Grab*, *On File Import*, *On File Upgrade*, *On
   Series Add*, *On Series Delete*, *On Episode File Delete*. Off: *On Import
   Complete*, *On Episode File Delete For Upgrade*, and the rest.
 - ~~*On Manual Interaction Required*~~ — ticked 2026-10-10.
-- After chunk 3 is pushed: the API deploy, then `scripts/deploy-walker.sh`
+- ~~After chunk 3 is pushed~~ — both deployed: the API deploy, then `scripts/deploy-walker.sh`
   for the walker's new image. Either order works — the API already running
   takes the larger walk and ignores what it does not read — and the snapshot
   starts with the first walk after both, at 04:30.
-- Before chunk 5 deploys: `NOTIFY_ORIGIN=https://notify.vyoh.gg` and
+- ~~Before chunk 5 deploys~~ — set 2026-10-10: `NOTIFY_ORIGIN=https://notify.vyoh.gg` and
   `NOTIFY_SECRET` in `/srv/engram/.env`, the second copied from the hub's
   `SOURCE_ENGRAM_SECRET` in `/srv/notify/.env`. The Discord webhook URL goes
   to the hub, not here. ~~The hub deployed~~ — live 2026-10-10.

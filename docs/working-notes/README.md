@@ -27,7 +27,7 @@ reference. Every note carries a `**Status:**` line; trust it over this map.
   why library presence and viewing intent are separate. Read before chunk 3.
 - `ingest-architecture.md` — design. Which source feeds which fact, and why
   webhooks are an optimization rather than the source of truth. Read before
-  chunk 4.
+  changing ingest code.
 - `authentication.md` — design. GitHub OAuth for an app with exactly one user,
   and why a browser and a webhook are authenticated differently. Read before
   any route that writes.
@@ -57,9 +57,9 @@ reference. Every note carries a `**Status:**` line; trust it over this map.
   plays, fed by Tautulli's playback triggers and held in memory, and why no
   Plex token goes on the box for it. Read before touching the Tautulli
   receiver or the wall's band.
-- `episode-alerts.md` — plan. Discord pings for a followed show's new
-  episode — ready, stuck after its grab, or overdue — and only for what
-  happened without the owner, fed by a Sonarr receiver with the library walk
+- `episode-alerts.md` — done. Discord pings for a followed show's new
+  episode — ready, stuck after its grab, or overdue — and for any download
+  Sonarr cannot finish alone, fed by a Sonarr receiver with the library walk
   as its reconcile. Read before writing the Sonarr receiver or anything that
   notifies.
 - `integration-ideas.md` — idea pool. Nothing here is committed to.

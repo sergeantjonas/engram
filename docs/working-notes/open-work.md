@@ -4,6 +4,11 @@
 
 ## Now
 
+Nothing is in flight as of 2026-12-24, and production runs `main`. Still open:
+what *Next up* means for a film (Next, item 2), and the two undecided questions
+under [Decisions still open](#decisions-still-open). The rest of this section is
+the record of how the web app was built.
+
 **`apps/web`** — Vite + React SPA on port 2011, shaped by the settled design: a
 poster wall filtered by a row of counted facets, a title page built around the
 episode grid, and adding a title by hand as a screen of its own. The design was settled
@@ -152,12 +157,12 @@ the viewer wants of a title. The SPA calls all four.
       otherwise read as holes; `backfill:metadata` fetched art and overviews
       for the 70 titles that had never had any. Posters are now on every title
       in the database. Run them after any walk that adds titles.
-   3. Wire it into the nightly reconcile, so it stays a reconciliation rather
-      than a one-time import. The writer already does the half a webhook
+   3. ~~Wire it into the nightly reconcile~~, so it stays a reconciliation
+      rather than a one-time import. Running nightly since 2026-09-29. The writer already does the half a webhook
       cannot: a title that was present and is not in this walk is marked gone
       rather than left standing, scoped to rows the walk owns so Sonarr and
-      Radarr are not overwritten later. It has never fired — the first walk
-      found nothing missing — so it is unproven against real removals.
+      Radarr are not overwritten later. It has never fired: on 2026-12-24
+      every row still read present, so it is unproven against real removals.
 
       Scoped 2026-09-27: the walk runs on the Bytesized slot, which already
       holds the Plex token, and pushes to Engram — the token never goes on
@@ -201,7 +206,8 @@ the viewer wants of a title. The SPA calls all four.
       tag and nothing else, and walks once with `--run`. That first walk
       from the slot posted 81 titles, 373 episodes and 375 events, 0 of
       them fresh and 0 titles gone — the library as the first import left
-      it); the first nightly run, and the first backfill after it.
+      it); ~~the first nightly run, and the first backfill after it~~ (both
+      are on nightly timers, and the runs of 2026-12-24 succeeded).
 
    Idempotency is not copied from the history importer. Settled 2026-09-21:
    `onConflictDoNothing` is right for a history row, which never changes, and
@@ -409,7 +415,7 @@ the viewer wants of a title. The SPA calls all four.
     (see Done); Sonarr's *Manual Interaction Required* read from that
     evening, and rebuilt 2026-10-14 as its own alert, one per download and
     whatever the show; a title Sonarr creates filled from TMDB at once,
-    2026-10-15. Both not yet deployed. Scoped 2026-10-07 in
+    2026-10-15. Both are live. Scoped 2026-10-07 in
     [episode-alerts.md](episode-alerts.md); chunk 1, the Sonarr receiver,
     built, deployed and connected the same day; chunk 2, the `alert` table
     and the ready decision, built with it and deployed 2026-10-10; chunk 5,

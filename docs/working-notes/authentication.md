@@ -109,16 +109,17 @@ every time it is read.
 
 ## Waiting on the owner
 
-Nothing, as of 2026-09-17. The development OAuth App is registered with the
-callback below, and `GITHUB_OAUTH_CLIENT_ID`, `GITHUB_OAUTH_CLIENT_SECRET` and
-`OWNER_GITHUB_USER_ID` are in `.env`. The whole arc is buildable.
+Nothing. The development OAuth App is registered with the callback below, and
+`GITHUB_OAUTH_CLIENT_ID`, `GITHUB_OAUTH_CLIENT_SECRET` and
+`OWNER_GITHUB_USER_ID` are in `.env`.
 
-A second OAuth App is still owed for the netcup deploy, but nothing here is
-blocked on it.
+The netcup deploy needed a second OAuth App, a step in
+[go-live.md](go-live.md) § Before the first deploy. That deploy was done on
+2026-09-21.
 
 ## Ports and the callback URL
 
-Settled 2026-09-17. The API is on **2012** and the SPA will be on **2011**, next
+Settled 2026-09-17. The API is on **2012** and the SPA is on **2011**, next
 to the 2009 and 2010 `vyoh.gg` already claims so the four read as a group, and
 clear of 3000, which every other Node project on a box also wants.
 

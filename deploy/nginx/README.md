@@ -12,6 +12,8 @@ on the same machine.
 
 ## First install
 
+`http2 on;` needs nginx 1.25.1 or later; an older one refuses the file.
+
 Run on the box, once:
 
 ```sh

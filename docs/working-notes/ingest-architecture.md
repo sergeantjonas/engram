@@ -4,7 +4,8 @@
 walk, the claim-grain rule, owner-only ingest and the measured Tautulli
 payload, 2026-09-27 with where the nightly walk runs, 2026-09-29 with
 what the slot's units had to work around, and 2026-12-27 with the decision to
-read the library from Engram instead. Owner-only ingest, the whole
+read the library from Engram instead, the walk by hand and the credits rule.
+Owner-only ingest, the whole
 Tautulli path, the walk's ingest route and its image and units are built
 rather than planned, and the slot has walked nightly since 2026-09-29. Read
 before changing ingest code.
@@ -242,6 +243,23 @@ A walk by an account that does not own the server is written as
 `shared-library-…`, because `import:library` takes the newest `plex-library-…`
 file by itself.
 
+**The walk by hand** is `pnpm walk` on the laptop: the same walk with the
+owner's token, posted to production. Its settings are in `.env.walk`
+(`.env.example` says which), and it fails when they are missing. It is what
+brings back plays whose stop never arrived, for as long as the title is still
+in Plex.
+
+Between 2026-09-21 and 2026-12-27 only the walk knew 12 of the 25 titles and
+episodes that were finished, checked against Tautulli's own history:
+
+- 9 fall in the outage of 2026-11-03 to 2026-12-24, when Tautulli had lost Plex.
+- 1, of 2026-10-18, was stopped at 18:42 while the box was down, from 05:37 to
+  21:35 that day. Tautulli has it, and its post reached nobody.
+- 2, of 2026-09-21 and 2026-09-26, are not in Tautulli's history as finished, so
+  they were probably marked as watched in Plex by hand.
+
+So no stop is known to be lost while both ends were up.
+
 Measured on the slot 2026-09-27, before any of it was built:
 
 - **A container cannot see the host's loopback.** Plex answers
@@ -419,7 +437,8 @@ consulted second. The percentage is measured from `view_offset` over
 `duration_sec` rather than taken from `{progress_percent}`, which Tautulli
 rounds to whole percent: the 18 second stop reports `0`, and a stored
 percentage claiming a play never started is the one value that column must not
-hold.
+hold. A stop from the credits on counts as well, whatever the percentage: see
+[Completion](#completion).
 
 On backfill via `cmd=get_history`: rows do *not* reliably carry external ids, so
 the same resolve-via-metadata pass as the Plex dump applies. `reference_id`
@@ -434,8 +453,9 @@ body read as a live event, so `{session_key}` and `{user_id}` are there on
 each. `{user_streams}` read as no other session live on all four, which is
 what the source says for one session: counted on anything but a stop. The
 stop 1.6% in was recorded, `completed` false, so it is on the record and in
-no feed of what was watched. Error, the Intro and Credits markers and Server
-Down had not fired yet; see [now-watching.md](now-watching.md).
+no feed of what was watched. The Intro and Credits markers have fired since,
+once per episode where the marker starts (7 credits and 6 intros in the log on
+2026-12-27). Error and Server Down had not fired yet; see [now-watching.md](now-watching.md).
 
 ## Legacy GUIDs carry the episode number
 
@@ -452,10 +472,26 @@ they do, the parser needs an accessor for it rather than discarding it.
 Compute it from `percent_complete` rather than trusting any source's
 `watched_status`, so the threshold is consistent across sources. Store both the
 raw percentage and the derived boolean: queries stay simple and the threshold
-stays re-derivable.
+stays re-derivable, except for a play that its credits finished.
 
-Plex uses 90%, Tautulli defaults lower. Credits mean a 42-minute episode is
-often "finished" well before 90%.
+Plex uses 90% or the start of the first credits, whichever comes first, and
+Tautulli defaults lower. So a stop counts as finished at 90%, or from the point
+where Tautulli said the credits started. Decided 2026-12-27, because the owner's
+plays will no longer be corrected by a walk every night.
+
+- **It is a small correction.** Of 76 titles with a credits marker, 9 have it
+  before 90%, the earliest at 85% ([plex-api-findings.md](plex-api-findings.md)
+  § Where the credits start). No stop between 2026-09-21 and 2026-12-27 fell in
+  that gap.
+- **Tautulli sends the marker's own start** as the offset of its credits
+  trigger (`on_credits` in its `activity_handler.py`, read 2026-12-27), and the
+  log line of a play names it as `creditsAtMs`.
+- **The start is kept in memory,** on the live session and for that episode
+  alone. After a restart, or once another session was heard from while this one
+  was paused for over an hour, nothing is known of it and 90% decides. That is
+  the direction that marks nothing watched.
+- **`percent_complete` stays what was measured,** so a finished play below 90%
+  is one that stopped in the credits.
 
 ## Enrichment
 

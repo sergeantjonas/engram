@@ -314,6 +314,19 @@ describe('POST /webhooks/tautulli', () => {
     expect(stub.inserted.at(-1)?.values).toMatchObject({ source: 'tautulli' });
   });
 
+  it('counts a stop in the credits as watched, before 90%', async () => {
+    const stub = storing();
+    const at85 = { session_key: '12', view_offset: '3347000' };
+    await post(good, play({ ...at85, action: 'credits' }), stub);
+    await app?.inject({
+      method: 'POST',
+      url: '/webhooks/tautulli',
+      headers: good,
+      payload: play({ ...at85, action: 'stop', unixtime: '1790018798' }),
+    });
+    expect(stub.inserted.at(-1)?.values).toMatchObject({ source: 'tautulli', completed: true });
+  });
+
   it('ignores an action it does not know, and names it', async () => {
     const logged: unknown[] = [];
     const stub = storing();

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   applyLiveEvent,
+  createLiveSessions,
   ENDED_TTL_MS,
   type LiveEnd,
   type LiveEvent,
@@ -190,6 +191,67 @@ describe('applyLiveEvent', () => {
         update('play', { sessionKey: '13', at: T + 1000 }, { othersLive: 0 }),
       ),
     ).toEqual(['13', '12']);
+  });
+});
+
+describe('where the credits start', () => {
+  const HOUR = 60 * 60_000;
+  const creditsOf = (...events: LiveEvent[]) => run(...events).sessions[0]?.creditsAtMs;
+
+  it('is unknown until the marker fires, and holds through what follows', () => {
+    expect(creditsOf(update('play'))).toBeNull();
+    expect(
+      creditsOf(
+        update('play'),
+        update('credits', { at: T + 10_000, offsetMs: 3_400_000 }),
+        update('pause', { at: T + 20_000, offsetMs: 3_410_000 }),
+        update('resume', { at: T + 30_000, offsetMs: 100_000 }),
+      ),
+    ).toBe(3_400_000);
+  });
+
+  it('is the first of two markers', () => {
+    expect(
+      creditsOf(
+        update('credits', { offsetMs: 3_400_000 }),
+        update('credits', { at: T + 10_000, offsetMs: 3_800_000 }),
+      ),
+    ).toBe(3_400_000);
+  });
+
+  // Plex keeps the session key when it plays on.
+  it('is forgotten when the session moves on to the next episode', () => {
+    expect(
+      creditsOf(
+        update('credits', { offsetMs: 3_400_000 }),
+        update('play', { at: T + 10_000, episode: { season: 1, number: 2, name: null } }),
+      ),
+    ).toBeNull();
+  });
+
+  it('is not read from a marker whose payload carried no offset', () => {
+    expect(creditsOf(update('credits', { offsetMs: 0 }))).toBeNull();
+  });
+
+  it('holds through a pause of hours that is resumed', () => {
+    expect(
+      creditsOf(
+        update('credits', { offsetMs: 3_400_000 }),
+        update('pause', { at: T + 10_000, offsetMs: 3_410_000 }),
+        update('resume', { at: T + 9 * HOUR, offsetMs: 3_410_000 }),
+      ),
+    ).toBe(3_400_000);
+  });
+
+  it('is still found the morning after a pause, and gone after the stop', () => {
+    const live = createLiveSessions(() => T + 9 * HOUR);
+    live.apply(update('credits', { offsetMs: 3_400_000 }));
+    live.apply(update('pause', { at: T + 10_000, offsetMs: 3_410_000 }));
+    expect(live.now()).toEqual([]);
+    expect(live.find('12')?.creditsAtMs).toBe(3_400_000);
+
+    live.apply(end({ at: T + 9 * HOUR }));
+    expect(live.find('12')).toBeNull();
   });
 });
 

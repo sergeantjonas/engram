@@ -137,6 +137,10 @@ export function registerWebhookRoutes(
     // Every trigger moves what is live, a stop included, and ahead of the
     // record's write, so a write that fails cannot leave the session showing.
     const moved = readLiveEvent(reading.action, rest);
+    // Read before the stop below takes it away: only the session knows
+    // whether its credits had started.
+    const ending =
+      moved.ok && moved.event.kind === 'end' ? live.find(moved.event.sessionKey) : null;
     if (moved.ok) {
       live.apply(moved.event);
     } else {
@@ -166,7 +170,7 @@ export function registerWebhookRoutes(
       return reply.code(204).send();
     }
 
-    const plan = planTautulliPlay(rest);
+    const plan = planTautulliPlay(rest, ending);
     if (!plan.ok) {
       // Warned, not refused. Tautulli logs a non-2xx as a failed notification
       // and retries nothing, so a 4xx would put a red mark in its log without
@@ -190,6 +194,7 @@ export function registerWebhookRoutes(
         season: plan.play.season,
         episode: plan.play.number,
         percentComplete: plan.play.percentComplete,
+        creditsAtMs: ending?.creditsAtMs ?? null,
         completed: plan.play.completed,
         written: stored.written,
       },

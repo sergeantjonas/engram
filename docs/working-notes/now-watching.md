@@ -1,8 +1,9 @@
 # Now watching
 
 **Status:** Done 2026-09-25 — scoped, built, deployed and turned on the same
-day. Error, the Intro and Credits markers and Server Down have not fired yet,
-and are read from the API's log the first time they do. No migration.
+day. Error and Server Down have not fired yet, and are read from the API's log
+the first time they do. The Intro and Credits markers have, and since 2026-12-27
+the credits also say that a stop finished an episode. No migration.
 
 The wall's band says what to watch next from the record, and while something
 is playing it says the wrong thing: "you stopped after S17E48 four days ago"
@@ -177,11 +178,12 @@ what they did.
 Three triggers would change the record rather than the band, and each is a
 decision of its own:
 
-- **Credits marker as "finished".** Reaching the credits says more than any
-  percentage — ingest-architecture.md notes credits make a 42-minute episode
-  finished well before 90%. Only for items Plex has marked.
+- ~~**Credits marker as "finished".**~~ Taken 2026-12-27: a stop from the first
+  credits on is finished ([ingest-architecture.md](ingest-architecture.md)
+  § Completion). The session holds where they started, and `GET /now-watching`
+  does not answer it.
 - **Watched as the instant.** A play is dated by its Stop
-  ([tautulli.ts:216](../../apps/api/src/ingest/tautulli.ts#L216)), so pausing
+  ([tautulli.ts:268](../../apps/api/src/ingest/tautulli.ts#L268)), so pausing
   on the credits and stopping the next morning dates the episode to the
   morning. Tautulli's Watched fires as the threshold is crossed.
 - **Recently Added for `library_presence`.** On disk within seconds rather

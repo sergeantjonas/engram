@@ -6,7 +6,9 @@ import type { TitleKind } from '@engram/shared';
  * Nothing here is ever written down. A session is true for as long as it
  * plays, and the record has no place for a fact with a lifetime of minutes,
  * so this lives in the API's memory and a restart forgets it until the next
- * event. The rules are docs/working-notes/now-watching.md § The model.
+ * event. The one thing the record takes from it is where the credits started,
+ * which decides whether a stop finished what it stopped. The rules are
+ * docs/working-notes/now-watching.md § The model.
  */
 
 export type LiveState = 'playing' | 'paused';
@@ -26,6 +28,11 @@ export interface LiveSession {
   state: LiveState;
   offsetMs: number;
   durationMs: number | null;
+  /**
+   * Where the credits start, once the source has said they did. The first of
+   * them when a title has more than one, which is the one Plex judges by.
+   */
+  creditsAtMs: number | null;
   /** Epoch milliseconds of the event this entry was last written from. */
   at: number;
   expiresAt: number;
@@ -39,7 +46,7 @@ export interface LiveUpdate {
    * play, and anything else keeps the state it finds.
    */
   action: string;
-  session: Omit<LiveSession, 'state' | 'expiresAt'>;
+  session: Omit<LiveSession, 'state' | 'expiresAt' | 'creditsAtMs'>;
   remainingSec: number | null;
   /** How many of the viewer's other sessions are live, when the source says. */
   othersLive: number | null;
@@ -99,6 +106,33 @@ function stateAfter(action: string, found: LiveState | undefined): LiveState {
   if (action === 'pause') return 'paused';
   if (action === 'play' || action === 'resume') return 'playing';
   return found ?? 'playing';
+}
+
+/** What a session or a play is of: one episode, or one film. */
+export interface PlayedItem {
+  titleKey: string;
+  episode: { season: number; number: number } | null;
+}
+
+/** A session key can move on to the next episode, so it does not say what is playing. */
+export function isSameItem(a: PlayedItem, b: PlayedItem): boolean {
+  return (
+    a.titleKey === b.titleKey &&
+    a.episode?.season === b.episode?.season &&
+    a.episode?.number === b.episode?.number
+  );
+}
+
+function creditsAfter(
+  action: string,
+  found: LiveSession | undefined,
+  session: LiveUpdate['session'],
+): number | null {
+  const known = found !== undefined && isSameItem(found, session) ? found.creditsAtMs : null;
+  // An offset the payload left out reads as 0, and credits that start at 0
+  // would call every stop a finished one.
+  if (action !== 'credits' || session.offsetMs <= 0) return known;
+  return known === null ? session.offsetMs : Math.min(known, session.offsetMs);
 }
 
 /**
@@ -169,6 +203,13 @@ export function applyLiveEvent(entries: LiveEntries, event: LiveEvent): LiveEntr
   const written: LiveSession = {
     ...session,
     state,
+    // From every entry, the expired too: a pause of hours ends the session on
+    // the screen, not what is known of the episode when it is resumed.
+    creditsAtMs: creditsAfter(
+      action,
+      entries.sessions.find((entry) => entry.sessionKey === session.sessionKey),
+      session,
+    ),
     expiresAt: expiryOf(state, session.at, remainingSec),
   };
   const others = live.filter((entry) => entry.sessionKey !== session.sessionKey);
@@ -200,6 +241,13 @@ export function liveAt(entries: LiveEntries, now: number): LiveSession[] {
 export interface LiveSessions {
   apply(event: LiveEvent): void;
   now(): LiveSession[];
+  /**
+   * The session a stop is about to end, or null when nothing is known of it.
+   * Expired or not: a pause in the credits that is stopped the next morning
+   * is no longer live, and what was heard of it still holds. An event of
+   * another session in between does sweep it, and then nothing is known.
+   */
+  find(sessionKey: string): LiveSession | null;
 }
 
 export function createLiveSessions(clock: () => number = Date.now): LiveSessions {
@@ -210,6 +258,9 @@ export function createLiveSessions(clock: () => number = Date.now): LiveSessions
     },
     now() {
       return liveAt(entries, clock());
+    },
+    find(sessionKey) {
+      return entries.sessions.find((session) => session.sessionKey === sessionKey) ?? null;
     },
   };
 }

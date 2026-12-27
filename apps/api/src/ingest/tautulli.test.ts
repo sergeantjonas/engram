@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import type { LiveSession } from '../live/sessions.js';
 import {
   COMPLETION_THRESHOLD,
   planTautulliPlay,
@@ -81,8 +82,8 @@ const film = (over: Record<string, unknown> = {}): TautulliPayload =>
     over,
   );
 
-const planned = (payload: TautulliPayload) => {
-  const plan = planTautulliPlay(payload);
+const planned = (payload: TautulliPayload, session: LiveSession | null = null) => {
+  const plan = planTautulliPlay(payload, session);
   if (!plan.ok) throw new Error(`expected a plan, got: ${plan.reason}`);
   return plan;
 };
@@ -182,6 +183,49 @@ describe('planTautulliPlay', () => {
   it('marks a play complete through the Tautulli percentage too', () => {
     const { play } = planned(episode({ duration_sec: '', progress_percent: '95' }));
     expect(play.completed).toBe(true);
+  });
+
+  describe('with a session whose credits started at 85%', () => {
+    const CREDITS = 3_347_000;
+    const session: LiveSession = {
+      sessionKey: '12',
+      viewer: '7597797',
+      titleKey: 'show:tvdb:371572',
+      kind: 'show',
+      name: 'House of the Dragon',
+      episode: { season: 1, number: 1, name: 'The Heirs of the Dragon' },
+      state: 'playing',
+      offsetMs: CREDITS,
+      durationMs: 3_938_000,
+      creditsAtMs: CREDITS,
+      at: 1_790_018_788_000,
+      expiresAt: 1_790_022_388_000,
+    };
+
+    it('marks a stop from there on complete, and keeps how far it got', () => {
+      const { play } = planned(episode({ view_offset: String(CREDITS) }), session);
+      expect(play.completed).toBe(true);
+      expect(play.percentComplete).toBeCloseTo(85, 0);
+    });
+
+    it('does not mark a stop before them, after going back', () => {
+      const { play } = planned(episode({ view_offset: String(CREDITS - 1000) }), session);
+      expect(play.completed).toBe(false);
+    });
+
+    it('does not mark another episode under the same session key', () => {
+      const { play } = planned(
+        episode({ episode_num: '2', view_offset: String(CREDITS) }),
+        session,
+      );
+      expect(play.completed).toBe(false);
+    });
+
+    it('leaves the percentage to decide when the credits are unknown', () => {
+      const stop = episode({ view_offset: String(CREDITS) });
+      expect(planned(stop, { ...session, creditsAtMs: null }).play.completed).toBe(false);
+      expect(planned(stop).play.completed).toBe(false);
+    });
   });
 
   it('judges nothing complete when the payload reports no progress at all', () => {

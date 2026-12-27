@@ -423,8 +423,9 @@ export const watchEvents = pgTable(
     /**
      * Decided at ingest rather than taken from the source's own watched flag,
      * so one threshold applies across sources. Where a source reports progress
-     * it comes from percentComplete; Plex history reports none at all, and a
-     * row existing there already means Plex judged it watched.
+     * it comes from percentComplete, or from a stop after Tautulli said the
+     * credits had started; Plex history reports none at all, and a row
+     * existing there already means Plex judged it watched.
      */
     completed: boolean('completed').notNull(),
 

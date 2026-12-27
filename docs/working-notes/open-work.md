@@ -367,8 +367,8 @@ the viewer wants of a title. The SPA calls all four.
    poll is the SPA asking Engram every 30 seconds. Nothing is stored; the
    route is public. Three chunks — the receiver reading `action`, live
    sessions in memory behind `GET /now-watching`, the band — then the triggers
-   turned on in Tautulli and measured; Error, the markers and Server Down are
-   still to fire once.
+   turned on in Tautulli and measured; Error and Server Down are still to fire
+   once.
 8. ~~**Add search**~~ — done 2026-09-24, built and deployed. Scoped
    2026-09-23 in [add-search.md](add-search.md).
    `/add` searched by name only: one page of twenty mixed results from
@@ -437,10 +437,10 @@ the viewer wants of a title. The SPA calls all four.
     Decided 2026-12-27; the reasoning is in
     [ingest-architecture.md](ingest-architecture.md) § Where the walk runs. In
     order: ~~a trial of a second Plex account that only gets the libraries
-    shared~~ (done 2026-12-27, with three rules for the walk); a stop in the credits counting as watched, and the
-    walk by hand as one command; a watch over Tautulli's connection to Plex;
-    the nightly job in Engram, comparing first; then the walker, its image and
-    its units go.
+    shared~~ (done 2026-12-27, with three rules for the walk); ~~a stop in the
+    credits counting as watched, and the walk by hand as one command~~ (built
+    2026-12-27); a watch over Tautulli's connection to Plex; the nightly job in
+    Engram, comparing first; then the walker, its image and its units go.
 
 ## Blocked
 

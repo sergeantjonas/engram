@@ -1,6 +1,6 @@
 packages:
-  - 'apps/*'
-  - 'packages/*'
+  - "apps/*"
+  - "packages/*"
 
 # pnpm refuses to run any dependency's install scripts unless it is listed here,
 # which is the guardrail against a postinstall foothold. Every entry is an
@@ -15,11 +15,13 @@ allowBuilds:
   # @tailwindcss/oxide: denied for the same reason. The native binary is an
   # optional platform dependency; the postinstall is a fallback download for
   # platforms without one, which this is not.
-  '@tailwindcss/oxide': false
+  "@tailwindcss/oxide": false
 
 # A new version waits a day before it can be installed, so a bad release is
-# usually pulled before it reaches this repo.
+# usually pulled before it reaches this repo. Our own packages skip the wait.
 minimumReleaseAge: 1440
+minimumReleaseAgeExclude:
+  - "@vyoh/*"
 
 # Node itself comes with an install too, so a script installs first when Node or
 # a library changed since the last one.

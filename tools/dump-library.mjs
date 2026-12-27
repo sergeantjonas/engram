@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// Archives what Plex's library knows to disk: every item in every section, and
-// every episode under every show, watched or not.
+// Archives what Plex's library knows to disk: every item in the libraries
+// Engram keeps, and every episode under every show, watched or not.
 //
 // This is the deeper record. The history endpoint is a server-local log that
 // starts when the server was built; per-item watched state is account data and
@@ -10,18 +10,20 @@
 //   PLEX_TOKEN=xxxxx node tools/dump-library.mjs [--server "Name"]
 //
 // With ENGRAM_INGEST_URL, INGEST_SECRET and PLEX_SERVER_ID set, the walk of
-// that one server is posted to Engram instead of written to tools/out/. That
-// is the nightly run on the Bytesized slot.
+// that one server is posted to Engram instead of written to tools/out/, which
+// takes the token of the account that owns it. That is the nightly run on the
+// Bytesized slot.
 
 import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { ingestTarget, postWalk } from './ingest-client.mjs';
+import { ingestTarget, postWalk, serverToPost } from './ingest-client.mjs';
 import {
   discoverServers,
   fetchSectionItems,
   fetchSections,
   fetchShowLeaves,
   pickConnection,
+  pickLibraries,
 } from './plex-client.mjs';
 
 const TOKEN = process.env.PLEX_TOKEN;
@@ -149,17 +151,18 @@ if (!target) await mkdir(OUT_DIR, { recursive: true });
 
 // By identifier when posting: a name can be shared or changed, and the API
 // refuses any walk but its own server's anyway.
-const targets = target
-  ? servers.filter((s) => s.clientIdentifier === target.server)
+const posting = target ? serverToPost(target, servers) : null;
+if (posting && !posting.ok) {
+  console.error(`${posting.reason}.`);
+  process.exit(1);
+}
+const targets = posting
+  ? [posting.server]
   : wantServer
     ? servers.filter((s) => s.name === wantServer)
     : servers;
 if (targets.length === 0) {
-  console.error(
-    target
-      ? 'No server on this account has that PLEX_SERVER_ID.'
-      : `No server named "${wantServer}".`,
-  );
+  console.error(`No server named "${wantServer}".`);
   process.exit(1);
 }
 
@@ -168,10 +171,10 @@ let failures = 0;
 
 for (const server of targets) {
   console.log(`${server.name}:`);
-  const conn = await pickConnection(server, TOKEN, { plaintext: !target });
+  const conn = await pickConnection(server, TOKEN, { plaintext: false });
   if (!conn) {
     console.error(
-      `  unreachable on all ${server.connections?.length ?? 0} connection(s) — server may be down\n`,
+      `  unreachable over https on its ${server.connections?.length ?? 0} connection(s) — server may be down\n`,
     );
     failures++;
     continue;
@@ -180,13 +183,10 @@ for (const server of targets) {
 
   try {
     const all = await fetchSections(conn.uri, conn.token);
-    const wanted = all.filter((s) => s.type === 'show' || s.type === 'movie');
-    // A server with no such section is a malformed response, not an empty
-    // library. Writing the zeroes would report success over a failed read.
-    if (wanted.length === 0) {
-      throw new Error(`no show or film sections among the ${all.length} returned`);
-    }
-    console.log(`  ${wanted.length} of ${all.length} section(s) hold shows or films`);
+    const wanted = pickLibraries(all);
+    const left = all.filter((s) => !wanted.includes(s)).map((s) => `${s.title} (${s.key})`);
+    console.log(`  walking ${wanted.length} of ${all.length} section(s)`);
+    if (left.length > 0) console.log(`  left out: ${left.join(', ')}`);
 
     const sections = [];
     for (const section of wanted) {
@@ -215,7 +215,11 @@ for (const server of targets) {
       if (dropped.length > 0 || incomplete.length > 0) process.exitCode = 1;
     } else {
       const slug = server.name.replace(/[^a-z0-9]+/gi, '-').toLowerCase();
-      const file = join(OUT_DIR, `plex-library-${slug}-${stamp}.json`);
+      // import:library takes the newest plex-library- file by itself and cannot
+      // tell whose plays it holds, so another account's walk gets a name of
+      // its own.
+      const prefix = server.owned === true ? 'plex-library' : 'shared-library';
+      const file = join(OUT_DIR, `${prefix}-${slug}-${stamp}.json`);
       await writeFile(file, JSON.stringify(dump, null, 2));
       console.log(`  wrote ${file}`);
     }

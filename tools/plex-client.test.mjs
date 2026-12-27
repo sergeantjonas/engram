@@ -6,6 +6,7 @@ import {
   fetchSections,
   fetchShowLeaves,
   pickConnection,
+  pickLibraries,
 } from './plex-client.mjs';
 
 const rows = (n, offset = 0) =>
@@ -167,4 +168,20 @@ test('reads sections down to key, type and title', async () => {
     { key: '2', type: 'movie', title: 'Movies' },
     { key: '1', type: 'show', title: 'TV Shows' },
   ]);
+});
+
+const TV = { key: '1', type: 'show', title: 'TV Shows' };
+const FILMS = { key: '2', type: 'movie', title: 'Movies' };
+
+test('walks the libraries it names and no other', () => {
+  const other = { key: '3', type: 'show', title: 'Home videos' };
+  const untyped = { key: '4', type: undefined, title: 'Unknown' };
+  assert.deepEqual(pickLibraries([FILMS, other, TV, untyped]), [FILMS, TV]);
+});
+
+// The import would read every title in the missing one as gone from disk.
+test('refuses to walk when a named library is missing or is another kind', () => {
+  assert.throws(() => pickLibraries([TV]), /library 2 \(movie\) is not among the 1/);
+  assert.throws(() => pickLibraries([]), /library 1 \(show\), 2 \(movie\)/);
+  assert.throws(() => pickLibraries([TV, { ...FILMS, type: 'show' }]), /library 2 \(movie\)/);
 });

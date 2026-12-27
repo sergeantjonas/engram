@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { ingestTarget, postWalk } from './ingest-client.mjs';
+import { ingestTarget, postWalk, serverToPost } from './ingest-client.mjs';
 
 const env = {
   ENGRAM_INGEST_URL: 'https://api.engram.test/ingest/plex-library',
@@ -34,6 +34,22 @@ test('refuses to post over plain http anywhere but localhost', () => {
 test('refuses to post without a secret or a server', () => {
   assert.match(ingestTarget({ ...env, INGEST_SECRET: '' }).reason, /INGEST_SECRET/);
   assert.match(ingestTarget({ ...env, PLEX_SERVER_ID: '' }).reason, /PLEX_SERVER_ID/);
+});
+
+// A walk by any other account carries that account's plays, and Engram would
+// store them as the owner's.
+test('posts only the walk of the account that owns the server', () => {
+  const target = ingestTarget(env);
+  const mine = { clientIdentifier: env.PLEX_SERVER_ID, owned: true };
+  const friends = { clientIdentifier: 'b'.repeat(40), owned: false };
+
+  assert.deepEqual(serverToPost(target, [friends, mine]), { ok: true, server: mine });
+  assert.match(serverToPost(target, [{ ...mine, owned: false }]).reason, /does not own/);
+  assert.match(
+    serverToPost(target, [{ clientIdentifier: env.PLEX_SERVER_ID }]).reason,
+    /does not own/,
+  );
+  assert.match(serverToPost(target, [friends]).reason, /PLEX_SERVER_ID/);
 });
 
 test('posts the walk as json with the secret as a bearer', async () => {

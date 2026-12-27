@@ -1,6 +1,6 @@
 # Plex API findings
 
-**Status:** Reference — empirical, verified against a live server 2026-09-16, extended 2026-09-21 and 2026-09-28. Read before writing any ingest code.
+**Status:** Reference — empirical, verified against a live server 2026-09-16, extended 2026-09-21, 2026-09-28 and 2026-12-27. Read before writing any ingest code.
 
 Everything here was measured against the real server, not inferred from docs.
 
@@ -143,6 +143,32 @@ end: the import reads an item missing from a section as gone from disk.
 **What the walk cannot recover.** One `lastViewedAt` per episode, so rewatches
 before the log's window collapse to their most recent date. `viewCount` survives
 as a number, so *how many times* is recoverable even where *when* is not.
+
+## What an account that is not the owner's sees (2026-12-27)
+
+Measured with a second plex.tv account that only has this server's two
+libraries shared with it, downloads off, on Plex 1.43.6:
+
+- **The same library.** Its walk held the same 84 titles and 1,143 episodes as
+  the owner's, with the same `ratingKey`, `Guid[]`, numbering and `addedAt` on
+  every one.
+- **None of the owner's plays.** No item carried a `viewCount`, where the
+  owner's walk had 411, and `/status/sessions/history/all` answers with
+  `totalSize: 0`, also when asked for `accountID=1`.
+- **Refused with 403:** `/accounts`, `/devices`, `/status/sessions`,
+  `/myplex/account`, and a file asked for with `download=1`. Without that
+  parameter the file is served, so whoever holds the token can play the
+  library.
+- **Two of the server's 175 settings,** both about when something counts as
+  watched. `LibraryVideoPlayedThreshold` is 90, and
+  `LibraryVideoPlayedAtBehaviour` is 3: at that percentage or at the first
+  credits marker, whichever comes first. Both are Plex's defaults, so Plex can
+  call an episode watched before the 90% that Engram waits for.
+- **A token of its own for this server.** Here the resource's `accessToken`
+  differs from the account's token, unlike the owner's, and plex.tv refuses it.
+- **It ends with the sharing.** The server answered 401 to that token within
+  about a minute after the owner stopped sharing, and the account's list of
+  servers was empty. Shared again, everything above held again.
 
 ## Write-back
 

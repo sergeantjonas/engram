@@ -1,4 +1,6 @@
-name: ci
+# The file and its job `verify` have the names that they have in the other
+# projects, because `pnpm judge` in the platform repo looks for both.
+name: pipeline
 
 on:
   push:
@@ -11,7 +13,7 @@ on:
 # and a newer push replaces it, so the newest commit still wins. A pull
 # request has nothing to publish, so its older run is cancelled.
 concurrency:
-  group: ci-${{ github.ref }}
+  group: pipeline-${{ github.ref }}
   cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 # Read-only unless a job asks for more; `images` is the only one that does.
@@ -25,7 +27,7 @@ env:
   WALKER_IMAGE: ghcr.io/${{ github.repository_owner }}/engram-walker
 
 jobs:
-  # The merge rule on main asks for this job by name.
+  # The merge rule on main asks for this job by name too.
   verify:
     runs-on: ubuntu-latest
     # A hung run would otherwise hold main's queue for the six-hour default.

@@ -74,6 +74,31 @@ describe('POST /ingest/plex-library', () => {
     expect(stub.inserted[0]?.values).toMatchObject({ key: 'movie:tmdb:438631' });
   });
 
+  it('settles the outages that are over, once the walk is stored', async () => {
+    const stub = storing();
+    await post(bearer, walk(), stub);
+    expect(stub.updated.at(-1)?.set).toEqual({ walkedAt: expect.any(Date) });
+
+    const refused = storing();
+    await post(bearer, walk({ summary: { items: 2 } }), refused);
+    expect(refused.updated).toEqual([]);
+  });
+
+  it('answers a stored walk even when the outages could not be settled', async () => {
+    const stub = storing();
+    const update = stub.db.update.bind(stub.db);
+    let calls = 0;
+    // The first update is the sweep of what the walk did not see.
+    stub.db.update = ((table: never) => {
+      calls += 1;
+      if (calls > 1) throw new Error('gone');
+      return update(table);
+    }) as typeof stub.db.update;
+    const response = await post(bearer, walk({ startedAt: '2026-12-28T12:00:00.000Z' }), stub);
+    expect(calls).toBe(2);
+    expect(response.statusCode).toBe(200);
+  });
+
   // Counted, the walk holds every episode, so the snapshot is rewritten from it.
   it('records the episodes on disk from a walk that counted them', async () => {
     const stub = storing();

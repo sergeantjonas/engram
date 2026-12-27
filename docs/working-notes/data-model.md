@@ -65,6 +65,17 @@ alert             something worth telling the owner about an episode
                   a decision, not a fact, so it cascades with its episode,
                   or its title for a blocked download
 
+play_outage       a stretch in which a play may not have arrived
+                  (id, reason, started_at, ended_at, walked_at, notice_key)
+                  reason is tautulli-down | plex-lost | engram-away |
+                  stop-lost; ended_at null while it lasts, walked_at null
+                  while a walk is still due
+                  UNIQUE (reason, started_at)
+
+play_watch        when Tautulli was last asked whether it has Plex
+                  (id, checked_at), one row: the gap since is how a start
+                  finds out how long Engram was away
+
 intent            do I want to watch it?
                   (title_id, want, started_at, dropped_at, excluded_at, note)
                   excluded_at non-null means "not mine, never was", which

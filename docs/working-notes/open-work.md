@@ -439,8 +439,11 @@ the viewer wants of a title. The SPA calls all four.
     order: ~~a trial of a second Plex account that only gets the libraries
     shared~~ (done 2026-12-27, with three rules for the walk); ~~a stop in the
     credits counting as watched, and the walk by hand as one command~~ (built
-    2026-12-27); a watch over Tautulli's connection to Plex; the nightly job in
-    Engram, comparing first; then the walker, its image and its units go.
+    2026-12-27); ~~a watch over Tautulli's connection to Plex~~ (built
+    2026-12-27, [ingest-architecture.md](ingest-architecture.md) § When plays
+    may be missing; its token trigger is still to be turned on in Tautulli); the
+    nightly job in Engram, comparing first; then the walker, its image and its
+    units go.
 
 ## Blocked
 

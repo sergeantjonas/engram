@@ -121,6 +121,16 @@ const schema = z.object({
   ),
 
   /**
+   * Tautulli's `server_status` address, which says without a key whether it
+   * has Plex. Optional and empty-as-unset; unset, nobody watches whether plays
+   * still arrive, which is right for development.
+   */
+  TAUTULLI_STATUS_URL: z.preprocess(
+    (raw) => (raw === '' ? undefined : raw),
+    z.url({ protocol: /^https?$/, error: 'TAUTULLI_STATUS_URL must be an http(s) URL' }).optional(),
+  ),
+
+  /**
    * Where decided alerts go: the notify hub at `notify.vyoh.gg`, which owns
    * the Discord webhook, so Engram never holds one. Optional and
    * empty-as-unset like the walk's pair; unset, alerts are still decided and

@@ -335,6 +335,55 @@ export const alerts = pgTable(
   ],
 );
 
+/** Why plays may be missing: `OutageReason` in alerts/outage.ts says when each is meant. */
+export const playOutageReason = pgEnum('play_outage_reason', [
+  'tautulli-down',
+  'plex-lost',
+  'engram-away',
+  'stop-lost',
+]);
+
+/**
+ * A stretch in which the owner may have watched something that never reached
+ * the record, kept until a walk with their plays has arrived. In the database
+ * rather than in memory, because Engram being away is one of the reasons.
+ */
+export const playOutages = pgTable(
+  'play_outage',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    reason: playOutageReason('reason').notNull(),
+    startedAt: timestamp('started_at', { withTimezone: true }).notNull(),
+    /** Null while it lasts. */
+    endedAt: timestamp('ended_at', { withTimezone: true }),
+    /** When the walk that covers it arrived. Null means one is still due. */
+    walkedAt: timestamp('walked_at', { withTimezone: true }),
+    /** The key of the last message the hub took or refused, so a check does not repeat it. */
+    noticeKey: text('notice_key'),
+  },
+  (t) => [
+    unique('play_outage_started').on(t.reason, t.startedAt),
+    check(
+      'play_outage_ends_after_start',
+      sql`${t.endedAt} is null or ${t.endedAt} >= ${t.startedAt}`,
+    ),
+    check('play_outage_walked_after_end', sql`${t.walkedAt} is null or ${t.endedAt} is not null`),
+  ],
+);
+
+/**
+ * When Tautulli was last asked whether it has Plex. One row: the gap since the
+ * last check is how a start finds out how long Engram was away.
+ */
+export const playWatch = pgTable(
+  'play_watch',
+  {
+    id: integer('id').primaryKey(),
+    checkedAt: timestamp('checked_at', { withTimezone: true }).notNull(),
+  },
+  (t) => [check('play_watch_one_row', sql`${t.id} = 1`)],
+);
+
 /** What the viewer wants, which is the thing Plex cannot express at all. */
 export const intent = pgTable('intent', {
   titleId: uuid('title_id')

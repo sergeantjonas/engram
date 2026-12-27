@@ -89,6 +89,8 @@ services:
       # webhook pointed at it. Tautulli's own ids, not Plex's — for the same
       # owner Plex says 1 and Tautulli says 7597797.
       TAUTULLI_USER_IDS: ${TAUTULLI_USER_IDS:-}
+      # Not a secret and the same everywhere, so it is here rather than in .env.
+      TAUTULLI_STATUS_URL: https://tautulli.vyoh.gg/tautulli/server_status
       # Optional until the walk on the Bytesized slot posts here: without
       # both, the API boots and only POST /ingest/plex-library answers 503.
       INGEST_SECRET: ${INGEST_SECRET:-}

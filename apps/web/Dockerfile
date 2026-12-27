@@ -1,15 +1,28 @@
+# check=skip=InvalidDefaultArgInFrom
+
 # Built from the repo root, for the same reason the API is:
 #
-#   docker build -f apps/web/Dockerfile .
-FROM node:24-bookworm-slim AS build
+#   docker build --build-arg NODE_VERSION=<as in package.json> -f apps/web/Dockerfile .
+
+# From package.json, so an image never runs another Node than the tests did. A
+# build without it stops at the first line.
+ARG NODE_VERSION
+FROM node:${NODE_VERSION}-bookworm-slim AS build
 WORKDIR /repo
-ENV PNPM_HOME=/pnpm CI=1
-RUN corepack enable
+# The base image already is the Node that package.json pins, so pnpm must not
+# fetch it again, and must not reinstall when a script runs.
+ENV PNPM_HOME=/pnpm CI=1 \
+  pnpm_config_runtime=false \
+  pnpm_config_verify_deps_before_run=false
 
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml tsconfig.base.json tsconfig.json ./
 COPY apps/api/package.json apps/api/
 COPY apps/web/package.json apps/web/
 COPY packages/shared/package.json packages/shared/
+
+# The pnpm that package.json names. Node's image has no corepack since 25.
+RUN npm install --global --no-fund --no-update-notifier \
+  "$(node -p "require('./package.json').packageManager.split('+')[0]")"
 
 RUN --mount=type=cache,id=pnpm-store,target=/pnpm-store \
   pnpm install --frozen-lockfile --filter @engram/web... --store-dir /pnpm-store

@@ -3,12 +3,13 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
-  "packageManager": "pnpm@11.1.0",
-  "engines": {
-    "node": ">=24"
-  },
-  "volta": {
-    "node": "24.22.1"
+  "packageManager": "pnpm@12.30.1+sha512.d097715d3b7b03933428fe0674dbcebd8feba73d08a05d9e0280138846b4aefecf56d8bf809fca0cd7e7362f28e16cb5fdd5fcd9effd5b44269da9895d4ac7a9",
+  "devEngines": {
+    "runtime": {
+      "name": "node",
+      "version": "26.15.1",
+      "onFail": "download"
+    }
   },
   "scripts": {
     "dump:history": "pnpm run build && node --env-file-if-exists=.env tools/dump-plex-history.mjs",
@@ -30,11 +31,11 @@
     "backfill:metadata": "pnpm run build && pnpm --filter @engram/api run backfill:metadata"
   },
   "devDependencies": {
-    "@biomejs/biome": "^2.5.13",
-    "@types/node": "^22.20.3",
-    "drizzle-kit": "^0.31.10",
-    "typescript": "^7.0.2",
-    "vitest": "^5.0.1"
+    "@biomejs/biome": "2.5.13",
+    "@types/node": "26.6.12",
+    "drizzle-kit": "0.31.10",
+    "typescript": "7.1.2",
+    "vitest": "5.1.2"
   },
   "dependencies": {
     "@engram/shared": "workspace:*"

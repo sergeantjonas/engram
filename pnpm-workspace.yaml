@@ -16,3 +16,11 @@ allowBuilds:
   # optional platform dependency; the postinstall is a fallback download for
   # platforms without one, which this is not.
   '@tailwindcss/oxide': false
+
+# A new version waits a day before it can be installed, so a bad release is
+# usually pulled before it reaches this repo.
+minimumReleaseAge: 1440
+
+# Node itself comes with an install too, so a script installs first when Node or
+# a library changed since the last one.
+verifyDepsBeforeRun: install

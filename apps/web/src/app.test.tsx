@@ -43,11 +43,16 @@ async function renderAt(path: string) {
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   const router = createAppRouter(queryClient, createMemoryHistory({ initialEntries: [path] }));
   await router.load();
-  render(
-    <QueryClientProvider client={queryClient}>
-      <RouterProvider router={router} />
-    </QueryClientProvider>,
-  );
+  // Awaited, because a part of the first drawing can suspend, as when Radix updates
+  // its toasts in a transition. An `act` that nobody waits for drops what is left
+  // to draw.
+  await act(async () => {
+    render(
+      <QueryClientProvider client={queryClient}>
+        <RouterProvider router={router} />
+      </QueryClientProvider>,
+    );
+  });
   return router;
 }
 
@@ -3679,7 +3684,7 @@ describe('settings', () => {
     await waitFor(() => expect(screen.queryByRole('link', { name: 'Bleach' })).toBeNull());
     const put = calls.find((call) => call.init?.method === 'PUT');
     expect(JSON.parse(String(put?.init?.body))).toEqual({ excluded: false });
-    expect(screen.getByRole('status').textContent).toContain('Bleach is back on the wall.');
+    await screen.findByText('Bleach is back on the wall.');
     expect(screen.getByText('Nothing is excluded.')).toBeDefined();
   });
 

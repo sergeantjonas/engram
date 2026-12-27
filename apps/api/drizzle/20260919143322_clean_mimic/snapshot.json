@@ -1,0 +1,191 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "92ebdf8e-1f80-42ba-9fcc-6c0a0202b3f0",
+  "prevIds": [
+    "60377471-e390-41f3-b129-bba8d5bf5695"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "gap_reason"
+      ],
+      "writes": [
+        "s|enum|public.gap_reason",
+        "n|enum|public.gap_reason",
+        "e|enum|public.gap_reason",
+        "n|type|public.gap_reason"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "episode_gap"
+      ],
+      "writes": [
+        "s|tbl|public.episode_gap",
+        "n|tbl|public.episode_gap",
+        "e|tbl|public.episode_gap",
+        "n|rel|public.episode_gap",
+        "n|type|public.episode_gap",
+        "n|rel|public.episode_gap_pkey"
+      ],
+      "reads": [
+        "n|sch|public",
+        "n|enum|public.gap_reason"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "episode_gap"
+      ],
+      "writes": [
+        "s|fk|public.episode_gap.episode_gap_episode_id_episode_id_fk",
+        "n|fk|public.episode_gap.episode_gap_episode_id_episode_id_fk",
+        "e|fk|public.episode_gap.episode_gap_episode_id_episode_id_fk",
+        "n|con|public.episode_gap.episode_gap_episode_id_episode_id_fk"
+      ],
+      "reads": [
+        "n|tbl|public.episode_gap",
+        "n|sch|public",
+        "n|tbl|public.episode",
+        "n|sch|public",
+        "n|col|public.episode_gap.episode_id",
+        "n|col|public.episode.id",
+        "e|uniqueness|public.episode.id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "episode_gap",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "gap_reason",
+        "values": [
+          "skipped",
+          "missing"
+        ],
+        "entityType": "enums"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "episode_gap",
+        "name": "episode_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "episode_gap",
+        "name": "reason",
+        "type": "gap_reason",
+        "typeSchema": "public",
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "episode_gap",
+        "name": "note",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "episode_gap",
+        "name": "recorded_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "episode_gap",
+        "name": "episode_gap_episode_id_episode_id_fk",
+        "nameExplicit": false,
+        "columns": [
+          "episode_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "episode",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "episode_gap",
+        "name": "episode_gap_pkey",
+        "columns": [
+          "episode_id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    }
+  ]
+}

@@ -1,0 +1,77 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "25c6de4f-8bdc-4d15-9919-f6ec97f17f33",
+  "prevIds": [
+    "647fec2f-6b3a-4488-a027-0b24e149edd0"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "alert",
+        "refused_at"
+      ],
+      "writes": [
+        "s|col|public.alert.refused_at",
+        "n|col|public.alert.refused_at",
+        "e|col|public.alert.refused_at"
+      ],
+      "reads": [
+        "n|tbl|public.alert",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "alert"
+      ],
+      "writes": [
+        "s|ck|public.alert.alert_delivered_or_refused",
+        "n|ck|public.alert.alert_delivered_or_refused",
+        "e|ck|public.alert.alert_delivered_or_refused",
+        "n|con|public.alert.alert_delivered_or_refused"
+      ],
+      "reads": [
+        "n|tbl|public.alert",
+        "n|sch|public",
+        "n|col|public.alert.delivered_at",
+        "n|col|public.alert.refused_at"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "alert",
+        "name": "refused_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "alert",
+        "name": "alert_delivered_or_refused",
+        "value": "\"alert\".\"delivered_at\" is null or \"alert\".\"refused_at\" is null",
+        "entityType": "checks"
+      }
+    }
+  ]
+}

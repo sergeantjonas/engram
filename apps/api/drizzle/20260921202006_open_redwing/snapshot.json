@@ -1,0 +1,56 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "5b70dcd9-c02f-4b85-884e-2b2aad8f45f4",
+  "prevIds": [
+    "3dc02f93-d5ff-4277-8778-f364bd75450c"
+  ],
+  "footprints": [
+    {
+      "statementType": "drop_view",
+      "statementTarget": [
+        "view",
+        "public",
+        "watch_state"
+      ],
+      "writes": [
+        "s|view|public.watch_state",
+        "n|view|public.watch_state",
+        "e|view|public.watch_state",
+        "n|rel|public.watch_state",
+        "n|type|public.watch_state"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_view",
+      "statementTarget": [
+        "view",
+        "public",
+        "watch_state"
+      ],
+      "writes": [
+        "s|view|public.watch_state",
+        "n|view|public.watch_state",
+        "e|view|public.watch_state",
+        "n|rel|public.watch_state",
+        "n|type|public.watch_state"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "alter",
+      "key": "views\u0000[\"public\",\"watch_state\"]",
+      "set": {
+        "definition": "\n  select\n    title_id,\n    episode_id,\n    -- Finished plays only, for the same reason play_count counts them: a\n    -- play-grained source reports stopping, and a title sampled for two\n    -- minutes would otherwise read as watched today everywhere a date is\n    -- shown, while the episode under it still read unseen.\n    min(watched_at) filter (where completed) as first_watched_at,\n    max(watched_at) filter (where completed) as last_watched_at,\n    -- A null boundary collapses to unknown precision, the same pairing\n    -- watch_event_precision_date holds the events themselves to.\n    coalesce(\n      (array_agg(watched_precision order by watched_at asc nulls last)\n        filter (where completed))[1],\n      'unknown'::watch_precision\n    ) as first_watched_precision,\n    coalesce(\n      (array_agg(watched_precision order by watched_at desc nulls last)\n        filter (where completed))[1],\n      'unknown'::watch_precision\n    ) as last_watched_precision,\n    -- Viewings rather than claims. Sources differ in grain: Plex history and\n    -- Tautulli write one row per play, so those are counted; the library walk\n    -- writes one row per episode carrying its own total, so that is taken\n    -- whole; a mark by hand asserts only that something was seen. The larger\n    -- of the two wins because they describe the same viewing from different\n    -- angles.\n    --\n    -- Completed rows only, because a play-grained source reports stopping and\n    -- not finishing: Tautulli sends one row every time playback stops, so an\n    -- episode watched over three sittings arrives as three rows of which one\n    -- is a viewing. Plex history writes nothing it does not already consider\n    -- watched, so this excludes none of it.\n    --\n    -- The floor lifts to one only once something finished, which is what makes\n    -- an episode known solely from a mark by hand read as watched once rather\n    -- than never. A literal one would instead report a play for an episode\n    -- that was started and abandoned, and the title header sums this column\n    -- without asking whether the episode was seen.\n    greatest(\n      count(*) filter (where completed and source in ('plex-history', 'tautulli')),\n      coalesce(max(plays), 0),\n      case when bool_or(completed) then 1 else 0 end\n    )::int as play_count,\n    bool_or(completed) as seen\n  from watch_event\n  group by title_id, episode_id\n"
+      }
+    }
+  ]
+}

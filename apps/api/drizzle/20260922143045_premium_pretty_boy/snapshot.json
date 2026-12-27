@@ -1,0 +1,428 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "0327a423-5af5-4d29-bb36-1111a38361f8",
+  "prevIds": [
+    "94aa9dfa-557f-43c7-bdb8-fd5574be04e3"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "collection_part"
+      ],
+      "writes": [
+        "s|tbl|public.collection_part",
+        "n|tbl|public.collection_part",
+        "e|tbl|public.collection_part",
+        "n|rel|public.collection_part",
+        "n|type|public.collection_part",
+        "n|rel|public.collection_part_collection_id_tmdb_id_pk"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "collection"
+      ],
+      "writes": [
+        "s|tbl|public.collection",
+        "n|tbl|public.collection",
+        "e|tbl|public.collection",
+        "n|rel|public.collection",
+        "n|type|public.collection",
+        "n|rel|public.collection_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "title",
+        "director"
+      ],
+      "writes": [
+        "s|col|public.title.director",
+        "n|col|public.title.director",
+        "e|col|public.title.director"
+      ],
+      "reads": [
+        "n|tbl|public.title",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "title",
+        "top_cast"
+      ],
+      "writes": [
+        "s|col|public.title.top_cast",
+        "n|col|public.title.top_cast",
+        "e|col|public.title.top_cast"
+      ],
+      "reads": [
+        "n|tbl|public.title",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "title",
+        "collection_id"
+      ],
+      "writes": [
+        "s|col|public.title.collection_id",
+        "n|col|public.title.collection_id",
+        "e|col|public.title.collection_id"
+      ],
+      "reads": [
+        "n|tbl|public.title",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "collection_part"
+      ],
+      "writes": [
+        "s|fk|public.collection_part.collection_part_collection_id_collection_tmdb_id_fk",
+        "n|fk|public.collection_part.collection_part_collection_id_collection_tmdb_id_fk",
+        "e|fk|public.collection_part.collection_part_collection_id_collection_tmdb_id_fk",
+        "n|con|public.collection_part.collection_part_collection_id_collection_tmdb_id_fk"
+      ],
+      "reads": [
+        "n|tbl|public.collection_part",
+        "n|sch|public",
+        "n|tbl|public.collection",
+        "n|sch|public",
+        "n|col|public.collection_part.collection_id",
+        "n|col|public.collection.tmdb_id",
+        "e|uniqueness|public.collection.tmdb_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "title"
+      ],
+      "writes": [
+        "s|fk|public.title.title_collection_id_collection_tmdb_id_fk",
+        "n|fk|public.title.title_collection_id_collection_tmdb_id_fk",
+        "e|fk|public.title.title_collection_id_collection_tmdb_id_fk",
+        "n|con|public.title.title_collection_id_collection_tmdb_id_fk"
+      ],
+      "reads": [
+        "n|tbl|public.title",
+        "n|sch|public",
+        "n|tbl|public.collection",
+        "n|sch|public",
+        "n|col|public.title.collection_id",
+        "n|col|public.collection.tmdb_id",
+        "e|uniqueness|public.collection.tmdb_id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "collection_part",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "collection",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "collection_part",
+        "name": "collection_id",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "collection_part",
+        "name": "tmdb_id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "collection_part",
+        "name": "name",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "collection_part",
+        "name": "year",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "collection_part",
+        "name": "release_date",
+        "type": "date",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "collection_part",
+        "name": "poster_path",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "collection",
+        "name": "tmdb_id",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "collection",
+        "name": "name",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "collection",
+        "name": "fetched_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "title",
+        "name": "director",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "title",
+        "name": "top_cast",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "title",
+        "name": "collection_id",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "collection_part",
+        "name": "collection_part_collection_id_collection_tmdb_id_fk",
+        "nameExplicit": false,
+        "columns": [
+          "collection_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "collection",
+        "columnsTo": [
+          "tmdb_id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "title",
+        "name": "title_collection_id_collection_tmdb_id_fk",
+        "nameExplicit": false,
+        "columns": [
+          "collection_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "collection",
+        "columnsTo": [
+          "tmdb_id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "collection_part",
+        "name": "collection_part_collection_id_tmdb_id_pk",
+        "columns": [
+          "collection_id",
+          "tmdb_id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "collection",
+        "name": "collection_pkey",
+        "columns": [
+          "tmdb_id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    }
+  ]
+}

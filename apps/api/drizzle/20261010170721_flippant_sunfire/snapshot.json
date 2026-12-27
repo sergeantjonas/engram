@@ -1,0 +1,107 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "cc714117-56ca-4e29-9d20-3291f545114e",
+  "prevIds": [
+    "8262e80c-fc83-4b08-a87d-5d49b03ab951"
+  ],
+  "footprints": [
+    {
+      "statementType": "alter_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "library_event_kind"
+      ],
+      "writes": [
+        "s|enum|public.library_event_kind"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "alert",
+        "detail"
+      ],
+      "writes": [
+        "s|col|public.alert.detail",
+        "n|col|public.alert.detail",
+        "e|col|public.alert.detail"
+      ],
+      "reads": [
+        "n|tbl|public.alert",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "library_event",
+        "detail"
+      ],
+      "writes": [
+        "s|col|public.library_event.detail",
+        "n|col|public.library_event.detail",
+        "e|col|public.library_event.detail"
+      ],
+      "reads": [
+        "n|tbl|public.library_event",
+        "n|sch|public"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "alert",
+        "name": "detail",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "library_event",
+        "name": "detail",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "enums\u0000[\"public\",\"library_event_kind\"]",
+      "set": {
+        "values": [
+          "grab",
+          "import",
+          "delete",
+          "blocked"
+        ]
+      }
+    }
+  ]
+}

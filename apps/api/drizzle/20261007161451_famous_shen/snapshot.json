@@ -1,0 +1,362 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "40bcf229-26bb-47fe-b299-47361585aee6",
+  "prevIds": [
+    "0327a423-5af5-4d29-bb36-1111a38361f8"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "library_event_kind"
+      ],
+      "writes": [
+        "s|enum|public.library_event_kind",
+        "n|enum|public.library_event_kind",
+        "e|enum|public.library_event_kind",
+        "n|type|public.library_event_kind"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "library_event"
+      ],
+      "writes": [
+        "s|tbl|public.library_event",
+        "n|tbl|public.library_event",
+        "e|tbl|public.library_event",
+        "n|rel|public.library_event",
+        "n|type|public.library_event",
+        "n|rel|public.library_event_pkey",
+        "n|rel|public.library_event_source_id"
+      ],
+      "reads": [
+        "n|sch|public",
+        "n|enum|public.library_event_kind"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "library_event",
+        "library_event_episode_idx"
+      ],
+      "writes": [
+        "s|idx|public.library_event_episode_idx",
+        "n|idx|public.library_event_episode_idx",
+        "e|idx|public.library_event_episode_idx",
+        "n|rel|public.library_event_episode_idx"
+      ],
+      "reads": [
+        "n|tbl|public.library_event",
+        "n|sch|public",
+        "n|col|public.library_event.episode_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "library_event"
+      ],
+      "writes": [
+        "s|fk|public.library_event.library_event_title_id_title_id_fk",
+        "n|fk|public.library_event.library_event_title_id_title_id_fk",
+        "e|fk|public.library_event.library_event_title_id_title_id_fk",
+        "n|con|public.library_event.library_event_title_id_title_id_fk"
+      ],
+      "reads": [
+        "n|tbl|public.library_event",
+        "n|sch|public",
+        "n|tbl|public.title",
+        "n|sch|public",
+        "n|col|public.library_event.title_id",
+        "n|col|public.title.id",
+        "e|uniqueness|public.title.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "library_event"
+      ],
+      "writes": [
+        "s|fk|public.library_event.library_event_episode_fk",
+        "n|fk|public.library_event.library_event_episode_fk",
+        "e|fk|public.library_event.library_event_episode_fk",
+        "n|con|public.library_event.library_event_episode_fk"
+      ],
+      "reads": [
+        "n|tbl|public.library_event",
+        "n|sch|public",
+        "n|tbl|public.episode",
+        "n|sch|public",
+        "n|col|public.library_event.title_id",
+        "n|col|public.library_event.episode_id",
+        "n|col|public.episode.title_id",
+        "n|col|public.episode.id",
+        "e|uniqueness|public.episode.id.title_id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "library_event",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "library_event_kind",
+        "values": [
+          "grab",
+          "import",
+          "delete"
+        ],
+        "entityType": "enums"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "library_event",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "gen_random_uuid()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "library_event",
+        "name": "source",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "library_event",
+        "name": "source_event_id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "library_event",
+        "name": "kind",
+        "type": "library_event_kind",
+        "typeSchema": "public",
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "library_event",
+        "name": "title_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "library_event",
+        "name": "episode_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "library_event",
+        "name": "received_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "library_event",
+        "name": "raw",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "library_event",
+        "name": "library_event_episode_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "episode_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "library_event",
+        "name": "library_event_title_id_title_id_fk",
+        "nameExplicit": false,
+        "columns": [
+          "title_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "title",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "RESTRICT",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "library_event",
+        "name": "library_event_episode_fk",
+        "nameExplicit": true,
+        "columns": [
+          "title_id",
+          "episode_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "episode",
+        "columnsTo": [
+          "title_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "RESTRICT",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "library_event",
+        "name": "library_event_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "library_event",
+        "name": "library_event_source_id",
+        "nameExplicit": true,
+        "columns": [
+          "source",
+          "source_event_id"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    }
+  ]
+}

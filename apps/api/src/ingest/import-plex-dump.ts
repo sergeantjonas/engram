@@ -53,7 +53,7 @@ console.log(`report: ${reportPath} (${report.resolved.length} titles)\n`);
 const accountIds = loadPlexAccountIds();
 const plan = planImport(dump.rows, report.resolved, accountIds);
 
-const { db, sql: connection } = createDatabase(loadDatabaseUrl());
+const { db, pool } = createDatabase(loadDatabaseUrl());
 
 const inserted = await db.transaction(async (tx) => {
   const titleIds = new Map<string, string>();
@@ -178,4 +178,4 @@ if (plan.dropped.length > 0) {
   process.exitCode = 1;
 }
 
-await connection.end();
+await pool.end();

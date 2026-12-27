@@ -124,7 +124,7 @@ export async function deliverAlerts(
   webOrigin: string,
   log: Log,
 ): Promise<DeliveryPass> {
-  const rows = await db.execute<PendingRow>(sql`
+  const { rows } = await db.execute<PendingRow>(sql`
     select
       a.id,
       a.key,

@@ -9,7 +9,7 @@ import { createNotifyClient } from './notify/client.js';
 import { createTmdbClient } from './tmdb/client.js';
 
 const config = loadConfig();
-const { db, sql: connection } = createDatabase(config.DATABASE_URL);
+const { db, pool } = createDatabase(config.DATABASE_URL);
 const tmdb = config.TMDB_API_KEY ? createTmdbClient({ apiKey: config.TMDB_API_KEY }) : null;
 
 const github = createGithubClient({
@@ -44,7 +44,7 @@ if (!stopWatch) app.log.warn('no TAUTULLI_STATUS_URL: nobody watches whether pla
 const shutdown = async (signal: string): Promise<void> => {
   app.log.info({ signal }, 'shutting down');
   await Promise.all([app.close(), stopDelivery?.(), stopChecks(), stopWatch?.()]);
-  await connection.end();
+  await pool.end();
   process.exit(0);
 };
 

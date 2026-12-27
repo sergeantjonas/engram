@@ -1,0 +1,47 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "94aa9dfa-557f-43c7-bdb8-fd5574be04e3",
+  "prevIds": [
+    "f6275182-fd88-44f3-a407-2be42ffb0c8d"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "title",
+        "runtime_min"
+      ],
+      "writes": [
+        "s|col|public.title.runtime_min",
+        "n|col|public.title.runtime_min",
+        "e|col|public.title.runtime_min"
+      ],
+      "reads": [
+        "n|tbl|public.title",
+        "n|sch|public"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "title",
+        "name": "runtime_min",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    }
+  ]
+}

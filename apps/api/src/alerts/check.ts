@@ -3,6 +3,7 @@ import { type SQL, sql } from 'drizzle-orm';
 import type { FastifyBaseLogger } from 'fastify';
 import type { Database } from '../db/client.js';
 import { alerts } from '../db/schema.js';
+import { today } from '../db/today.js';
 import { type AlertDecision, type GridEpisode, RECENT_DAYS } from './ready.js';
 import {
   type BlockedEpisode,
@@ -20,7 +21,7 @@ interface CandidateRow extends Record<string, unknown> {
   title_id: string;
   season: number;
   number: number;
-  /** Epoch milliseconds: drizzle hands raw timestamps back as Postgres text. */
+  /** Epoch milliseconds, which no driver reads as anything else. */
   grabbed_ms: number | null;
   imported: boolean;
   blocked: boolean;
@@ -82,7 +83,7 @@ function idsOf(row: ShowRow): ExternalIds {
  * receiver builds as `<episode key>@blocked@<downloadId>`.
  */
 async function decideBlockedAlerts(db: Database): Promise<string[]> {
-  const groups = await db.execute<BlockedRow>(sql`
+  const { rows: groups } = await db.execute<BlockedRow>(sql`
     select
       le.title_id,
       t.key as title_key,
@@ -143,11 +144,11 @@ async function decideBlockedAlerts(db: Database): Promise<string[]> {
 export async function decideScheduledAlerts(db: Database, now: Date): Promise<string[]> {
   const written = await decideBlockedAlerts(db);
 
-  // A day of slack past the window: the database's day and the planner's UTC
+  // A day of slack past the window: the viewer's day and the planner's UTC
   // day can differ, and the planner decides recency exactly. The last walk is
   // read in the same statement as `on_disk`, so a walk committing mid-pass
   // cannot pair the old snapshot's absence with the new walk's time.
-  const candidates = await db.execute<CandidateRow>(sql`
+  const { rows: candidates } = await db.execute<CandidateRow>(sql`
     select
       e.id,
       e.title_id,
@@ -174,12 +175,12 @@ export async function decideScheduledAlerts(db: Database, now: Date): Promise<st
     from episode e
       join title t on t.id = e.title_id and t.kind = 'show'
     where e.season > 0
-      and e.air_date between current_date - ${RECENT_DAYS + 1}::int and current_date + 1
+      and e.air_date between ${today} - ${RECENT_DAYS + 1}::int and ${today} + 1
   `);
   if (candidates.length === 0) return written;
 
   const titleIds = [...new Set(candidates.map((row) => row.title_id))];
-  const showRows = await db.execute<ShowRow>(sql`
+  const { rows: showRows } = await db.execute<ShowRow>(sql`
     select
       t.id,
       t.kind,
@@ -210,7 +211,7 @@ export async function decideScheduledAlerts(db: Database, now: Date): Promise<st
       left join intent i on i.title_id = t.id
     where t.id in (${listOf(titleIds)})
   `);
-  const gridRows = await db.execute<GridRow>(sql`
+  const { rows: gridRows } = await db.execute<GridRow>(sql`
     select
       e.title_id,
       e.season,

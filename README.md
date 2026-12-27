@@ -65,7 +65,7 @@ The author's other project, `vyoh.gg`, is NestJS + Prisma, and this one
 deliberately is not. Engram has one user and fewer than thirty routes;
 `buildApp({ config, db, tmdb, github })` is the entire dependency graph, which is
 a thing to read rather than a container to configure. The API's whole
-runtime dependency list is `fastify`, `drizzle-orm`, `postgres`, `zod` and the
+runtime dependency list is `fastify`, `drizzle-orm`, `pg`, `zod` and the
 shared package — no decorators, no `reflect-metadata`, nothing between the
 request and the function that answers it.
 
@@ -113,6 +113,9 @@ are strict, so a collision fails loudly instead of quietly breaking CORS.
 
 Use `localhost` for both, not `127.0.0.1`: the session cookie is host-only in
 development, and the registered callback URL names `localhost`.
+
+`pnpm run verify:cc` runs every check. It needs Docker, because one suite starts
+a Postgres of its own.
 
 The record reads without a session: the wall, a title and its activity, the
 history, what is next and what is playing answer anyone, so a bare `curl` of

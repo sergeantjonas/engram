@@ -1,6 +1,6 @@
 {
   "extends": ["@vyoh/platform/biome"],
   "files": {
-    "includes": ["!docs", "!**/routeTree.gen.ts"]
+    "includes": ["!docs", "!apps/api/drizzle", "!**/routeTree.gen.ts"]
   }
 }

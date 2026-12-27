@@ -148,13 +148,13 @@ describe('startAlertChecks', () => {
     vi.useFakeTimers();
     try {
       let reads = 0;
-      let release: (rows: unknown[]) => void = () => {};
+      let release: (result: { rows: unknown[] }) => void = () => {};
       const db = {
         // The pass's first read is held; the rest answer at once.
         execute: () => {
           reads += 1;
-          if (reads > 1) return Promise.resolve([]);
-          return new Promise<unknown[]>((resolve) => {
+          if (reads > 1) return Promise.resolve({ rows: [] });
+          return new Promise<{ rows: unknown[] }>((resolve) => {
             release = resolve;
           });
         },
@@ -176,7 +176,7 @@ describe('startAlertChecks', () => {
       await vi.advanceTimersByTimeAsync(0);
       expect(stopped).toBe(false);
 
-      release([]);
+      release({ rows: [] });
       await stopping;
       expect(stopped).toBe(true);
     } finally {

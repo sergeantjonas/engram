@@ -44,8 +44,8 @@ jobs:
       - run: pnpm install --frozen-lockfile
       # The same command the owner runs before committing: typecheck both
       # passes, lint, the Vitest suite and the node:test tools suite.
-      # No database service: every test drives routes through `app.inject()`
-      # with a stubbed db, which is the whole reason `buildApp` takes one.
+      # No database service: the routes are driven through `app.inject()` with a
+      # stubbed db, and the one suite on a real Postgres starts it itself.
       - run: pnpm run verify:cc
 
       # Generated and committed, so a stale copy is a real divergence rather
@@ -57,12 +57,14 @@ jobs:
           pnpm --filter @engram/web run build
           git diff --exit-code -- apps/web/src/routeTree.gen.ts
 
-      # Drizzle writes SQL and a meta snapshot from schema.ts. Hand-editing
+      # Drizzle writes SQL and a snapshot from schema.ts. Hand-editing
       # either desynchronises them, and the failure surfaces as a migration
       # that does not match the types long after the commit that caused it.
       - name: migrations match the schema
         run: |
           pnpm --filter @engram/api run db:generate
+          # What it writes is a new folder, which `git diff` leaves out by itself.
+          git add --intent-to-add apps/api/drizzle
           git diff --exit-code -- apps/api/drizzle
 
   images:

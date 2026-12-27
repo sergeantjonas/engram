@@ -12,14 +12,14 @@ export interface RecordSummary {
 }
 
 export async function recordSummary(db: Database): Promise<RecordSummary> {
-  const rows = await db.execute<Record<string, unknown> & RecordSummary>(sql`
+  const { rows } = await db.execute<Record<string, unknown> & RecordSummary>(sql`
     select
       (select count(*) from title)::int as titles,
       count(*)::int as events,
       count(*) filter (where source = ${MANUAL_SOURCE})::int as manual
     from watch_event
   `);
-  return [...rows][0] ?? { titles: 0, events: 0, manual: 0 };
+  return rows[0] ?? { titles: 0, events: 0, manual: 0 };
 }
 
 /**
@@ -205,8 +205,8 @@ export async function* recordEvents(db: Database, page = EXPORT_PAGE): AsyncGene
   let after: EventRow | null = null;
   for (;;) {
     const cursor = after;
-    const rows: EventRow[] = [
-      ...(await db.execute<EventRow>(sql`
+    const rows: EventRow[] = (
+      await db.execute<EventRow>(sql`
         select
           we.id,
           to_json(coalesce(we.watched_at, '-infinity'::timestamptz)) as sort_at,
@@ -233,8 +233,8 @@ export async function* recordEvents(db: Database, page = EXPORT_PAGE): AsyncGene
           coalesce(we.watched_at, '-infinity'::timestamptz), t.key,
           coalesce(e.season, -1), coalesce(e.number, -1), we.id
         limit ${page}
-      `)),
-    ];
+      `)
+    ).rows;
     for (const row of rows) yield toEvent(row);
     const last = rows.at(-1);
     if (last === undefined || rows.length < page) return;
@@ -294,7 +294,7 @@ const instant = (value: string | null) => (value === null ? null : new Date(valu
  * the events are thousands.
  */
 export async function recordTitles(db: Database): Promise<ExportTitle[]> {
-  const titles = await db.execute<TitleRow>(sql`
+  const { rows: titles } = await db.execute<TitleRow>(sql`
     select
       t.key, t.kind, t.name, t.year, t.tmdb_id, t.tvdb_id, t.imdb_id,
       i.want, to_json(i.dropped_at) as dropped_at, to_json(i.excluded_at) as excluded_at, i.note
@@ -302,7 +302,7 @@ export async function recordTitles(db: Database): Promise<ExportTitle[]> {
       left join intent i on i.title_id = t.id
     order by t.key
   `);
-  const gaps = await db.execute<GapRow>(sql`
+  const { rows: gaps } = await db.execute<GapRow>(sql`
     select t.key as title_key, e.season, e.number, g.reason, g.note
     from episode_gap g
       join episode e on e.id = g.episode_id
@@ -317,7 +317,7 @@ export async function recordTitles(db: Database): Promise<ExportTitle[]> {
     byTitle.set(gap.title_key, list);
   }
 
-  return [...titles].map((row) => ({
+  return titles.map((row) => ({
     key: row.key,
     kind: row.kind,
     name: row.name,

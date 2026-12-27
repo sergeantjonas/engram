@@ -4,8 +4,8 @@
 walk, the claim-grain rule, owner-only ingest and the measured Tautulli
 payload, 2026-09-27 with where the nightly walk runs, 2026-09-29 with
 what the slot's units had to work around, and 2026-12-27 with the decision to
-read the library from Engram instead, the walk by hand and the credits rule.
-Owner-only ingest, the whole
+read the library from Engram instead, the walk by hand, the credits rule and
+the watch over Tautulli. Owner-only ingest, the whole
 Tautulli path, the walk's ingest route and its image and units are built
 rather than planned, and the slot has walked nightly since 2026-09-29. Read
 before changing ingest code.
@@ -111,7 +111,9 @@ rather than a custom port, so no egress filter can matter.
 **Answered 2026-09-21: Tautulli got a dedicated port.** It answers on
 `http://enyo.bysh.me:14568/tautulli` and at the shared host IP, not behind a
 reverse proxy with its own auth, so netcup can reach its API for the nightly
-reconcile. The guess above was right. Port 8181, which this note named until
+reconcile. The guess above was right. The box also proxies it at
+`https://tautulli.vyoh.gg/tautulli`, encrypted all the way to the slot, which
+is the address Engram asks for its status. Port 8181, which this note named until
 2026-12-27, answers with a Tautulli too, but it is not ours.
 
 One setting came with that answer: `/api/v2` replies `API not enabled`. That
@@ -149,6 +151,11 @@ external ids inline, and it was already built. Keeping a second pull beside it
 would mean issuing a Tautulli API key — a secret that reads the whole
 server's viewing — and sending it over a port with no TLS on it. The job was
 already done by something that needs no key at all.
+
+**For plays that changes once the container on the slot goes.** The nightly
+walk will then read the library without the owner's plays (§ Where the walk
+runs), and a walk by hand is their reconcile. So something has to say when one
+is due: § When plays may be missing.
 
 **Tautulli keeps the webhook, and earns it.** Four things the walk cannot
 give, none of which are about being authoritative:
@@ -291,6 +298,42 @@ And on 2026-09-29, while writing the units:
   daemon (24.0.2) runs a container read-only, with every capability dropped
   and `--init`. A real walk under those flags, run from the laptop, arrived
   whole, and the slot's first walk under them ran on 2026-09-29.
+
+## When plays may be missing
+
+Tautulli says a stop once and never again. Built 2026-12-27: Engram notices when
+one may have been lost, and asks for `pnpm walk`. The outage of 2026-11-03 went
+unnoticed for seven weeks.
+
+The API process asks `TAUTULLI_STATUS_URL` every five minutes, at once after a
+start. That is Tautulli's `/server_status`, which takes no key and answers
+`{"result": "success", "connected": true}`. An outage is one of four, in
+[outage.ts](../../apps/api/src/alerts/outage.ts):
+
+| Reason | When |
+|---|---|
+| `plex-lost` | three checks in a row say Tautulli has no Plex |
+| `tautulli-down` | three in a row get no answer, or one that is not Tautulli's |
+| `engram-away` | the last check was over 15 minutes ago, so nobody was here to hear a stop |
+| `stop-lost` | a stop arrived and storing it failed |
+
+- **It is a row in `play_outage`** until a walk is posted that began after its
+  end. A walk while it lasts does not settle it. Only `POST /ingest/plex-library` does, since
+  only the owner's walk is posted there.
+- **Two messages, straight to the notify hub:** one when Tautulli's outage
+  starts, and one when any outage is over, which asks for the walk and comes
+  again every day until it has arrived. They are not rows in `alert`, because
+  one there needs a title. The key of the last message is on the outage, so a
+  check does not repeat it.
+- **A refused token is a message of its own.** Tautulli's *Tautulli Plex Token
+  Expired* trigger arrives as `tokenexpired` and says that plex.tv refuses the
+  token, not that Tautulli has lost the server. The trigger has to be turned on,
+  with the body that Server Down has: `token`, `action` and `unixtime`.
+- **What it does not see:** something marked as watched in Plex by hand, which is
+  no playback; a Tautulli that has Plex but whose webhook is off or refused; a
+  stop that cannot be planned, such as one of a title without a tvdb id; and a
+  gap too short to count, which is any deploy, or an outage of Tautulli of less
+  than three checks. The next walk by hand brings those in as well.
 
 ## Whose history this is
 

@@ -1,5 +1,6 @@
 import type { FastifyInstance } from 'fastify';
 import { decideScheduledAlerts } from '../alerts/check.js';
+import type { PlaySignals } from '../alerts/outage-watch.js';
 import { type DecidedAlerts, decideReadyAlerts } from '../alerts/store.js';
 import { secretMatches } from '../auth/secret.js';
 import type { Config } from '../config.js';
@@ -7,7 +8,7 @@ import type { Database } from '../db/client.js';
 import { planSonarrEvent } from '../ingest/sonarr.js';
 import { storeSonarrPlan } from '../ingest/sonarr-store.js';
 import { planTautulliPlay, readAction, readLiveEvent } from '../ingest/tautulli.js';
-import { storeTautulliPlay } from '../ingest/tautulli-store.js';
+import { type StoredPlay, storeTautulliPlay } from '../ingest/tautulli-store.js';
 import type { LiveSessions } from '../live/sessions.js';
 import { fillTitle } from '../titles/fill.js';
 import type { TmdbClient } from '../tmdb/client.js';
@@ -20,13 +21,15 @@ import type { TmdbClient } from '../tmdb/client.js';
  * without the viewer and the live sessions. Correctness is the nightly library
  * walk's job — both are idempotent on `(source, source_event_id)` precisely so
  * the two can overlap freely — which is why nothing here refuses a body it
- * cannot use. What this drops, the walk still finds.
+ * cannot use. What this drops, a walk with the owner's plays still finds:
+ * nightly for now, and by hand once alerts/outage-watch.ts has asked for one.
  */
 export function registerWebhookRoutes(
   app: FastifyInstance,
   config: Config,
   db: Database,
   live: LiveSessions,
+  signals: PlaySignals,
   tmdb: TmdbClient | null,
 ): void {
   // Titles being filled from TMDB right now. A grab can follow its series
@@ -84,9 +87,14 @@ export function registerWebhookRoutes(
 
     const reading = readAction(fields);
 
-    // The one body answered before the viewer check. Tautulli builds a server
+    // The two bodies answered before the viewer check. Tautulli builds a server
     // trigger with no session to take a `{user_id}` from, so it can never pass
     // the check, and it names nothing anybody watched.
+    if (reading.known && reading.action === 'tokenexpired') {
+      signals.tokenRefusedAt = new Date();
+      request.log.warn({ action: reading.action }, 'tautulli server event received');
+      return reply.code(204).send();
+    }
     if (reading.known && reading.action === 'intdown') {
       const down = readLiveEvent(reading.action, fields);
       if (down.ok) live.apply(down.event);
@@ -101,7 +109,7 @@ export function registerWebhookRoutes(
     // shared, and a housemate's viewing must not end up in this record —
     // including in a log line, which is a record of what they watched just
     // as much as a row would be. So the check sits above the logging — all of
-    // it but the userless server trigger's — not beside the parsing.
+    // it but the two userless server triggers' — not beside the parsing.
     //
     // Tautulli's ids, not Plex's: `{user_id}` is 7597797 for the same owner
     // the history endpoint calls account 1. An empty list allows nobody,
@@ -183,7 +191,14 @@ export function registerWebhookRoutes(
       return reply.code(204).send();
     }
 
-    const stored = await storeTautulliPlay(db, plan);
+    let stored: StoredPlay;
+    try {
+      stored = await storeTautulliPlay(db, plan);
+    } catch (error) {
+      // Tautulli says a stop once, so this one is gone unless a walk finds it.
+      signals.lostStopAt ??= new Date();
+      throw error;
+    }
 
     // The key rather than the name, and the numbers that decided it: enough
     // to follow a play from Tautulli to a row without keeping a second copy

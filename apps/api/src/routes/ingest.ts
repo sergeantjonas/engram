@@ -1,5 +1,6 @@
 import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
+import { settleOutages } from '../alerts/outage-watch.js';
 import { secretMatches } from '../auth/secret.js';
 import type { Config } from '../config.js';
 import type { Database } from '../db/client.js';
@@ -45,6 +46,8 @@ const item = z.looseObject({
 export const libraryWalk = z.object({
   server: z.string().optional(),
   machineIdentifier: z.string(),
+  /** When it began to read Plex. A walker from before 2026-12-27 does not say. */
+  startedAt: z.iso.datetime().optional(),
   summary: z.looseObject({ items: count, leaves: count.optional() }),
   sections: z.array(
     z.object({ key: z.string(), type: z.string(), title: z.string(), items: z.array(item) }),
@@ -131,6 +134,19 @@ export function registerIngestRoutes(app: FastifyInstance, config: Config, db: D
       const stored = await storeLibrary(db, plan, new Date(), {
         episodesCounted: complete.episodesCounted,
       });
+      // Only a walk by the account that owns the server is posted, so it holds
+      // the owner's plays and whatever an outage kept from arriving. One with
+      // shows that came short settles them too: the answer names those, and
+      // another walk would come just as short.
+      try {
+        const startedAt = walk.startedAt === undefined ? new Date() : new Date(walk.startedAt);
+        const settled = await settleOutages(db, startedAt);
+        if (settled > 0) request.log.info({ settled }, 'outages covered by this walk');
+      } catch (error) {
+        // The walk is stored, which is what the answer is about. The outage
+        // stays, and so does the reminder.
+        request.log.error({ err: error }, 'outages not settled');
+      }
       request.log.info(
         { ...stored, dropped: plan.dropped.length, incomplete: plan.incomplete.length },
         'library walk stored',

@@ -1,5 +1,6 @@
 import type { FastifyInstance } from 'fastify';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { createPlaySignals } from '../alerts/outage-watch.js';
 import { githubStub, testConfig } from '../app.fixture.js';
 import { buildApp } from '../app.js';
 import { sessionDb } from '../auth/session.fixture.js';
@@ -325,6 +326,36 @@ describe('POST /webhooks/tautulli', () => {
       payload: play({ ...at85, action: 'stop', unixtime: '1790018798' }),
     });
     expect(stub.inserted.at(-1)?.values).toMatchObject({ source: 'tautulli', completed: true });
+  });
+
+  describe('what it leaves for the outage watch', () => {
+    const deliver = async (payload: unknown, db = sessionDb().db) => {
+      const signals = createPlaySignals();
+      app = buildApp({ config: testConfig, db, tmdb: null, github: githubStub, signals });
+      const response = await app.inject({
+        method: 'POST',
+        url: '/webhooks/tautulli',
+        headers: good,
+        payload: payload as object,
+      });
+      return { signals, status: response.statusCode };
+    };
+
+    it('notes a refused token, which names no viewer', async () => {
+      const { signals, status } = await deliver({ action: 'tokenexpired' });
+      expect(status).toBe(204);
+      expect(signals).toEqual({ lostStopAt: null, tokenRefusedAt: expect.any(Date) });
+    });
+
+    it('notes a stop it could not store, and no housemate', async () => {
+      const db = { ...sessionDb().db, transaction: vi.fn().mockRejectedValue(new Error('gone')) };
+      const failed = await deliver(play(), db as never);
+      expect(failed.status).toBe(500);
+      expect(failed.signals.lostStopAt).toBeInstanceOf(Date);
+
+      const other = await deliver(play({ user_id: '49291007' }), db as never);
+      expect(other.signals.lostStopAt).toBeNull();
+    });
   });
 
   it('ignores an action it does not know, and names it', async () => {

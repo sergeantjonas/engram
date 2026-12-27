@@ -189,6 +189,9 @@ for (const server of targets) {
     console.log(`  walking ${wanted.length} of ${all.length} section(s)`);
     if (left.length > 0) console.log(`  left out: ${left.join(', ')}`);
 
+    // Before anything is read: Engram holds an outage to it, and a play finished
+    // while this walks may already have been passed.
+    const startedAt = new Date().toISOString();
     const sections = [];
     for (const section of wanted) {
       sections.push(await walkSection(conn, section));
@@ -198,6 +201,7 @@ for (const server of targets) {
     const dump = {
       server: server.name,
       machineIdentifier: server.clientIdentifier,
+      startedAt,
       dumpedAt: new Date().toISOString(),
       summary,
       sections,

@@ -1,5 +1,6 @@
 import { sql } from 'drizzle-orm';
 import Fastify, { type FastifyError, type FastifyInstance } from 'fastify';
+import { createPlaySignals, type PlaySignals } from './alerts/outage-watch.js';
 import { registerOwnerGuard } from './auth/guard.js';
 import type { Config } from './config.js';
 import type { Database } from './db/client.js';
@@ -31,6 +32,8 @@ export interface AppDeps {
    * starts with nothing live; a test that needs the clock passes its own.
    */
   live?: LiveSessions;
+  /** What the webhooks leave for the outage watch, which `server.ts` runs. */
+  signals?: PlaySignals;
 }
 
 /**
@@ -44,6 +47,7 @@ export function buildApp({
   tmdb,
   github,
   live = createLiveSessions(),
+  signals = createPlaySignals(),
 }: AppDeps): FastifyInstance {
   const app = Fastify({
     logger: {
@@ -108,7 +112,7 @@ export function buildApp({
   registerSearchRoutes(app, db, tmdb);
   registerTitleRoutes(app, db, tmdb);
   registerWatchEventRoutes(app, db);
-  registerWebhookRoutes(app, config, db, live, tmdb);
+  registerWebhookRoutes(app, config, db, live, signals, tmdb);
 
   return app;
 }

@@ -334,8 +334,9 @@ export function planTautulliPlay(
 /**
  * The triggers this receiver knows, as `{action}` spells them: the trigger's
  * name without its `on_`, so Playback Start arrives as `play`. Every one but
- * `intdown` is a playback trigger and carries the session's fields; `intdown`
- * is the server becoming unreachable, and carries no session at all.
+ * the last two is a playback trigger and carries the session's fields.
+ * `intdown` is the server becoming unreachable and `tokenexpired` plex.tv
+ * refusing Tautulli's token, and neither has a session at all.
  */
 export const TAUTULLI_ACTIONS = [
   'play',
@@ -350,6 +351,7 @@ export const TAUTULLI_ACTIONS = [
   'credits',
   'watched',
   'intdown',
+  'tokenexpired',
 ] as const;
 
 export type TautulliAction = (typeof TAUTULLI_ACTIONS)[number];

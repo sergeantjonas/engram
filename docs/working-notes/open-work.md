@@ -435,7 +435,7 @@ the viewer wants of a title. The SPA calls all four.
 ## Blocked
 
 - ~~**Tautulli is not installed.**~~ Installed 2026-09-21 and reachable on a
-  dedicated port, `http://enyo.bysh.me:8181` — see
+  dedicated port, `http://enyo.bysh.me:14568/tautulli` — see
   [ingest-architecture.md](ingest-architecture.md) § Host topology. Set up
   and serving its dashboard. Its API is switched off, which blocks a pull and
   `get_activity` and nothing else — the webhook is Tautulli posting outward

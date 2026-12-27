@@ -4,7 +4,8 @@
 
 ## Now
 
-Nothing is in flight as of 2026-12-24, and production runs `main`. Still open:
+In flight as of 2026-12-27: reading the library without the container on the
+slot (Next, item 11). Production runs `main`. Still open:
 what *Next up* means for a film (Next, item 2), and the two undecided questions
 under [Decisions still open](#decisions-still-open). The rest of this section is
 the record of how the web app was built.
@@ -431,6 +432,15 @@ the viewer wants of a title. The SPA calls all four.
     key. Sonarr's payloads read from its source 2026-10-07. Delivery taken
     ahead of chunks 3 and 4, through the notify hub in `~/dev/notify.vyoh.gg`,
     built first (decided 2026-10-09, live 2026-10-10).
+
+11. **The library read by Engram itself, without the container on the slot.**
+    Decided 2026-12-27; the reasoning is in
+    [ingest-architecture.md](ingest-architecture.md) § Where the walk runs. In
+    order: ~~a trial of a second Plex account that only gets the libraries
+    shared~~ (done 2026-12-27, with three rules for the walk); a stop in the credits counting as watched, and the
+    walk by hand as one command; a watch over Tautulli's connection to Plex;
+    the nightly job in Engram, comparing first; then the walker, its image and
+    its units go.
 
 ## Blocked
 

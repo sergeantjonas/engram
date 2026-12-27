@@ -2,8 +2,9 @@
 
 **Status:** Design — agreed 2026-09-16, extended 2026-09-21 with the library
 walk, the claim-grain rule, owner-only ingest and the measured Tautulli
-payload, 2026-09-27 with where the nightly walk runs, and 2026-09-29 with
-what the slot's units had to work around. Owner-only ingest, the whole
+payload, 2026-09-27 with where the nightly walk runs, 2026-09-29 with
+what the slot's units had to work around, and 2026-12-27 with the decision to
+read the library from Engram instead. Owner-only ingest, the whole
 Tautulli path, the walk's ingest route and its image and units are built
 rather than planned, and the slot has walked nightly since 2026-09-29. Read
 before changing ingest code.
@@ -214,6 +215,33 @@ only those of shows with a play, so that Engram knows every episode on disk
 - **Weighed and not taken:** the owner's laptop, which already holds the
   token and runs only when awake.
 
+**Decided 2026-12-27: Engram reads the library itself, and this container
+goes.** It will use a second Plex account that only gets the libraries shared,
+so no token that opens the plex.tv account is needed for a list of files. That
+account cannot see the owner's plays: those stay with Tautulli, and a walk by
+hand from the laptop brings back what an outage lost. The account passed its
+trial the same day ([plex-api-findings.md](plex-api-findings.md) § What an
+account that is not the owner's sees). The slot keeps walking until Engram
+does.
+
+Since the same day the walk in this repository holds itself to three rules,
+because it can now run with another account's token. The slot gets them with
+its next image:
+
+- **Only the libraries it names,** `LIBRARIES` in
+  [plex-client.mjs](../../tools/plex-client.mjs): 1 for series, 2 for films. A
+  library that is not shared with the account would otherwise read as deleted.
+  One that is missing fails the walk. A new library is left out, and the log
+  says so, until it is added there.
+- **Only the owner's walk is posted.** plex.tv says whether the account owns
+  the server. The API stores every play in a walk as the owner's and cannot
+  see whose token made it.
+- **Plex only over https,** whether the walk goes to a file or to Engram.
+
+A walk by an account that does not own the server is written as
+`shared-library-…`, because `import:library` takes the newest `plex-library-…`
+file by itself.
+
 Measured on the slot 2026-09-27, before any of it was built:
 
 - **A container cannot see the host's loopback.** Plex answers
@@ -274,10 +302,10 @@ worth stating because each was a decision:
 - **A row with no account is not the owner's.** It cannot be shown to belong
   to the one person this record is about, so it is not kept. `accountID: 0` is
   a real id and is distinguished from absent. The library walk is the one
-  exemption and needs no gate: it reads the calling token's own view of the
-  library, so every row it writes is the owner's by construction, and it
+  exemption: it reads the calling token's own view of the library, and it
   stores a null account because there is no per-item account to record rather
-  than because one was missing.
+  than because one was missing. Its gate is therefore before the post: only
+  the account that owns the server may send one (`serverToPost`).
 - **A foreign play is counted, not dropped.** The importer treats a dropped
   row as a failure and exits non-zero; a housemate watching something is not a
   defect in the dump, and every import of a shared server's history would

@@ -26,6 +26,23 @@ export function ingestTarget(env) {
 }
 
 /**
+ * The server a posted walk is of, among those the token reaches. Only its
+ * owner may post: Engram stores the plays in a walk as the owner's, and
+ * nothing in a walk says whose token made it.
+ */
+export function serverToPost(target, servers) {
+  const server = servers.find((s) => s.clientIdentifier === target.server);
+  if (!server) return { ok: false, reason: 'No server on this account has that PLEX_SERVER_ID' };
+  if (server.owned !== true) {
+    return {
+      ok: false,
+      reason: "This account does not own that server — its plays would be stored as the owner's",
+    };
+  }
+  return { ok: true, server };
+}
+
+/**
  * Posts one walk and answers what Engram wrote. Throws on anything but a
  * 2xx, with the status and the API's own message — which never carries the
  * secret — so the log on the slot says why without a second request.

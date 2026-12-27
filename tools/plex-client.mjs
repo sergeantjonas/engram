@@ -43,8 +43,8 @@ function connectionScore(conn) {
 }
 
 // `plaintext: false` drops the http candidates before any is tried, not after:
-// the probe below carries the token too. The unattended walk takes it, since
-// nobody is watching the log to notice it fell back.
+// the probe below carries the token too. The library walk always takes it: at
+// night nobody is watching the log to notice it fell back.
 export async function pickConnection(
   server,
   accountToken,
@@ -152,6 +152,26 @@ export async function fetchSections(uri, token, options = {}) {
     type: d.type,
     title: d.title,
   }));
+}
+
+// The libraries Engram keeps, by the section keys of its own Plex server. With
+// another server on the account, name the one to walk with --server.
+export const LIBRARIES = { 1: 'show', 2: 'movie' };
+
+// Named rather than taken from what the token can see: the import reads a
+// title a walk lacks as gone from disk, so a library not shared with the
+// account that walks would take every title in it along. One missing fails the
+// walk; one too many is left out, and is walked once it is named above.
+export function pickLibraries(sections, libraries = LIBRARIES) {
+  const isKept = (s) => Object.hasOwn(libraries, s.key) && libraries[s.key] === s.type;
+  const missing = Object.entries(libraries).filter(
+    ([key]) => !sections.some((s) => s.key === key && isKept(s)),
+  );
+  if (missing.length > 0) {
+    const names = missing.map(([key, type]) => `${key} (${type})`).join(', ');
+    throw new Error(`library ${names} is not among the ${sections.length} this account sees`);
+  }
+  return sections.filter(isKept);
 }
 
 // `includeGuids=1` is what makes a walk cheap: every item arrives carrying its

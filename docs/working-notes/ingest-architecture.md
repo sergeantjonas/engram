@@ -107,9 +107,10 @@ outbound HTTPS is open. Engram should still listen on 443 behind a TLS proxy
 rather than a custom port, so no egress filter can matter.
 
 **Answered 2026-09-21: Tautulli got a dedicated port.** It answers on
-`http://enyo.bysh.me:8181` and at the shared host IP, not behind a reverse
-proxy with its own auth, so netcup can reach its API for the nightly
-reconcile. The guess above was right.
+`http://enyo.bysh.me:14568/tautulli` and at the shared host IP, not behind a
+reverse proxy with its own auth, so netcup can reach its API for the nightly
+reconcile. The guess above was right. Port 8181, which this note named until
+2026-12-27, answers with a Tautulli too, but it is not ours.
 
 One setting came with that answer: `/api/v2` replies `API not enabled`. That
 blocks a pull and `get_activity`, and nothing else — a webhook is Tautulli
@@ -120,7 +121,7 @@ is worth writing down only because it was briefly read as evidence that it
 was not. `/home` serves the dashboard; the redirect says nothing about
 configuration.
 
-The third is a decision rather than a step: **port 8181 is plaintext, with no
+The third is a decision rather than a step: **port 14568 is plaintext, with no
 TLS listener on it.** The Plex token is already kept off the wire for this
 reason, and a Tautulli API key is the same kind of secret — it reads the
 entire watch history of everyone on the server. Sending it from netcup to
@@ -163,7 +164,7 @@ give, none of which are about being authoritative:
   are columns this is the first source to fill.
 
 It also needs no key from us: Tautulli posts to Engram and `WEBHOOK_SECRET`
-authenticates it, so nothing of ours travels over 8181 at all.
+authenticates it, so nothing of ours travels over 14568 at all.
 
 **"Now watching" comes from Tautulli after all.** Plex answers
 `/status/sessions` directly — current sessions with user, player, platform

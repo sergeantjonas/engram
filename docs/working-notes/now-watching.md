@@ -20,7 +20,7 @@ written down.
   string, checked 2026-09-25. That token administers the whole server and the
   plex.tv account, on a box with a second tenant. Pulling Tautulli's
   `get_activity` instead is worse — an API key that reads everyone's viewing,
-  sent over 8181 in plaintext, which
+  sent over 14568 in plaintext, which
   [ingest-architecture.md](ingest-architecture.md) already refused for the
   reconcile. Tautulli posts to Engram under `WEBHOOK_SECRET` today, so the
   push adds no secret anywhere. This reverses ingest-architecture.md

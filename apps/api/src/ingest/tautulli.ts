@@ -5,7 +5,7 @@ import {
   titleKey,
   type WatchPrecision,
 } from '@engram/shared';
-import type { LiveEvent, LiveSession } from '../live/sessions.js';
+import { isSameItem, type LiveEvent, type LiveSession } from '../live/sessions.js';
 
 /**
  * A Tautulli webhook body, already authenticated and with `token` stripped.
@@ -97,6 +97,9 @@ export type TautulliPlan = ({ ok: true } & PlannedRows) | { ok: false; reason: s
  * different threshold here would have the two sources disagree about the same
  * play by construction, and the disagreement would look like a bug in
  * whichever one was read second.
+ *
+ * Plex also calls a title watched when its first credits start, if that comes
+ * sooner, so a stop from there on counts as well (`progressOf`).
  */
 export const COMPLETION_THRESHOLD = 90;
 
@@ -148,6 +151,7 @@ function externalIds(payload: TautulliPayload): ExternalIds {
  */
 function progressOf(
   payload: TautulliPayload,
+  creditsAtMs: number | null,
 ): Pick<PlannedPlay, 'durationSec' | 'viewOffsetSec' | 'percentComplete' | 'completed'> {
   // Rounded because the column is `integer`: a fractional duration would
   // plan cleanly and fail at insert, which is the worst place to find out.
@@ -176,7 +180,9 @@ function progressOf(
     percentComplete,
     // Null progress cannot be judged, and the safe direction is the one that
     // does not mark anything seen.
-    completed: percentComplete !== null && percentComplete >= COMPLETION_THRESHOLD,
+    completed:
+      (percentComplete !== null && percentComplete >= COMPLETION_THRESHOLD) ||
+      (creditsAtMs !== null && offsetMs !== null && offsetMs >= creditsAtMs),
   };
 }
 
@@ -238,8 +244,15 @@ function placeOf(payload: TautulliPayload): { season: number; number: number } |
  * A partial play is a fact like any other, `watch_state.seen` is `bool_or` over
  * `completed` so it marks nothing watched, and the offset it carries is the
  * thing the nightly library walk can never report.
+ *
+ * `session` is what was live under the stop's session key, which is the only
+ * place that knows whether the credits had started. Without it, after a
+ * restart for one, the percentage decides alone.
  */
-export function planTautulliPlay(payload: TautulliPayload): TautulliPlan {
+export function planTautulliPlay(
+  payload: TautulliPayload,
+  session: LiveSession | null = null,
+): TautulliPlan {
   const identity = identify(payload);
   if (!identity.ok) return identity;
   const { kind, ids, key, name } = identity;
@@ -266,7 +279,9 @@ export function planTautulliPlay(payload: TautulliPayload): TautulliPlan {
     year: kind === 'movie' ? roundOrNull(digits(payload.year)) : null,
   };
 
-  const progress = progressOf(payload);
+  const place = kind === 'show' ? placeOf(payload) : null;
+  const inSession = session !== null && isSameItem(session, { titleKey: key, episode: place });
+  const progress = progressOf(payload, inSession ? session.creditsAtMs : null);
   const common: Omit<PlannedPlay, 'sourceEventId' | 'season' | 'number'> = {
     titleKey: key,
     watchedAt,
@@ -301,7 +316,6 @@ export function planTautulliPlay(payload: TautulliPayload): TautulliPlan {
     };
   }
 
-  const place = placeOf(payload);
   if (place === null) return { ok: false, reason: 'episode has no season or number' };
   const { season, number } = place;
 

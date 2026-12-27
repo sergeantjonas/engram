@@ -162,13 +162,28 @@ libraries shared with it, downloads off, on Plex 1.43.6:
 - **Two of the server's 175 settings,** both about when something counts as
   watched. `LibraryVideoPlayedThreshold` is 90, and
   `LibraryVideoPlayedAtBehaviour` is 3: at that percentage or at the first
-  credits marker, whichever comes first. Both are Plex's defaults, so Plex can
-  call an episode watched before the 90% that Engram waits for.
+  credits marker, whichever comes first. Both are Plex's defaults, and Engram
+  follows them ([ingest-architecture.md](ingest-architecture.md) § Completion).
 - **A token of its own for this server.** Here the resource's `accessToken`
   differs from the account's token, unlike the owner's, and plex.tv refuses it.
 - **It ends with the sharing.** The server answered 401 to that token within
   about a minute after the owner stopped sharing, and the account's list of
   servers was empty. Shared again, everything above held again.
+
+## Where the credits start (2026-12-27)
+
+`/library/metadata/{ratingKey}?includeMarkers=1` answers a `Marker[]` with
+`type: "credits"` and a `startTimeOffset`, but only to the owner's token: the
+second account gets the item without it. Read for every film and one episode
+from the middle of 48 of the 54 shows:
+
+| | looked at | with credits | before 90% | earliest |
+|---|---|---|---|---|
+| Films | 30 | 30 | 4 | 86.1% |
+| Episodes | 48 | 46 | 5 | 85.1% |
+
+Ask for them one at a time. Three requests at once left most of them without an
+answer for six seconds and more, where a single one took about 40 ms.
 
 ## Write-back
 

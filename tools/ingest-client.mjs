@@ -3,11 +3,16 @@
 
 /**
  * Where a walk is posted, read from the environment. Null when nothing asks
- * for a post, so the walk writes its file to tools/out/.
+ * for a post, so the walk writes its file to tools/out/ — unless the walk was
+ * asked to post, where having nowhere to is an error.
  */
-export function ingestTarget(env) {
+export function ingestTarget(env, { required = false } = {}) {
   const raw = env.ENGRAM_INGEST_URL;
-  if (!raw) return null;
+  if (!raw) {
+    return required
+      ? { ok: false, reason: 'ENGRAM_INGEST_URL is not set, so there is nowhere to post this walk' }
+      : null;
+  }
 
   const url = URL.parse(raw);
   if (!url) return { ok: false, reason: 'ENGRAM_INGEST_URL is not a URL' };

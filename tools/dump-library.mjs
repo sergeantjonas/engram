@@ -7,12 +7,13 @@
 // syncs through plex.tv, so it survives a rebuild the log does not. On this
 // server the log reaches 2025-10-24 and the library reaches 2019-06-11.
 //
-//   PLEX_TOKEN=xxxxx node tools/dump-library.mjs [--server "Name"]
+//   PLEX_TOKEN=xxxxx node tools/dump-library.mjs [--server "Name"] [--post]
 //
 // With ENGRAM_INGEST_URL, INGEST_SECRET and PLEX_SERVER_ID set, the walk of
 // that one server is posted to Engram instead of written to tools/out/, which
 // takes the token of the account that owns it. That is the nightly run on the
-// Bytesized slot.
+// Bytesized slot, and `pnpm walk` by hand. `--post` makes it an error when they
+// are not set, rather than a file nobody asked for.
 
 import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -45,7 +46,7 @@ const wantServer = (() => {
 
 const OUT_DIR = join(import.meta.dirname, 'out');
 
-const target = ingestTarget(process.env);
+const target = ingestTarget(process.env, { required: process.argv.includes('--post') });
 if (target && !target.ok) {
   console.error(`${target.reason}.`);
   process.exit(1);

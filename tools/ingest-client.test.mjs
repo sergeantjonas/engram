@@ -12,6 +12,11 @@ test('writes a file, not a post, when nothing asks for one', () => {
   assert.equal(ingestTarget({}), null);
 });
 
+test('refuses to write a file when the walk was asked to post', () => {
+  assert.match(ingestTarget({}, { required: true }).reason, /nowhere to post/);
+  assert.equal(ingestTarget(env, { required: true }).ok, true);
+});
+
 test('reads a complete target', () => {
   assert.deepEqual(ingestTarget(env), {
     ok: true,

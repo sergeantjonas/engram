@@ -25,7 +25,8 @@ env:
   WALKER_IMAGE: ghcr.io/${{ github.repository_owner }}/engram-walker
 
 jobs:
-  check:
+  # The merge rule on main asks for this job by name.
+  verify:
     runs-on: ubuntu-latest
     # A hung run would otherwise hold main's queue for the six-hour default.
     timeout-minutes: 10
@@ -66,7 +67,7 @@ jobs:
           git diff --exit-code -- apps/api/drizzle
 
   images:
-    needs: check
+    needs: verify
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 15

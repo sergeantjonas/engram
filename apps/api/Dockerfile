@@ -1,17 +1,26 @@
+# check=skip=InvalidDefaultArgInFrom
+
 # Built from the repo root, not from here: pnpm resolves a workspace from
 # where pnpm-workspace.yaml is, and a context rooted at apps/api cannot see
 # packages/shared at all.
 #
-#   docker build -f apps/api/Dockerfile .
+#   docker build --build-arg NODE_VERSION=<as in package.json> -f apps/api/Dockerfile .
 #
 # bookworm-slim rather than alpine. Nothing here needs glibc — every runtime
 # dependency is pure JavaScript — but the other tenant on the box is already
 # on this base, so sharing it costs nothing and avoids musl being a variable
 # nobody is testing.
-FROM node:24-bookworm-slim AS build
+
+# From package.json, so an image never runs another Node than the tests did. A
+# build without it stops at the first line.
+ARG NODE_VERSION
+FROM node:${NODE_VERSION}-bookworm-slim AS build
 WORKDIR /repo
-ENV PNPM_HOME=/pnpm CI=1
-RUN corepack enable
+# The base image already is the Node that package.json pins, so pnpm must not
+# fetch it again, and must not reinstall when a script runs.
+ENV PNPM_HOME=/pnpm CI=1 \
+  pnpm_config_runtime=false \
+  pnpm_config_verify_deps_before_run=false
 
 # Manifests before source, so the install layer survives every change that is
 # only code. All of them, even though only the API is being built: pnpm checks
@@ -20,6 +29,10 @@ COPY package.json pnpm-lock.yaml pnpm-workspace.yaml tsconfig.base.json tsconfig
 COPY apps/api/package.json apps/api/
 COPY apps/web/package.json apps/web/
 COPY packages/shared/package.json packages/shared/
+
+# The pnpm that package.json names. Node's image has no corepack since 25.
+RUN npm install --global --no-fund --no-update-notifier \
+  "$(node -p "require('./package.json').packageManager.split('+')[0]")"
 
 RUN --mount=type=cache,id=pnpm-store,target=/pnpm-store \
   pnpm install --frozen-lockfile --filter @engram/api... --store-dir /pnpm-store
@@ -38,7 +51,7 @@ RUN pnpm --filter @engram/api... run build
 # there is no reason to carry the whole store into the runtime image.
 RUN pnpm deploy --filter @engram/api --prod --legacy /out
 
-FROM node:24-bookworm-slim AS runtime
+FROM node:${NODE_VERSION}-bookworm-slim AS runtime
 WORKDIR /app
 ENV NODE_ENV=production
 COPY --from=build /out /app

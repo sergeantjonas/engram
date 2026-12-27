@@ -1,3 +1,5 @@
+# check=skip=InvalidDefaultArgInFrom
+
 # The nightly library walk, run on the Bytesized slot by a systemd user timer.
 # It holds the Plex token there and posts the walk to Engram, which is what
 # keeps the token off the box the database is on.
@@ -5,11 +7,18 @@
 # Built from the repo root, like the API image: the tools import
 # @engram/shared by name, and it is compiled from the workspace.
 #
-#   docker build -f tools/Dockerfile .
-FROM node:24-bookworm-slim AS build
+#   docker build --build-arg NODE_VERSION=<as in package.json> -f tools/Dockerfile .
+
+# From package.json, so an image never runs another Node than the tests did. A
+# build without it stops at the first line.
+ARG NODE_VERSION
+FROM node:${NODE_VERSION}-bookworm-slim AS build
 WORKDIR /repo
-ENV PNPM_HOME=/pnpm CI=1
-RUN corepack enable
+# The base image already is the Node that package.json pins, so pnpm must not
+# fetch it again, and must not reinstall when a script runs.
+ENV PNPM_HOME=/pnpm CI=1 \
+  pnpm_config_runtime=false \
+  pnpm_config_verify_deps_before_run=false
 
 # Every manifest, for the reason the API image gives: pnpm checks the lockfile
 # against the whole workspace before it installs a part of it.
@@ -18,13 +27,17 @@ COPY apps/api/package.json apps/api/
 COPY apps/web/package.json apps/web/
 COPY packages/shared/package.json packages/shared/
 
+# The pnpm that package.json names. Node's image has no corepack since 25.
+RUN npm install --global --no-fund --no-update-notifier \
+  "$(node -p "require('./package.json').packageManager.split('+')[0]")"
+
 RUN --mount=type=cache,id=pnpm-store,target=/pnpm-store \
   pnpm install --frozen-lockfile --filter @engram/shared... --store-dir /pnpm-store
 
 COPY packages/shared packages/shared
 RUN pnpm --filter @engram/shared run build
 
-FROM node:24-bookworm-slim AS runtime
+FROM node:${NODE_VERSION}-bookworm-slim AS runtime
 WORKDIR /app
 ENV NODE_ENV=production
 

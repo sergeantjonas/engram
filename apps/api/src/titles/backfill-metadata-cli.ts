@@ -10,7 +10,7 @@ const dryRun = process.argv.includes('--dry-run');
 // Ignores `metadata_fetched_at`, which is how a column added after the first
 // run reaches rows already marked done.
 const refresh = process.argv.includes('--refresh');
-const { db, sql } = createDatabase(config.DATABASE_URL);
+const { db, pool } = createDatabase(config.DATABASE_URL);
 const tmdb = createTmdbClient({ apiKey: config.TMDB_API_KEY });
 
 const results = await backfillMetadata(db, tmdb, { dryRun, refresh });
@@ -44,7 +44,7 @@ console.log(
     (collectionsFailed > 0 ? `, ${collectionsFailed} collection fetches failed` : ''),
 );
 
-await sql.end();
+await pool.end();
 
 // A TMDB outage must not look like a clean run to whatever called this.
 if (failed > 0) process.exitCode = 1;

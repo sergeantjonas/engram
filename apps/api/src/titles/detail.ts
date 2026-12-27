@@ -331,21 +331,21 @@ export async function titleDetail(db: Database, titleId: string): Promise<TitleD
   // Its own statement rather than columns on the wall query: the ids and the
   // figure row are what this page adds to the summary, and putting them in
   // `listTitles` would carry them across every card that never reads them.
-  const [identity] = [
-    ...(await db.execute<IdentityRow>(sql`
+  const identity = (
+    await db.execute<IdentityRow>(sql`
       select
         t.tmdb_id, t.tvdb_id, t.imdb_id, t.backdrop_path, t.overview, t.runtime_min,
         t.director, t.top_cast, t.collection_id, c.name as collection_name,
-        t.last_air_date, t.next_air_date, t.next_episode_season, t.next_episode_number,
+        t.last_air_date::text as last_air_date, t.next_air_date::text as next_air_date,
+        t.next_episode_season, t.next_episode_number,
         to_json(t.metadata_fetched_at) as metadata_fetched_at,
         coalesce(f.plays, 0)::int as plays,
         coalesce(f.rewatched, 0)::int as rewatched,
         coalesce(m.manual_plays, 0)::int as manual_plays,
         coalesce(f.watched_min, 0)::int as watched_min,
         coalesce(f.untimed, 0)::int as untimed,
-        -- to_json for the same reason listTitles uses it: Postgres prints a
-        -- timestamptz with a space and no milliseconds, and a raw execute
-        -- leaves no mapping layer to fix it afterwards.
+        -- to_json for the same reason listTitles uses it: a bare timestamptz
+        -- arrives as a Date, and the row says it is text.
         to_json(f.first_watched_at) as first_watched_at,
         f.first_watched_precision,
         to_json(f.last_watched_at) as last_watched_at,
@@ -403,15 +403,15 @@ export async function titleDetail(db: Database, titleId: string): Promise<TitleD
         ) m on m.title_id = t.id
         left join collection c on c.tmdb_id = t.collection_id
       where t.id = ${titleId}
-    `)),
-  ];
+    `)
+  ).rows[0];
 
-  const rows = await db.execute<EpisodeRow>(sql`
+  const { rows } = await db.execute<EpisodeRow>(sql`
     select
       e.id, e.season, e.number, e.name, e.runtime_min, e.tmdb_episode_id,
       e.overview, e.still_path,
-      -- A date column prints as YYYY-MM-DD already, but to_json is what makes
-      -- that a documented guarantee rather than a default that could change.
+      -- A bare date would arrive as a Date at midnight in the process's zone,
+      -- which in UTC is the day before. to_json gives it as YYYY-MM-DD.
       to_json(e.air_date) as air_date,
       w.seen, w.play_count,
       coalesce(m.manual_plays, 0)::int as manual_plays,
@@ -444,9 +444,9 @@ export async function titleDetail(db: Database, titleId: string): Promise<TitleD
   // nothing, makes no fifth statement. A part on record is found by its tmdb
   // id, and takes the state the wall gives a film — seen or not, off its one
   // watch_state row.
-  const parts =
+  const { rows: parts } =
     identity?.collection_id == null
-      ? []
+      ? { rows: [] }
       : await db.execute<PartRow>(sql`
           select
             p.tmdb_id, p.name, p.year, p.poster_path,
@@ -553,7 +553,7 @@ export async function titleDetail(db: Database, titleId: string): Promise<TitleD
       lastWatchedAt: identity?.last_watched_at ?? null,
       lastWatchedPrecision: identity?.last_watched_precision ?? null,
     },
-    recentActivity: [...activity].map(toMoment),
+    recentActivity: activity.map(toMoment),
     seasons: [...seasons.entries()].map(([season, episodes]) => ({ season, episodes })),
   };
 }
@@ -568,8 +568,8 @@ async function activityRows(
   titleId: string,
   limit: number,
   offset: number,
-): Promise<Iterable<ActivityRow>> {
-  return await db.execute<ActivityRow>(sql`
+): Promise<ActivityRow[]> {
+  const { rows } = await db.execute<ActivityRow>(sql`
     select
       we.id, e.season, e.number, e.name,
       to_json(we.watched_at) as watched_at,
@@ -604,6 +604,7 @@ async function activityRows(
     order by we.watched_at desc nulls last, we.ingested_at desc, we.id desc
     limit ${limit} offset ${offset}
   `);
+  return rows;
 }
 
 const toMoment = (row: ActivityRow): WatchMoment => ({
@@ -633,5 +634,5 @@ export async function titleActivity(
   const [title] = await listTitles(db, { titleId, includeExcluded: true });
   if (!title) return null;
   const rows = await activityRows(db, titleId, page.limit, page.offset);
-  return { title, moments: [...rows].map(toMoment) };
+  return { title, moments: rows.map(toMoment) };
 }

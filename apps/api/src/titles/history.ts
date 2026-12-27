@@ -77,7 +77,7 @@ interface Row extends Record<string, unknown> {
  */
 export async function history(db: Database): Promise<History> {
   const listed = new Map((await listTitles(db)).map((title) => [title.id, title]));
-  const rows = await db.execute<Row>(sql`
+  const { rows } = await db.execute<Row>(sql`
     select
       we.id, we.title_id, e.season, e.number, e.name,
       -- The detail's rule for its hours: an episode's own runtime, or the
@@ -95,7 +95,7 @@ export async function history(db: Database): Promise<History> {
     order by we.watched_at asc, we.id asc
   `);
 
-  const plays = [...rows].filter((row) => listed.has(row.title_id));
+  const plays = rows.filter((row) => listed.has(row.title_id));
   const named = new Set(plays.map((row) => row.title_id));
 
   return {

@@ -34,7 +34,7 @@
     "@biomejs/biome": "2.6.12",
     "@types/node": "26.6.12",
     "@vyoh/platform": "0.4.0",
-    "drizzle-kit": "0.31.10",
+    "drizzle-kit": "1.0.0-rc.6",
     "typescript": "7.1.2",
     "vitest": "5.1.2"
   },

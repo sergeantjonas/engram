@@ -1,6 +1,7 @@
 import type { WatchPrecision } from '@engram/shared';
 import { sql } from 'drizzle-orm';
 import type { Database } from '../db/client.js';
+import { today } from '../db/today.js';
 
 /** An episode named by where it sits, which is how the band says it. */
 export interface NextUpEpisode {
@@ -80,7 +81,7 @@ interface Row extends Record<string, unknown> {
  * this screen most has to avoid.
  */
 export async function nextUp(db: Database, limit = NEXT_UP_LIMIT): Promise<NextUp[]> {
-  const rows = await db.execute<Row>(sql`
+  const { rows } = await db.execute<Row>(sql`
     with watched as (
       select
         e.title_id,
@@ -113,7 +114,7 @@ export async function nextUp(db: Database, limit = NEXT_UP_LIMIT): Promise<NextU
         -- Nor is one that has not aired. A null date is "no date on record"
         -- rather than "not yet" — episodes with real plays and no air date
         -- exist — so only a date in the future disqualifies.
-        and (e.air_date is null or e.air_date <= current_date)
+        and (e.air_date is null or e.air_date <= ${today})
     )
     select
       t.id as title_id, t.name, t.poster_path, t.backdrop_path,
@@ -145,7 +146,7 @@ export async function nextUp(db: Database, limit = NEXT_UP_LIMIT): Promise<NextU
     limit ${limit}
   `);
 
-  return [...rows].map((row) => ({
+  return rows.map((row) => ({
     titleId: row.title_id,
     name: row.name,
     posterPath: row.poster_path,

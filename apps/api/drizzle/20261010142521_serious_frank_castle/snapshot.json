@@ -1,0 +1,179 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "8262e80c-fc83-4b08-a87d-5d49b03ab951",
+  "prevIds": [
+    "25c6de4f-8bdc-4d15-9919-f6ec97f17f33"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "library_episode"
+      ],
+      "writes": [
+        "s|tbl|public.library_episode",
+        "n|tbl|public.library_episode",
+        "e|tbl|public.library_episode",
+        "n|rel|public.library_episode",
+        "n|type|public.library_episode",
+        "n|rel|public.library_episode_title_id_season_number_pk"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "library_episode"
+      ],
+      "writes": [
+        "s|fk|public.library_episode.library_episode_title_id_title_id_fk",
+        "n|fk|public.library_episode.library_episode_title_id_title_id_fk",
+        "e|fk|public.library_episode.library_episode_title_id_title_id_fk",
+        "n|con|public.library_episode.library_episode_title_id_title_id_fk"
+      ],
+      "reads": [
+        "n|tbl|public.library_episode",
+        "n|sch|public",
+        "n|tbl|public.title",
+        "n|sch|public",
+        "n|col|public.library_episode.title_id",
+        "n|col|public.title.id",
+        "e|uniqueness|public.title.id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "library_episode",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "library_episode",
+        "name": "title_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "library_episode",
+        "name": "season",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "library_episode",
+        "name": "number",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "library_episode",
+        "name": "added_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "library_episode",
+        "name": "walked_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "library_episode",
+        "name": "library_episode_title_id_title_id_fk",
+        "nameExplicit": false,
+        "columns": [
+          "title_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "title",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "library_episode",
+        "name": "library_episode_title_id_season_number_pk",
+        "columns": [
+          "title_id",
+          "season",
+          "number"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    }
+  ]
+}

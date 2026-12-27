@@ -7,7 +7,7 @@ const config = loadConfig();
 if (!config.TMDB_API_KEY) throw new Error('TMDB_API_KEY is required to backfill episode grids');
 
 const dryRun = process.argv.includes('--dry-run');
-const { db, sql } = createDatabase(config.DATABASE_URL);
+const { db, pool } = createDatabase(config.DATABASE_URL);
 const tmdb = createTmdbClient({ apiKey: config.TMDB_API_KEY });
 
 const results = await backfillEpisodes(db, tmdb, { dryRun });
@@ -31,7 +31,7 @@ console.log(
     (failed > 0 ? `, ${failed} failed` : ''),
 );
 
-await sql.end();
+await pool.end();
 
 // A TMDB outage must not look like a clean run to whatever called this.
 if (failed > 0) process.exitCode = 1;

@@ -1,0 +1,178 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "b8e25859-cd58-4b4f-ba26-19a0b8ade595",
+  "prevIds": [
+    "f07ad4c6-ca59-4e7b-9d84-36c339f026c6"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "watch_precision"
+      ],
+      "writes": [
+        "s|enum|public.watch_precision",
+        "n|enum|public.watch_precision",
+        "e|enum|public.watch_precision",
+        "n|type|public.watch_precision"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "drop_view",
+      "statementTarget": [
+        "view",
+        "public",
+        "watch_state"
+      ],
+      "writes": [
+        "s|view|public.watch_state",
+        "n|view|public.watch_state",
+        "e|view|public.watch_state",
+        "n|rel|public.watch_state",
+        "n|type|public.watch_state"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "watch_event",
+        "watched_precision"
+      ],
+      "writes": [
+        "s|col|public.watch_event.watched_precision",
+        "n|col|public.watch_event.watched_precision",
+        "e|col|public.watch_event.watched_precision"
+      ],
+      "reads": [
+        "n|tbl|public.watch_event",
+        "n|sch|public",
+        "n|enum|public.watch_precision"
+      ]
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "watch_event",
+        "watched_at"
+      ],
+      "writes": [
+        "s|colprop|public.watch_event.watched_at.notNull"
+      ],
+      "reads": [
+        "n|tbl|public.watch_event",
+        "n|sch|public",
+        "n|col|public.watch_event.watched_at"
+      ],
+      "sqlHash": "5c467bf4fc99930c"
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "watch_event"
+      ],
+      "writes": [
+        "s|ck|public.watch_event.watch_event_precision_date",
+        "n|ck|public.watch_event.watch_event_precision_date",
+        "e|ck|public.watch_event.watch_event_precision_date",
+        "n|con|public.watch_event.watch_event_precision_date"
+      ],
+      "reads": [
+        "n|tbl|public.watch_event",
+        "n|sch|public",
+        "n|col|public.watch_event.watched_precision",
+        "n|col|public.watch_event.watched_at"
+      ]
+    },
+    {
+      "statementType": "create_view",
+      "statementTarget": [
+        "view",
+        "public",
+        "watch_state"
+      ],
+      "writes": [
+        "s|view|public.watch_state",
+        "n|view|public.watch_state",
+        "e|view|public.watch_state",
+        "n|rel|public.watch_state",
+        "n|type|public.watch_state"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "watch_precision",
+        "values": [
+          "exact",
+          "day",
+          "month",
+          "year",
+          "unknown"
+        ],
+        "entityType": "enums"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "watch_event",
+        "name": "watched_precision",
+        "type": "watch_precision",
+        "typeSchema": "public",
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "watch_event",
+        "name": "watch_event_precision_date",
+        "value": "(\"watch_event\".\"watched_precision\" = 'unknown') = (\"watch_event\".\"watched_at\" is null)",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"watch_event\",\"watched_at\"]",
+      "set": {
+        "notNull": false
+      }
+    },
+    {
+      "op": "alter",
+      "key": "views\u0000[\"public\",\"watch_state\"]",
+      "set": {
+        "definition": "\n  select\n    title_id,\n    episode_id,\n    min(watched_at) as first_watched_at,\n    max(watched_at) as last_watched_at,\n    min(watched_precision) as watched_precision,\n    count(*)::int as play_count,\n    bool_or(completed) as seen\n  from watch_event\n  group by title_id, episode_id\n"
+      }
+    }
+  ]
+}

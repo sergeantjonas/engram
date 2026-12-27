@@ -1,0 +1,42 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "b2fdb0c3-a7d6-41e6-8b6a-1ffaa547afd3",
+  "prevIds": [
+    "952e5c1a-03b4-4a26-b1d8-3f5d06514c9f"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "watch_event"
+      ],
+      "writes": [
+        "s|ck|public.watch_event.watch_event_plays_positive",
+        "n|ck|public.watch_event.watch_event_plays_positive",
+        "e|ck|public.watch_event.watch_event_plays_positive",
+        "n|con|public.watch_event.watch_event_plays_positive"
+      ],
+      "reads": [
+        "n|tbl|public.watch_event",
+        "n|sch|public",
+        "n|col|public.watch_event.plays"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "watch_event",
+        "name": "watch_event_plays_positive",
+        "value": "\"watch_event\".\"plays\" is null or \"watch_event\".\"plays\" >= 1",
+        "entityType": "checks"
+      }
+    }
+  ]
+}

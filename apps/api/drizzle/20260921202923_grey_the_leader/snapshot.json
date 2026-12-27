@@ -1,0 +1,81 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "aed4fe82-731a-40c4-950b-b605755189f2",
+  "prevIds": [
+    "5b70dcd9-c02f-4b85-884e-2b2aad8f45f4"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "episode",
+        "overview"
+      ],
+      "writes": [
+        "s|col|public.episode.overview",
+        "n|col|public.episode.overview",
+        "e|col|public.episode.overview"
+      ],
+      "reads": [
+        "n|tbl|public.episode",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "episode",
+        "still_path"
+      ],
+      "writes": [
+        "s|col|public.episode.still_path",
+        "n|col|public.episode.still_path",
+        "e|col|public.episode.still_path"
+      ],
+      "reads": [
+        "n|tbl|public.episode",
+        "n|sch|public"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "episode",
+        "name": "overview",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "episode",
+        "name": "still_path",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    }
+  ]
+}

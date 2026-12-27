@@ -95,7 +95,7 @@ export function sessionDb(session: StubbedSession | null = {}, now = new Date())
     db: {
       // `db.execute` is the raw-SQL path; the queries that use it are verified
       // against the real table, so here it only replays what a test sets up.
-      execute: async () => state.executions.shift() ?? state.rows,
+      execute: async () => ({ rows: state.executions.shift() ?? state.rows }),
       select: () => ({
         from: () => ({
           // Shifted once per query, not once per builder method: a chain

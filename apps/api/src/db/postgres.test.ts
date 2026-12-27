@@ -1,0 +1,139 @@
+import { eq, sql } from 'drizzle-orm';
+import { afterAll, describe, expect, inject, it } from 'vitest';
+import { titleDetail } from '../titles/detail.js';
+import { nextUp } from '../titles/next-up.js';
+import { createDatabase } from './client.js';
+import { episodeGaps, episodes, titles, watchEvents, watchState } from './schema.js';
+
+// The only tests on a real Postgres. Every other suite stubs the database, so
+// what the driver makes of a value shows here or nowhere.
+const url = inject('databaseUrl');
+const { db, pool } = createDatabase(url);
+afterAll(() => pool.end());
+
+/** A show with one watched episode, and one that airs on `airDate`. */
+async function show(key: string, airDate: string) {
+  const [title] = await db.insert(titles).values({ key, kind: 'show', name: key }).returning();
+  if (!title) throw new Error('no title came back');
+  const rows = await db
+    .insert(episodes)
+    .values([
+      { titleId: title.id, season: 1, number: 1 },
+      { titleId: title.id, season: 1, number: 2, airDate },
+    ])
+    .returning();
+  await db.insert(watchEvents).values({
+    source: 'manual',
+    sourceEventId: key,
+    titleId: title.id,
+    episodeId: rows.find((row) => row.number === 1)?.id ?? null,
+    watchedPrecision: 'unknown',
+    completed: true,
+    raw: {},
+  });
+  return title.id;
+}
+
+describe('a value in the database', () => {
+  it('comes back as it was written, whatever the kind of its column', async () => {
+    const title = {
+      id: '7b0c3a52-6d0f-4a7e-9f0e-2f4f5c0a1b11',
+      key: 'show:tvdb:1',
+      kind: 'show' as const,
+      name: 'Épisode "x" 日本',
+      year: 2019,
+      lastAirDate: '2026-03-29',
+      nextAirDate: '2026-12-30',
+      cast: ['Één', 'Two, "three"'],
+      metadataFetchedAt: new Date('2026-12-27T23:30:00.123Z'),
+    };
+    await db.insert(titles).values(title);
+    const [stored] = await db.select().from(titles).where(eq(titles.id, title.id));
+    expect(stored).toMatchObject(title);
+    expect(stored?.createdAt).toBeInstanceOf(Date);
+    expect(stored?.overview).toBeNull();
+
+    const episode = {
+      id: '0d9b8f0e-52f3-4b0b-8a55-0f6a2f1f4c22',
+      titleId: title.id,
+      season: 1,
+      number: 1,
+      airDate: '2026-03-29',
+    };
+    await db.insert(episodes).values(episode);
+    const event = {
+      source: 'tautulli',
+      sourceEventId: 'one',
+      titleId: title.id,
+      episodeId: episode.id,
+      watchedAt: new Date('2026-12-27T23:30:00Z'),
+      watchedPrecision: 'exact' as const,
+      percentComplete: 97.5,
+      completed: true,
+      raw: { list: [1, 'two', null], nested: { on: false } },
+    };
+    await db.insert(watchEvents).values(event);
+    const [play] = await db.select().from(watchEvents).where(eq(watchEvents.titleId, title.id));
+    expect(play).toMatchObject(event);
+
+    await db.insert(episodeGaps).values({ episodeId: episode.id, reason: 'skipped' });
+    const [state] = await db.select().from(watchState).where(eq(watchState.titleId, title.id));
+    expect(state).toEqual({
+      titleId: title.id,
+      episodeId: episode.id,
+      firstWatchedAt: event.watchedAt,
+      lastWatchedAt: event.watchedAt,
+      firstWatchedPrecision: 'exact',
+      lastWatchedPrecision: 'exact',
+      playCount: 1,
+      seen: true,
+    });
+
+    // The same row through raw SQL, where drizzle maps nothing.
+    const detail = await titleDetail(db, title.id);
+    expect(detail).toMatchObject({
+      title: { nextAirDate: '2026-12-30', lastWatchedAt: '2026-12-27T23:30:00+00:00' },
+      cast: title.cast,
+      airing: { lastAirDate: '2026-03-29', fetchedAt: '2026-12-27T23:30:00.123+00:00' },
+      figures: { plays: 1, firstWatchedAt: '2026-12-27T23:30:00+00:00' },
+      recentActivity: [{ watchedAt: '2026-12-27T23:30:00+00:00', precision: 'exact' }],
+      seasons: [{ season: 1, episodes: [{ airDate: '2026-03-29', gap: { reason: 'skipped' } }] }],
+    });
+  });
+});
+
+describe('nextUp', () => {
+  // At any hour, one of these two is on another day than Brussels.
+  it.each(['Pacific/Kiritimati', 'Pacific/Pago_Pago'])(
+    'goes by the day in Brussels when Postgres runs in %s',
+    async (zone) => {
+      const today = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Brussels' });
+      const tomorrow = new Date(Date.parse(today) + 86_400_000).toISOString().slice(0, 10);
+      const airsToday = await show(`${zone}:today`, today);
+      const airsTomorrow = await show(`${zone}:tomorrow`, tomorrow);
+
+      const there = createDatabase(`${url}?options=-c%20TimeZone%3D${zone}`);
+      const offered = (await nextUp(there.db, 100)).map((next) => next.titleId);
+      await there.pool.end();
+
+      expect(offered).toContain(airsToday);
+      expect(offered).not.toContain(airsTomorrow);
+    },
+  );
+});
+
+describe('createDatabase', () => {
+  it('outlives its connections, as when Postgres restarts', async () => {
+    const other = createDatabase(url);
+    await other.db.execute(sql`select 1`);
+    await db.execute(sql`
+      select pg_terminate_backend(pid) from pg_stat_activity
+      where datname = current_database() and pid <> pg_backend_pid()
+    `);
+    await expect.poll(() => other.pool.totalCount).toBe(0);
+
+    const { rows } = await other.db.execute<{ one: number }>(sql`select 1 as one`);
+    expect(rows).toEqual([{ one: 1 }]);
+    await other.pool.end();
+  });
+});

@@ -1,0 +1,1178 @@
+{
+  "type": "base",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "f07ad4c6-ca59-4e7b-9d84-36c339f026c6",
+  "prevIds": [
+    "00000000-0000-0000-0000-000000000000"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "title_kind"
+      ],
+      "writes": [
+        "s|enum|public.title_kind",
+        "n|enum|public.title_kind",
+        "e|enum|public.title_kind",
+        "n|type|public.title_kind"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "episode"
+      ],
+      "writes": [
+        "s|tbl|public.episode",
+        "n|tbl|public.episode",
+        "e|tbl|public.episode",
+        "n|rel|public.episode",
+        "n|type|public.episode",
+        "n|rel|public.episode_pkey",
+        "n|rel|public.episode_title_season_number",
+        "n|rel|public.episode_id_title"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "intent"
+      ],
+      "writes": [
+        "s|tbl|public.intent",
+        "n|tbl|public.intent",
+        "e|tbl|public.intent",
+        "n|rel|public.intent",
+        "n|type|public.intent",
+        "n|rel|public.intent_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "library_presence"
+      ],
+      "writes": [
+        "s|tbl|public.library_presence",
+        "n|tbl|public.library_presence",
+        "e|tbl|public.library_presence",
+        "n|rel|public.library_presence",
+        "n|type|public.library_presence",
+        "n|rel|public.library_presence_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "title"
+      ],
+      "writes": [
+        "s|tbl|public.title",
+        "n|tbl|public.title",
+        "e|tbl|public.title",
+        "n|rel|public.title",
+        "n|type|public.title",
+        "n|rel|public.title_pkey",
+        "n|rel|public.title_key_unique"
+      ],
+      "reads": [
+        "n|sch|public",
+        "n|enum|public.title_kind"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "watch_event"
+      ],
+      "writes": [
+        "s|tbl|public.watch_event",
+        "n|tbl|public.watch_event",
+        "e|tbl|public.watch_event",
+        "n|rel|public.watch_event",
+        "n|type|public.watch_event",
+        "n|rel|public.watch_event_pkey",
+        "n|rel|public.watch_event_source_id"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "watch_event",
+        "watch_event_title_idx"
+      ],
+      "writes": [
+        "s|idx|public.watch_event_title_idx",
+        "n|idx|public.watch_event_title_idx",
+        "e|idx|public.watch_event_title_idx",
+        "n|rel|public.watch_event_title_idx"
+      ],
+      "reads": [
+        "n|tbl|public.watch_event",
+        "n|sch|public",
+        "n|col|public.watch_event.title_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "watch_event",
+        "watch_event_watched_at_idx"
+      ],
+      "writes": [
+        "s|idx|public.watch_event_watched_at_idx",
+        "n|idx|public.watch_event_watched_at_idx",
+        "e|idx|public.watch_event_watched_at_idx",
+        "n|rel|public.watch_event_watched_at_idx"
+      ],
+      "reads": [
+        "n|tbl|public.watch_event",
+        "n|sch|public",
+        "n|col|public.watch_event.watched_at"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "episode"
+      ],
+      "writes": [
+        "s|fk|public.episode.episode_title_id_title_id_fk",
+        "n|fk|public.episode.episode_title_id_title_id_fk",
+        "e|fk|public.episode.episode_title_id_title_id_fk",
+        "n|con|public.episode.episode_title_id_title_id_fk"
+      ],
+      "reads": [
+        "n|tbl|public.episode",
+        "n|sch|public",
+        "n|tbl|public.title",
+        "n|sch|public",
+        "n|col|public.episode.title_id",
+        "n|col|public.title.id",
+        "e|uniqueness|public.title.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "intent"
+      ],
+      "writes": [
+        "s|fk|public.intent.intent_title_id_title_id_fk",
+        "n|fk|public.intent.intent_title_id_title_id_fk",
+        "e|fk|public.intent.intent_title_id_title_id_fk",
+        "n|con|public.intent.intent_title_id_title_id_fk"
+      ],
+      "reads": [
+        "n|tbl|public.intent",
+        "n|sch|public",
+        "n|tbl|public.title",
+        "n|sch|public",
+        "n|col|public.intent.title_id",
+        "n|col|public.title.id",
+        "e|uniqueness|public.title.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "library_presence"
+      ],
+      "writes": [
+        "s|fk|public.library_presence.library_presence_title_id_title_id_fk",
+        "n|fk|public.library_presence.library_presence_title_id_title_id_fk",
+        "e|fk|public.library_presence.library_presence_title_id_title_id_fk",
+        "n|con|public.library_presence.library_presence_title_id_title_id_fk"
+      ],
+      "reads": [
+        "n|tbl|public.library_presence",
+        "n|sch|public",
+        "n|tbl|public.title",
+        "n|sch|public",
+        "n|col|public.library_presence.title_id",
+        "n|col|public.title.id",
+        "e|uniqueness|public.title.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "watch_event"
+      ],
+      "writes": [
+        "s|fk|public.watch_event.watch_event_title_id_title_id_fk",
+        "n|fk|public.watch_event.watch_event_title_id_title_id_fk",
+        "e|fk|public.watch_event.watch_event_title_id_title_id_fk",
+        "n|con|public.watch_event.watch_event_title_id_title_id_fk"
+      ],
+      "reads": [
+        "n|tbl|public.watch_event",
+        "n|sch|public",
+        "n|tbl|public.title",
+        "n|sch|public",
+        "n|col|public.watch_event.title_id",
+        "n|col|public.title.id",
+        "e|uniqueness|public.title.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "watch_event"
+      ],
+      "writes": [
+        "s|fk|public.watch_event.watch_event_episode_fk",
+        "n|fk|public.watch_event.watch_event_episode_fk",
+        "e|fk|public.watch_event.watch_event_episode_fk",
+        "n|con|public.watch_event.watch_event_episode_fk"
+      ],
+      "reads": [
+        "n|tbl|public.watch_event",
+        "n|sch|public",
+        "n|tbl|public.episode",
+        "n|sch|public",
+        "n|col|public.watch_event.title_id",
+        "n|col|public.watch_event.episode_id",
+        "n|col|public.episode.title_id",
+        "n|col|public.episode.id",
+        "e|uniqueness|public.episode.id.title_id"
+      ]
+    },
+    {
+      "statementType": "create_view",
+      "statementTarget": [
+        "view",
+        "public",
+        "watch_state"
+      ],
+      "writes": [
+        "s|view|public.watch_state",
+        "n|view|public.watch_state",
+        "e|view|public.watch_state",
+        "n|rel|public.watch_state",
+        "n|type|public.watch_state"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    }
+  ],
+  "ddl": [
+    {
+      "schema": "public",
+      "name": "episode",
+      "isRlsEnabled": false,
+      "entityType": "tables"
+    },
+    {
+      "schema": "public",
+      "name": "intent",
+      "isRlsEnabled": false,
+      "entityType": "tables"
+    },
+    {
+      "schema": "public",
+      "name": "library_presence",
+      "isRlsEnabled": false,
+      "entityType": "tables"
+    },
+    {
+      "schema": "public",
+      "name": "title",
+      "isRlsEnabled": false,
+      "entityType": "tables"
+    },
+    {
+      "schema": "public",
+      "name": "watch_event",
+      "isRlsEnabled": false,
+      "entityType": "tables"
+    },
+    {
+      "schema": "public",
+      "name": "title_kind",
+      "values": [
+        "show",
+        "movie"
+      ],
+      "entityType": "enums"
+    },
+    {
+      "schema": "public",
+      "table": "episode",
+      "name": "id",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "gen_random_uuid()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "episode",
+      "name": "title_id",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "episode",
+      "name": "season",
+      "type": "integer",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "episode",
+      "name": "number",
+      "type": "integer",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "episode",
+      "name": "name",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "episode",
+      "name": "air_date",
+      "type": "date",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "episode",
+      "name": "runtime_min",
+      "type": "integer",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "episode",
+      "name": "tmdb_episode_id",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "intent",
+      "name": "title_id",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "intent",
+      "name": "want",
+      "type": "boolean",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "false",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "intent",
+      "name": "started_at",
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "intent",
+      "name": "dropped_at",
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "intent",
+      "name": "note",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "library_presence",
+      "name": "title_id",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "library_presence",
+      "name": "present",
+      "type": "boolean",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "library_presence",
+      "name": "first_seen_at",
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "library_presence",
+      "name": "removed_at",
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "library_presence",
+      "name": "source",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "title",
+      "name": "id",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "gen_random_uuid()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "title",
+      "name": "key",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "title",
+      "name": "kind",
+      "type": "title_kind",
+      "typeSchema": "public",
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "title",
+      "name": "tmdb_id",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "title",
+      "name": "tvdb_id",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "title",
+      "name": "imdb_id",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "title",
+      "name": "name",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "title",
+      "name": "year",
+      "type": "integer",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "title",
+      "name": "poster_path",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "title",
+      "name": "overview",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "title",
+      "name": "metadata_fetched_at",
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "title",
+      "name": "created_at",
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "now()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "watch_event",
+      "name": "id",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "gen_random_uuid()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "watch_event",
+      "name": "source",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "watch_event",
+      "name": "source_event_id",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "watch_event",
+      "name": "title_id",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "watch_event",
+      "name": "episode_id",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "watch_event",
+      "name": "started_at",
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "watch_event",
+      "name": "watched_at",
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "watch_event",
+      "name": "duration_sec",
+      "type": "integer",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "watch_event",
+      "name": "view_offset_sec",
+      "type": "integer",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "watch_event",
+      "name": "percent_complete",
+      "type": "real",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "watch_event",
+      "name": "completed",
+      "type": "boolean",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "watch_event",
+      "name": "account_id",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "watch_event",
+      "name": "player",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "watch_event",
+      "name": "platform",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "watch_event",
+      "name": "raw",
+      "type": "jsonb",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "watch_event",
+      "name": "ingested_at",
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "now()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "watch_event",
+      "name": "watch_event_title_idx",
+      "nameExplicit": true,
+      "columns": [
+        {
+          "value": "title_id",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        }
+      ],
+      "isUnique": false,
+      "where": null,
+      "with": "",
+      "method": "btree",
+      "entityType": "indexes"
+    },
+    {
+      "schema": "public",
+      "table": "watch_event",
+      "name": "watch_event_watched_at_idx",
+      "nameExplicit": true,
+      "columns": [
+        {
+          "value": "watched_at",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        }
+      ],
+      "isUnique": false,
+      "where": null,
+      "with": "",
+      "method": "btree",
+      "entityType": "indexes"
+    },
+    {
+      "schema": "public",
+      "table": "episode",
+      "name": "episode_title_id_title_id_fk",
+      "nameExplicit": false,
+      "columns": [
+        "title_id"
+      ],
+      "schemaTo": "public",
+      "tableTo": "title",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "CASCADE",
+      "entityType": "fks"
+    },
+    {
+      "schema": "public",
+      "table": "intent",
+      "name": "intent_title_id_title_id_fk",
+      "nameExplicit": false,
+      "columns": [
+        "title_id"
+      ],
+      "schemaTo": "public",
+      "tableTo": "title",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "CASCADE",
+      "entityType": "fks"
+    },
+    {
+      "schema": "public",
+      "table": "library_presence",
+      "name": "library_presence_title_id_title_id_fk",
+      "nameExplicit": false,
+      "columns": [
+        "title_id"
+      ],
+      "schemaTo": "public",
+      "tableTo": "title",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "CASCADE",
+      "entityType": "fks"
+    },
+    {
+      "schema": "public",
+      "table": "watch_event",
+      "name": "watch_event_title_id_title_id_fk",
+      "nameExplicit": false,
+      "columns": [
+        "title_id"
+      ],
+      "schemaTo": "public",
+      "tableTo": "title",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "RESTRICT",
+      "entityType": "fks"
+    },
+    {
+      "schema": "public",
+      "table": "watch_event",
+      "name": "watch_event_episode_fk",
+      "nameExplicit": true,
+      "columns": [
+        "title_id",
+        "episode_id"
+      ],
+      "schemaTo": "public",
+      "tableTo": "episode",
+      "columnsTo": [
+        "title_id",
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "RESTRICT",
+      "entityType": "fks"
+    },
+    {
+      "schema": "public",
+      "table": "episode",
+      "name": "episode_pkey",
+      "columns": [
+        "id"
+      ],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "schema": "public",
+      "table": "intent",
+      "name": "intent_pkey",
+      "columns": [
+        "title_id"
+      ],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "schema": "public",
+      "table": "library_presence",
+      "name": "library_presence_pkey",
+      "columns": [
+        "title_id"
+      ],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "schema": "public",
+      "table": "title",
+      "name": "title_pkey",
+      "columns": [
+        "id"
+      ],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "schema": "public",
+      "table": "watch_event",
+      "name": "watch_event_pkey",
+      "columns": [
+        "id"
+      ],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "schema": "public",
+      "table": "episode",
+      "name": "episode_title_season_number",
+      "nameExplicit": true,
+      "columns": [
+        "title_id",
+        "season",
+        "number"
+      ],
+      "nullsNotDistinct": false,
+      "entityType": "uniques"
+    },
+    {
+      "schema": "public",
+      "table": "episode",
+      "name": "episode_id_title",
+      "nameExplicit": true,
+      "columns": [
+        "id",
+        "title_id"
+      ],
+      "nullsNotDistinct": false,
+      "entityType": "uniques"
+    },
+    {
+      "schema": "public",
+      "table": "title",
+      "name": "title_key_unique",
+      "nameExplicit": false,
+      "columns": [
+        "key"
+      ],
+      "nullsNotDistinct": false,
+      "entityType": "uniques"
+    },
+    {
+      "schema": "public",
+      "table": "watch_event",
+      "name": "watch_event_source_id",
+      "nameExplicit": true,
+      "columns": [
+        "source",
+        "source_event_id"
+      ],
+      "nullsNotDistinct": false,
+      "entityType": "uniques"
+    },
+    {
+      "schema": "public",
+      "name": "watch_state",
+      "definition": "\n  select\n    title_id,\n    episode_id,\n    min(watched_at) as first_watched_at,\n    max(watched_at) as last_watched_at,\n    count(*)::int as play_count,\n    bool_or(completed) as seen\n  from watch_event\n  group by title_id, episode_id\n",
+      "with": null,
+      "withNoData": null,
+      "using": null,
+      "tablespace": null,
+      "materialized": false,
+      "entityType": "views"
+    }
+  ]
+}

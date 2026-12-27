@@ -1,0 +1,183 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "f6275182-fd88-44f3-a407-2be42ffb0c8d",
+  "prevIds": [
+    "aed4fe82-731a-40c4-950b-b605755189f2"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "title",
+        "status"
+      ],
+      "writes": [
+        "s|col|public.title.status",
+        "n|col|public.title.status",
+        "e|col|public.title.status"
+      ],
+      "reads": [
+        "n|tbl|public.title",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "title",
+        "last_air_date"
+      ],
+      "writes": [
+        "s|col|public.title.last_air_date",
+        "n|col|public.title.last_air_date",
+        "e|col|public.title.last_air_date"
+      ],
+      "reads": [
+        "n|tbl|public.title",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "title",
+        "next_air_date"
+      ],
+      "writes": [
+        "s|col|public.title.next_air_date",
+        "n|col|public.title.next_air_date",
+        "e|col|public.title.next_air_date"
+      ],
+      "reads": [
+        "n|tbl|public.title",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "title",
+        "next_episode_season"
+      ],
+      "writes": [
+        "s|col|public.title.next_episode_season",
+        "n|col|public.title.next_episode_season",
+        "e|col|public.title.next_episode_season"
+      ],
+      "reads": [
+        "n|tbl|public.title",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "title",
+        "next_episode_number"
+      ],
+      "writes": [
+        "s|col|public.title.next_episode_number",
+        "n|col|public.title.next_episode_number",
+        "e|col|public.title.next_episode_number"
+      ],
+      "reads": [
+        "n|tbl|public.title",
+        "n|sch|public"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "title",
+        "name": "status",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "title",
+        "name": "last_air_date",
+        "type": "date",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "title",
+        "name": "next_air_date",
+        "type": "date",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "title",
+        "name": "next_episode_season",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "title",
+        "name": "next_episode_number",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    }
+  ]
+}

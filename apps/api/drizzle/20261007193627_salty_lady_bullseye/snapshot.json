@@ -1,0 +1,328 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "647fec2f-6b3a-4488-a027-0b24e149edd0",
+  "prevIds": [
+    "40bcf229-26bb-47fe-b299-47361585aee6"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "alert_kind"
+      ],
+      "writes": [
+        "s|enum|public.alert_kind",
+        "n|enum|public.alert_kind",
+        "e|enum|public.alert_kind",
+        "n|type|public.alert_kind"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "alert"
+      ],
+      "writes": [
+        "s|tbl|public.alert",
+        "n|tbl|public.alert",
+        "e|tbl|public.alert",
+        "n|rel|public.alert",
+        "n|type|public.alert",
+        "n|rel|public.alert_pkey",
+        "n|rel|public.alert_key_unique"
+      ],
+      "reads": [
+        "n|sch|public",
+        "n|enum|public.alert_kind"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "alert"
+      ],
+      "writes": [
+        "s|fk|public.alert.alert_title_id_title_id_fk",
+        "n|fk|public.alert.alert_title_id_title_id_fk",
+        "e|fk|public.alert.alert_title_id_title_id_fk",
+        "n|con|public.alert.alert_title_id_title_id_fk"
+      ],
+      "reads": [
+        "n|tbl|public.alert",
+        "n|sch|public",
+        "n|tbl|public.title",
+        "n|sch|public",
+        "n|col|public.alert.title_id",
+        "n|col|public.title.id",
+        "e|uniqueness|public.title.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "alert"
+      ],
+      "writes": [
+        "s|fk|public.alert.alert_episode_fk",
+        "n|fk|public.alert.alert_episode_fk",
+        "e|fk|public.alert.alert_episode_fk",
+        "n|con|public.alert.alert_episode_fk"
+      ],
+      "reads": [
+        "n|tbl|public.alert",
+        "n|sch|public",
+        "n|tbl|public.episode",
+        "n|sch|public",
+        "n|col|public.alert.title_id",
+        "n|col|public.alert.episode_id",
+        "n|col|public.episode.title_id",
+        "n|col|public.episode.id",
+        "e|uniqueness|public.episode.id.title_id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "alert",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "alert_kind",
+        "values": [
+          "ready",
+          "stuck",
+          "overdue"
+        ],
+        "entityType": "enums"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "alert",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "gen_random_uuid()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "alert",
+        "name": "key",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "alert",
+        "name": "kind",
+        "type": "alert_kind",
+        "typeSchema": "public",
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "alert",
+        "name": "title_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "alert",
+        "name": "episode_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "alert",
+        "name": "behind",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "alert",
+        "name": "decided_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "alert",
+        "name": "delivered_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "alert",
+        "name": "alert_title_id_title_id_fk",
+        "nameExplicit": false,
+        "columns": [
+          "title_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "title",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "alert",
+        "name": "alert_episode_fk",
+        "nameExplicit": true,
+        "columns": [
+          "title_id",
+          "episode_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "episode",
+        "columnsTo": [
+          "title_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "alert",
+        "name": "alert_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "alert",
+        "name": "alert_key_unique",
+        "nameExplicit": false,
+        "columns": [
+          "key"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "alert",
+        "name": "alert_behind_nonnegative",
+        "value": "\"alert\".\"behind\" is null or \"alert\".\"behind\" >= 0",
+        "entityType": "checks"
+      }
+    }
+  ]
+}

@@ -73,10 +73,11 @@ export interface TitleListFilter {
 /**
  * What the statement below actually returns.
  *
- * `db.execute` runs raw SQL, so none of drizzle's column mapping applies: every
- * timestamp arrives as the string Postgres prints, and `count(*)` as a bigint
- * string unless it is cast. The types here are what was observed, not what the
- * schema would suggest.
+ * `db.execute` runs raw SQL, so none of drizzle's column mapping applies: a bare
+ * date or timestamp arrives as a `Date`, and `count(*)` as a bigint string
+ * unless it is cast. A date is asked for as text, because the driver reads it as
+ * midnight in the process's zone, which in UTC is the day before. The types here
+ * are what was observed, not what the schema would suggest.
  */
 interface Row extends Record<string, unknown> {
   id: string;
@@ -88,8 +89,8 @@ interface Row extends Record<string, unknown> {
   status: string | null;
   next_air_date: string | null;
   want: boolean | null;
-  dropped_at: string | null;
-  excluded_at: string | null;
+  dropped_at: Date | null;
+  excluded_at: Date | null;
   present: boolean | null;
   episode_total: number;
   seen_count: number;
@@ -115,9 +116,10 @@ interface Row extends Record<string, unknown> {
  * start disagreeing about a title they are both looking at.
  */
 export async function listTitles(db: Database, filter: TitleListFilter = {}) {
-  const rows = await db.execute<Row>(sql`
+  const { rows } = await db.execute<Row>(sql`
     select
-      t.id, t.key, t.kind, t.name, t.year, t.poster_path, t.status, t.next_air_date,
+      t.id, t.key, t.kind, t.name, t.year, t.poster_path, t.status,
+      t.next_air_date::text as next_air_date,
       i.want, i.dropped_at, i.excluded_at,
       lp.present,
       coalesce(e.total, 0)::int as episode_total,
@@ -146,10 +148,8 @@ export async function listTitles(db: Database, filter: TitleListFilter = {}) {
       ) m on m.title_id = t.id
       left join (
         select title_id,
-               -- to_json rather than the bare column: Postgres prints a
-               -- timestamptz with a space and no milliseconds, which is not
-               -- ISO 8601, and the raw execute above leaves no mapping layer
-               -- to fix it afterwards.
+               -- to_json rather than the bare column, which would arrive as a
+               -- Date. This way it is ISO 8601 text, as every reader takes it.
                to_json(max(last_watched_at)) as last_watched_at,
                -- The same instant again, untouched, because json has no
                -- ordering operator and the wall sorts on recency.
@@ -193,7 +193,7 @@ export async function listTitles(db: Database, filter: TitleListFilter = {}) {
     order by w.sort_watched_at desc nulls last, t.name asc
   `);
 
-  const summaries = [...rows].map(
+  const summaries = rows.map(
     (row): TitleSummary => ({
       id: row.id,
       key: row.key,

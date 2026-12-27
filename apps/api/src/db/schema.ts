@@ -324,13 +324,19 @@ export const alerts = pgTable(
       foreignColumns: [episodes.titleId, episodes.id],
       name: 'alert_episode_fk',
     }).onDelete('cascade'),
-    check('alert_behind_nonnegative', sql`${t.behind} is null or ${t.behind} >= 0`),
-    check('alert_delivered_or_refused', sql`${t.deliveredAt} is null or ${t.refusedAt} is null`),
+    // This check and the others below spell out table and column, as their
+    // migrations do. drizzle-kit writes `${t.behind}` without the table, reads
+    // that as another rule, and generates a migration that changes nothing.
+    check('alert_behind_nonnegative', sql`"alert"."behind" is null or "alert"."behind" >= 0`),
+    check(
+      'alert_delivered_or_refused',
+      sql`"alert"."delivered_at" is null or "alert"."refused_at" is null`,
+    ),
     // As text: the migration that adds 'blocked' to the enum runs in the same
     // transaction as this, where Postgres refuses the new value as a literal.
     check(
       'alert_episode_unless_blocked',
-      sql`(${t.kind}::text = 'blocked') = (${t.episodeId} is null)`,
+      sql`("alert"."kind"::text = 'blocked') = ("alert"."episode_id" is null)`,
     ),
   ],
 );
@@ -365,9 +371,12 @@ export const playOutages = pgTable(
     unique('play_outage_started').on(t.reason, t.startedAt),
     check(
       'play_outage_ends_after_start',
-      sql`${t.endedAt} is null or ${t.endedAt} >= ${t.startedAt}`,
+      sql`"play_outage"."ended_at" is null or "play_outage"."ended_at" >= "play_outage"."started_at"`,
     ),
-    check('play_outage_walked_after_end', sql`${t.walkedAt} is null or ${t.endedAt} is not null`),
+    check(
+      'play_outage_walked_after_end',
+      sql`"play_outage"."walked_at" is null or "play_outage"."ended_at" is not null`,
+    ),
   ],
 );
 
@@ -381,7 +390,7 @@ export const playWatch = pgTable(
     id: integer('id').primaryKey(),
     checkedAt: timestamp('checked_at', { withTimezone: true }).notNull(),
   },
-  (t) => [check('play_watch_one_row', sql`${t.id} = 1`)],
+  () => [check('play_watch_one_row', sql`"play_watch"."id" = 1`)],
 );
 
 /** What the viewer wants, which is the thing Plex cannot express at all. */
@@ -508,7 +517,7 @@ export const watchEvents = pgTable(
      */
     check(
       'watch_event_precision_date',
-      sql`(${t.watchedPrecision} = 'unknown') = (${t.watchedAt} is null)`,
+      sql`("watch_event"."watched_precision" = 'unknown') = ("watch_event"."watched_at" is null)`,
     ),
     /**
      * `play_count` takes the greatest of the play-grained rows and this, so a
@@ -516,7 +525,10 @@ export const watchEvents = pgTable(
      * the normal state — a source that enumerates plays has no count to give —
      * and zero would claim a watch that did not happen.
      */
-    check('watch_event_plays_positive', sql`${t.plays} is null or ${t.plays} >= 1`),
+    check(
+      'watch_event_plays_positive',
+      sql`"watch_event"."plays" is null or "watch_event"."plays" >= 1`,
+    ),
   ],
 );
 

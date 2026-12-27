@@ -1,0 +1,47 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "d2dd9a9f-9cc9-4f41-8fe3-399859f117d2",
+  "prevIds": [
+    "92ebdf8e-1f80-42ba-9fcc-6c0a0202b3f0"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "title",
+        "backdrop_path"
+      ],
+      "writes": [
+        "s|col|public.title.backdrop_path",
+        "n|col|public.title.backdrop_path",
+        "e|col|public.title.backdrop_path"
+      ],
+      "reads": [
+        "n|tbl|public.title",
+        "n|sch|public"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "title",
+        "name": "backdrop_path",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    }
+  ]
+}

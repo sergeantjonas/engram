@@ -45,7 +45,7 @@ export async function decideReadyAlerts(
   plan: ImportPlan,
   now: Date,
 ): Promise<DecidedAlerts> {
-  const [follow] = await db.execute<FollowRow>(sql`
+  const { rows: follows } = await db.execute<FollowRow>(sql`
     select
       t.kind,
       coalesce(i.want, false) as want,
@@ -56,11 +56,12 @@ export async function decideReadyAlerts(
       left join intent i on i.title_id = t.id
     where t.id = ${titleId}
   `);
+  const [follow] = follows;
   if (!follow) throw new Error(`no title ${titleId}`);
 
-  // `air_date` as text: raw SQL maps no columns, and a date read as a Date
-  // lands at midnight UTC and can fall on the day before.
-  const rows = await db.execute<GridRow>(sql`
+  // `air_date` as text: raw SQL maps no columns, and the driver reads a date as
+  // midnight in the process's zone, which in UTC is the day before.
+  const { rows } = await db.execute<GridRow>(sql`
     select
       e.id,
       e.season,

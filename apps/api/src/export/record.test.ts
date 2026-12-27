@@ -63,7 +63,7 @@ const replay = (answers: unknown[][]) => {
   const db = {
     execute: async (statement: SQL) => {
       statements.push(statement);
-      return answers.shift() ?? [];
+      return { rows: answers.shift() ?? [] };
     },
   } as unknown as Database;
   return { db, statements };

@@ -1,0 +1,94 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "121adf3c-05b6-4259-8271-82aea865768a",
+  "prevIds": [
+    "cc714117-56ca-4e29-9d20-3291f545114e"
+  ],
+  "footprints": [
+    {
+      "statementType": "alter_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "alert_kind"
+      ],
+      "writes": [
+        "s|enum|public.alert_kind"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "alert",
+        "episode_id"
+      ],
+      "writes": [
+        "s|colprop|public.alert.episode_id.notNull"
+      ],
+      "reads": [
+        "n|tbl|public.alert",
+        "n|sch|public",
+        "n|col|public.alert.episode_id"
+      ],
+      "sqlHash": "197a8c862af392d2"
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "alert"
+      ],
+      "writes": [
+        "s|ck|public.alert.alert_episode_unless_blocked",
+        "n|ck|public.alert.alert_episode_unless_blocked",
+        "e|ck|public.alert.alert_episode_unless_blocked",
+        "n|con|public.alert.alert_episode_unless_blocked"
+      ],
+      "reads": [
+        "n|tbl|public.alert",
+        "n|sch|public",
+        "n|col|public.alert.kind",
+        "n|col|public.alert.episode_id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "alert",
+        "name": "alert_episode_unless_blocked",
+        "value": "(\"alert\".\"kind\"::text = 'blocked') = (\"alert\".\"episode_id\" is null)",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "enums\u0000[\"public\",\"alert_kind\"]",
+      "set": {
+        "values": [
+          "ready",
+          "stuck",
+          "overdue",
+          "blocked"
+        ]
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"alert\",\"episode_id\"]",
+      "set": {
+        "notNull": false
+      }
+    }
+  ]
+}

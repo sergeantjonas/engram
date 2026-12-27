@@ -53,7 +53,7 @@ console.log(
     `${plan.events.length} event(s)\n`,
 );
 
-const { db, sql: connection } = createDatabase(loadDatabaseUrl());
+const { db, pool } = createDatabase(loadDatabaseUrl());
 const written = await storeLibrary(db, plan, new Date(), {
   episodesCounted: complete.episodesCounted,
 });
@@ -100,4 +100,4 @@ if (plan.dropped.length > 0) {
   process.exitCode = 1;
 }
 
-await connection.end();
+await pool.end();

@@ -1,36 +1,6 @@
 {
-  "$schema": "https://biomejs.dev/schemas/2.5.13/schema.json",
+  "extends": ["@vyoh/platform/biome"],
   "files": {
-    "includes": [
-      "**",
-      "!**/dist",
-      "!**/node_modules",
-      "!tools/out",
-      "!**/routeTree.gen.ts",
-      "!docs/design"
-    ]
-  },
-  "formatter": {
-    "enabled": true,
-    "indentStyle": "space",
-    "indentWidth": 2,
-    "lineWidth": 100
-  },
-  "linter": {
-    "enabled": true,
-    "rules": {
-      "preset": "recommended"
-    }
-  },
-  "css": {
-    "parser": {
-      "tailwindDirectives": true
-    }
-  },
-  "javascript": {
-    "formatter": {
-      "quoteStyle": "single",
-      "trailingCommas": "all"
-    }
+    "includes": ["!docs", "!**/routeTree.gen.ts"]
   }
 }

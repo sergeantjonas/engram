@@ -6,13 +6,14 @@
 export const API_ORIGIN: string = import.meta.env.VITE_API_ORIGIN ?? 'http://localhost:2012';
 
 export class ApiError extends Error {
-  constructor(
-    readonly status: number,
-    /** The API's `error` code, or `http_${status}` when the body carried none. */
-    readonly code: string,
-    message: string,
-  ) {
+  readonly status: number;
+  /** The API's `error` code, or `http_${status}` when the body carried none. */
+  readonly code: string;
+
+  constructor(status: number, code: string, message: string) {
     super(message);
+    this.status = status;
+    this.code = code;
     this.name = 'ApiError';
   }
 }

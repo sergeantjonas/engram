@@ -357,8 +357,7 @@ export const TAUTULLI_ACTIONS = [
 export type TautulliAction = (typeof TAUTULLI_ACTIONS)[number];
 
 export type ActionReading =
-  | { known: true; action: TautulliAction }
-  | { known: false; action: string };
+  { known: true; action: TautulliAction } | { known: false; action: string };
 
 function isTautulliAction(value: string): value is TautulliAction {
   return (TAUTULLI_ACTIONS as readonly string[]).includes(value);

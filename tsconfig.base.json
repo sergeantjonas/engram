@@ -1,19 +1,16 @@
 {
+  "extends": "@vyoh/platform/tsconfig/base",
   "compilerOptions": {
-    "target": "es2023",
-    "lib": ["es2023"],
+    "lib": ["es2024"],
     "module": "nodenext",
     "moduleResolution": "nodenext",
-    "strict": true,
-    "noUncheckedIndexedAccess": true,
-    "exactOptionalPropertyTypes": true,
-    "noImplicitOverride": true,
-    "verbatimModuleSyntax": true,
+    // The images run the compiled JavaScript, and the packages import each
+    // other's, so this builds where the shared settings only check.
+    "noEmit": false,
+    "allowImportingTsExtensions": false,
     "declaration": true,
     "declarationMap": true,
     "sourceMap": true,
-    "composite": true,
-    "skipLibCheck": true,
-    "forceConsistentCasingInFileNames": true
+    "composite": true
   }
 }

@@ -94,8 +94,7 @@ export const MANUAL_SOURCE = 'manual';
  * whose events name no episode.
  */
 export type ScopedSlots =
-  | { ok: true; slots: (EpisodeSlot | null)[] }
-  | { ok: false; reason: string };
+  { ok: true; slots: (EpisodeSlot | null)[] } | { ok: false; reason: string };
 
 /**
  * Which episodes a scope names.

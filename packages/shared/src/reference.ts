@@ -9,8 +9,7 @@ import type { TitleKind } from './ids.js';
  * separately and the id alone would name two things.
  */
 export type TitleReference =
-  | { source: 'imdb'; id: string }
-  | { source: 'tmdb'; kind: TitleKind; id: string };
+  { source: 'imdb'; id: string } | { source: 'tmdb'; kind: TitleKind; id: string };
 
 const IMDB_ID = /^tt\d{7,}$/i;
 // `imdb.com/title/…` and its localised `imdb.com/de/title/…`, on any subdomain.

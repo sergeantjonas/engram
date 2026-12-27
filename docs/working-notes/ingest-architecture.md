@@ -327,13 +327,22 @@ start. That is Tautulli's `/server_status`, which takes no key and answers
   check does not repeat it.
 - **A refused token is a message of its own.** Tautulli's *Tautulli Plex Token
   Expired* trigger arrives as `tokenexpired` and says that plex.tv refuses the
-  token, not that Tautulli has lost the server. The trigger has to be turned on,
-  with the body that Server Down has: `token`, `action` and `unixtime`.
+  token, not that Tautulli has lost the server. Turned on 2026-12-27, with the
+  body that Server Down has: `token`, `action` and `unixtime`. It has not fired
+  yet.
 - **What it does not see:** something marked as watched in Plex by hand, which is
   no playback; a Tautulli that has Plex but whose webhook is off or refused; a
   stop that cannot be planned, such as one of a title without a tvdb id; and a
   gap too short to count, which is any deploy, or an outage of Tautulli of less
   than three checks. The next walk by hand brings those in as well.
+
+**Tried on production on 2026-12-27,** by stopping Tautulli. The first failed
+check was at 16:13:30 and the third at 16:23:30, when the outage was recorded
+and its message sent. Tautulli was back by 16:25, which the check of 16:28:30
+saw. A walk at 16:25:53 did not settle the outage, and one at 16:29:48 did. The
+hub posts about a minute after it takes a message, because it waits for a burst
+to end. `plex-lost` has not been seen for real: its trial would have to stop
+Plex, since Tautulli saves no address where it finds no server.
 
 ## Whose history this is
 

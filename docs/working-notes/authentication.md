@@ -192,7 +192,8 @@ detail carries.
 
 Closed, and each for its own reason:
 
-- **Every write.** `POST /titles`, `POST /watch-events`, `PUT`/`DELETE
+- **Every write.** `POST /titles`, `POST`/`DELETE /watch-events`,
+  `POST /watch-events/undo`, `PUT`/`DELETE
   /episodes/:id/gap`. This is the whole of what "cannot manage anything" means.
 - **`GET /search`.** A read, but one that spends the owner's TMDB key on every
   call and exists only to feed the add screen. Open, it would be a free TMDB

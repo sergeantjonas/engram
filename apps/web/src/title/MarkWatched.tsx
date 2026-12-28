@@ -1,7 +1,13 @@
 import * as Popover from '@radix-ui/react-popover';
 import { useMutation } from '@tanstack/react-query';
 import { useId, useState } from 'react';
-import { type MarkedWatched, markUnwatched, markWatched, type WatchScope } from '../api/titles.ts';
+import {
+  type MarkedWatched,
+  markUnwatched,
+  markWatched,
+  undoMark,
+  type WatchScope,
+} from '../api/titles.ts';
 import { useToast } from '../shell/Toasts.tsx';
 import { useLastDate } from './LastDate.tsx';
 import { useSettle } from './settle.ts';
@@ -73,10 +79,8 @@ export function MarkWatched({
       toast({
         message: describe(result, unit, what, oneEpisode(scope)),
         // Only where something was actually written. Nothing to take back is
-        // not an undo, it is a second way to remove the marks already there.
-        // Nor after a range: the retraction has no range, and taking back the
-        // season would remove hand-entered plays the mark never touched.
-        ...(result.written === 0 || isRange(scope)
+        // not an undo.
+        ...(result.written === 0
           ? {}
           : {
               action: {
@@ -86,7 +90,7 @@ export function MarkWatched({
                   // offered this is already gone, so a rejection nobody
                   // reports reads on screen as a retraction that worked.
                   try {
-                    const { removed } = await markUnwatched({ titleId, scope });
+                    const { removed } = await undoMark(result.ids);
                     await settle();
                     toast({ message: `Took back ${plays(removed)}.` });
                   } catch (error) {
@@ -156,8 +160,6 @@ function describe(
 
 const oneEpisode = (scope: WatchScope) =>
   scope !== 'all' && 'episode' in scope && scope.episode !== undefined;
-
-const isRange = (scope: WatchScope) => scope !== 'all' && 'through' in scope;
 
 /**
  * Taking a mark back, for the misclick that is found later rather than while

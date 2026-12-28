@@ -256,6 +256,8 @@ export type WatchScope =
 export interface MarkedWatched {
   written: number;
   skipped: number;
+  /** The events it wrote, which is what `undoMark` takes back. */
+  ids: string[];
 }
 
 /**
@@ -279,13 +281,19 @@ export function markWatched(mark: {
   });
 }
 
-/** What `DELETE /watch-events` answers. */
+/** What `DELETE /watch-events` and `POST /watch-events/undo` answer. */
 export interface RetractedMarks {
   removed: number;
 }
 
+/** Takes back one mark, by the events it wrote, and nothing marked before it. */
+export function undoMark(ids: string[]): Promise<RetractedMarks> {
+  return postJson<RetractedMarks>('/watch-events/undo', { ids });
+}
+
 /**
- * Takes back what was entered by hand in a scope.
+ * Takes back everything that was entered by hand in a scope, whichever mark
+ * wrote it.
  *
  * Only hand-entered plays go: what Plex reported is not this record's to
  * delete, so a retraction can never cost imported history however wide the

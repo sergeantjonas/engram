@@ -1,5 +1,10 @@
 import { eq, sql } from 'drizzle-orm';
 import { afterAll, describe, expect, inject, it } from 'vitest';
+import { githubStub, testConfig } from '../app.fixture.js';
+import { buildApp } from '../app.js';
+import { SESSION_COOKIE } from '../auth/cookies.js';
+import { OWNER_GITHUB_USER_ID } from '../auth/session.fixture.js';
+import { createSession } from '../auth/store.js';
 import { titleDetail } from '../titles/detail.js';
 import { nextUp } from '../titles/next-up.js';
 import { createDatabase } from './client.js';
@@ -99,6 +104,43 @@ describe('a value in the database', () => {
       recentActivity: [{ watchedAt: '2026-12-27T23:30:00+00:00', precision: 'exact' }],
       seasons: [{ season: 1, episodes: [{ airDate: '2026-03-29', gap: { reason: 'skipped' } }] }],
     });
+  });
+});
+
+describe('undoing a mark', () => {
+  it('takes back what that mark wrote and leaves an older one of the same season', async () => {
+    const titleId = await show('undo', '2019-01-01');
+    // The mark by hand that `show` writes would count beside the ones below.
+    await db.delete(watchEvents).where(eq(watchEvents.titleId, titleId));
+    const { token } = await createSession(
+      db,
+      { id: Number(OWNER_GITHUB_USER_ID), login: 'owner' },
+      new Date(),
+    );
+    const app = buildApp({ config: testConfig, db, tmdb: null, github: githubStub });
+    const post = async (url: string, payload: object) =>
+      (
+        await app.inject({
+          method: 'POST',
+          url,
+          payload,
+          headers: { cookie: `${SESSION_COOKIE}=${token}` },
+        })
+      ).json();
+    const mark = (scope: object, watchedAt: string) =>
+      post('/watch-events', { titleId, scope, watchedAt });
+
+    await mark({ season: 1, episode: 1 }, '2019');
+    await mark({ season: 1, episode: 1 }, '2020');
+    // Writes episode 2 alone: episode 1 already has this date.
+    const season = await mark({ season: 1 }, '2020');
+    expect(season).toMatchObject({ written: 1, skipped: 1 });
+
+    expect(await post('/watch-events/undo', { ids: season.ids })).toEqual({ removed: 1 });
+    await app.close();
+
+    const left = await db.select().from(watchEvents).where(eq(watchEvents.titleId, titleId));
+    expect(left.map((event) => event.watchedAt?.getUTCFullYear()).sort()).toEqual([2019, 2020]);
   });
 });
 

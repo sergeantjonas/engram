@@ -1705,9 +1705,7 @@ describe('the title page', () => {
     (await screen.findByRole('button', { name: 'Mark watched' })).click();
 
     await screen.findByText('Marked 3 episodes in S2E5–E7.');
-    // No undo: the retraction has no range, and taking back the season would
-    // remove plays the mark never touched.
-    expect(screen.queryByRole('button', { name: 'Undo' })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Undo' })).toBeDefined();
     const post = calls.find((call) => call.init?.method === 'POST');
     expect(JSON.parse(String(post?.init?.body))).toEqual({
       titleId: TITLE_ID,
@@ -1775,13 +1773,12 @@ describe('the title page', () => {
 
   // The moment a misclick is noticed is the moment the notice is on screen, so
   // the way back is on the notice rather than somewhere to go and find.
-  it('offers the way back on the notice, and takes the marks off again', async () => {
+  // By the ids the mark made: the season may hold older marks it never touched.
+  it('offers the way back on the notice, and takes only those marks off again', async () => {
     const calls = stubApi((url, init) => {
-      if (url.includes('/watch-events') && init?.method === 'POST') {
-        return json({ written: 3, skipped: 0 }, 201);
-      }
-      if (url.includes('/watch-events') && init?.method === 'DELETE') {
-        return json({ title: { id: TITLE_ID }, removed: 3 });
+      if (url.endsWith('/watch-events/undo')) return json({ removed: 3 });
+      if (url.endsWith('/watch-events') && init?.method === 'POST') {
+        return json({ written: 3, skipped: 0, ids: ['w1', 'w2', 'w3'] }, 201);
       }
       if (url.includes('/titles/')) return json(detail());
       return elsewhere(url);
@@ -1793,8 +1790,9 @@ describe('the title page', () => {
     (await screen.findByRole('button', { name: 'Undo' })).click();
 
     await screen.findByText('Took back 3 plays.');
-    const undone = calls.find((call) => call.init?.method === 'DELETE');
-    expect(undone?.url).toBe(`http://localhost:2012/watch-events?titleId=${TITLE_ID}&season=2`);
+    const undone = calls.find((call) => call.url.endsWith('/watch-events/undo'));
+    expect(JSON.parse(String(undone?.init?.body))).toEqual({ ids: ['w1', 'w2', 'w3'] });
+    expect(calls.some((call) => call.init?.method === 'DELETE')).toBe(false);
   });
 
   // Specials are outside a whole-run mark, so the button that covers the run
@@ -2145,11 +2143,11 @@ describe('the title page', () => {
   // failure needs one of its own or it reads as a retraction that worked.
   it('says so when an undo does not go through', async () => {
     stubApi((url, init) => {
-      if (url.includes('/watch-events') && init?.method === 'POST') {
-        return json({ written: 3, skipped: 0 }, 201);
+      if (url.endsWith('/watch-events/undo')) {
+        return json({ error: 'unauthorized', message: 'an owner session is required' }, 401);
       }
-      if (url.includes('/watch-events') && init?.method === 'DELETE') {
-        return json({ error: 'not_found', message: 'no title is stored under that id' }, 404);
+      if (url.endsWith('/watch-events') && init?.method === 'POST') {
+        return json({ written: 3, skipped: 0, ids: ['w1', 'w2', 'w3'] }, 201);
       }
       if (url.includes('/titles/')) return json(detail());
       return elsewhere(url);
@@ -2160,7 +2158,7 @@ describe('the title page', () => {
     (await screen.findByRole('button', { name: 'Mark watched' })).click();
     (await screen.findByRole('button', { name: 'Undo' })).click();
 
-    await screen.findByText(/Could not undo that: no title is stored under that id/);
+    await screen.findByText(/Could not undo that: an owner session is required/);
   });
 
   // One episode is a thing rather than a scope things sit inside.

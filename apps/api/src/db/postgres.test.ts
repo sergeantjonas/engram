@@ -1,5 +1,10 @@
 import { eq, sql } from 'drizzle-orm';
 import { afterAll, describe, expect, inject, it } from 'vitest';
+import { githubStub, testConfig } from '../app.fixture.js';
+import { buildApp } from '../app.js';
+import { SESSION_COOKIE } from '../auth/cookies.js';
+import { OWNER_GITHUB_USER_ID } from '../auth/session.fixture.js';
+import { createSession } from '../auth/store.js';
 import { titleDetail } from '../titles/detail.js';
 import { history } from '../titles/history.js';
 import { nextUp } from '../titles/next-up.js';
@@ -204,6 +209,42 @@ describe('two finished stops of one viewing', () => {
     expect(await read(await stops('stops:10', {}, [0, 10]))).toEqual(twice);
   });
 });
+
+describe('undoing a mark', () => 
+  it('takes back what that mark wrote and leaves an older one of the same season', async () => {
+    const titleId = await show('undo', '2019-01-01');
+    // The mark by hand that `show` writes would count beside the ones below.
+    await db.delete(watchEvents).where(eq(watchEvents.titleId, titleId));
+    const { token } = await createSession(
+      db,
+      { id: Number(OWNER_GITHUB_USER_ID), login: 'owner' },
+      new Date(),
+    );
+    const app = buildApp({ config: testConfig, db, tmdb: null, github: githubStub });
+    const post = async (url: string, payload: object) =>
+      (
+        await app.inject({
+          method: 'POST',
+          url,
+          payload,
+          headers: { cookie: `${SESSION_COOKIE}=${token}` },
+        })
+      ).json();
+    const mark = (scope: object, watchedAt: string) =>
+      post('/watch-events', { titleId, scope, watchedAt });
+
+    await mark({ season: 1, episode: 1 }, '2019');
+    await mark({ season: 1, episode: 1 }, '2020');
+    // Writes episode 2 alone: episode 1 already has this date.
+    const season = await mark({ season: 1 }, '2020');
+    expect(season).toMatchObject({ written: 1, skipped: 1 });
+
+    expect(await post('/watch-events/undo', { ids: season.ids })).toEqual({ removed: 1 });
+    await app.close();
+
+    const left = await db.select().from(watchEvents).where(eq(watchEvents.titleId, titleId));
+    expect(left.map((event) => event.watchedAt?.getUTCFullYear()).sort()).toEqual([2019, 2020]);
+  }););
 
 describe('nextUp', () => {
   // At any hour, one of these two is on another day than Brussels.

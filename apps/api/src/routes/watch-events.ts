@@ -89,6 +89,14 @@ const removeQuery = z
   });
 
 /**
+ * The events one mark wrote, as its answer named them. No cap of its own: a
+ * whole run is over a thousand ids, and Fastify's body limit bounds the rest.
+ */
+const undoSchema = z.object({
+  ids: z.array(z.uuid('ids must be the ids a mark answered with')).min(1, 'ids must name an event'),
+});
+
+/**
  * Today as `YYYY-MM-DD`, in UTC, which is the shape an `air_date` comes back in.
  *
  * Comparing two date strings rather than two instants: an air date is a day
@@ -199,7 +207,39 @@ export function registerWatchEventRoutes(app: FastifyInstance, db: Database): vo
       title: { id: title.id, key: title.key, name: title.name },
       written: written.length,
       skipped: plan.rows.length - written.length,
+      // What an undo of this one mark takes back.
+      ids: written.map((event) => event.id),
     });
+  });
+
+  /**
+   * Undoing one mark, by the events it wrote.
+   *
+   * Not the retraction below with the mark's scope: that takes everything
+   * entered by hand there, an older mark of the same episode included. A POST
+   * because the ids of a whole run are more than a URL carries.
+   *
+   * `source` is in the predicate for the reason it is below. An event already
+   * gone is counted out rather than refused.
+   */
+  app.post('/watch-events/undo', async (request, reply) => {
+    const parsed = undoSchema.safeParse(request.body);
+    if (!parsed.success) {
+      const message = parsed.error.issues.map((issue) => issue.message).join('; ');
+      return reply.code(400).send({ error: 'bad_request', message });
+    }
+
+    const removed = await db
+      .delete(watchEventTable)
+      .where(
+        and(
+          eq(watchEventTable.source, MANUAL_SOURCE),
+          inArray(watchEventTable.id, parsed.data.ids),
+        ),
+      )
+      .returning({ id: watchEventTable.id });
+
+    return reply.send({ removed: removed.length });
   });
 
   /**
@@ -211,9 +251,9 @@ export function registerWatchEventRoutes(app: FastifyInstance, db: Database): vo
    * rather than an afterthought — one misdirected undo must not be able to eat
    * the imported history this project exists to keep.
    *
-   * The scope resolves through the same function a mark uses, so an undo covers
-   * exactly what the mark covered: specials stay out of a whole-title retraction
-   * the way they stay out of a whole-title mark.
+   * The scope resolves through the same function a mark uses, so a retraction
+   * covers the episodes such a mark would: specials stay out of a whole-title
+   * retraction the way they stay out of a whole-title mark.
    */
   app.delete('/watch-events', async (request, reply) => {
     const parsed = removeQuery.safeParse(request.query);

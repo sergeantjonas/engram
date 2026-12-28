@@ -102,6 +102,36 @@ describe('POST /watch-events', () => {
   });
 });
 
+describe('the answer of a mark', () => {
+  it('names the events it wrote, and not the ones already on record', async () => {
+    const stub = sessionDb();
+    const session = {
+      githubUserId: OWNER_GITHUB_USER_ID,
+      expiresAt: new Date(Date.now() + 60_000),
+      absoluteExpiresAt: new Date(Date.now() + 60_000),
+    };
+    stub.selects = [
+      [session],
+      [{ id: titleId, key: 'show:tvdb:1', kind: 'show', name: 'Fallout' }],
+      [
+        { id: 'e1', season: 2, number: 1, airDate: null },
+        { id: 'e2', season: 2, number: 2, airDate: null },
+      ],
+    ];
+    stub.returns = [[{ id: 'w2' }]];
+    app = buildApp({ config: testConfig, db: stub.db, tmdb: null, github: githubStub });
+
+    const response = await app.inject({
+      method: 'POST',
+      url: '/watch-events',
+      payload: { titleId, scope: { season: 2 } },
+      headers: signedIn,
+    });
+
+    expect(response.json()).toMatchObject({ written: 1, skipped: 1, ids: ['w2'] });
+  });
+});
+
 describe('DELETE /watch-events', () => {
   /**
    * The guard's session lookup is the first select the stub answers, so a test
@@ -233,6 +263,44 @@ describe('DELETE /watch-events', () => {
 
     expect((await response).statusCode).toBe(200);
     expect((await response).json().removed).toBe(0);
+  });
+});
+
+describe('POST /watch-events/undo', () => {
+  const id = '1c7e2a90-3f0d-4a57-8d53-7f1f0f3d2b64';
+
+  const undo = (payload: object, returns: unknown[][] = []) => {
+    const stub = sessionDb();
+    stub.returns = returns;
+    app = buildApp({ config: testConfig, db: stub.db, tmdb: null, github: githubStub });
+    return {
+      stub,
+      response: app.inject({
+        method: 'POST',
+        url: '/watch-events/undo',
+        payload,
+        headers: signedIn,
+      }),
+    };
+  };
+
+  it('rejects a body that names no event, or something that is not one', async () => {
+    expect((await undo({}).response).statusCode).toBe(400);
+    expect((await undo({ ids: [] }).response).statusCode).toBe(400);
+    expect((await undo({ ids: ['season 2'] }).response).statusCode).toBe(400);
+  });
+
+  // An id is only a caller's word: naming an imported play must not remove it.
+  it('removes only what was entered by hand', async () => {
+    const { stub, response } = undo({ ids: [id] }, [[{ id }]]);
+
+    expect((await response).json()).toEqual({ removed: 1 });
+    expect(
+      new PgDialect().sqlToQuery(stub.deletedWhere[0] as Parameters<PgDialect['sqlToQuery']>[0]),
+    ).toMatchObject({
+      sql: expect.stringContaining('"source" ='),
+      params: ['manual', id],
+    });
   });
 });
 

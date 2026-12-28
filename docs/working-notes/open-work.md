@@ -510,6 +510,15 @@ the viewer wants of a title. The SPA calls all four.
 
 ## Done
 
+- **2026-12-29** — *Undo* on the notice takes back only what that mark wrote.
+  It used the retraction by scope, so undoing a season marked "2020" also
+  removed the "2019" entered before it. `POST /watch-events` now answers with
+  the `ids` it wrote and `POST /watch-events/undo` removes those, still only
+  where `source = 'manual'`. In a body, because a whole run is over a thousand
+  ids. A range mark has the undo now too. *Take back N entered by hand* still
+  goes by scope: it names its count before it is pressed, and everything
+  entered there is what it means. The two backfill screens on `/add` offer no
+  undo, as before.
 - **2026-10-10** — Episode alerts, all five chunks of
   [episode-alerts.md](episode-alerts.md): a Discord ping, through the notify
   hub at `notify.vyoh.gg`, when a recently aired episode of a followed show is
@@ -750,7 +759,9 @@ the viewer wants of a title. The SPA calls all four.
   offered, so the button cannot claim to remove what it has no business
   removing.
 
-  The scope-shaped undo is not exact. It retracts every hand-entered play in
+  The scope-shaped undo is not exact (the notice's *Undo* goes by id since
+  2026-12-29). It
+  retracts every hand-entered play in
   the scope, not only the ones the last mark added, so marking a season "2019"
   and then "2020" and pressing Undo takes both away. Exactness would need the
   event ids, and a whole-run mark of ONE PIECE is eleven hundred of them — well

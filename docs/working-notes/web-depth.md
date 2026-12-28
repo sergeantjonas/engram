@@ -358,9 +358,10 @@ The pain point, in cost order. Chunks 1 to 3 spend no TMDB calls.
    saying where the range starts and the mark form reading `S2E5–E7`; a
    shift-click with nothing seen before the cell starts at the season's
    first, and one where the range would be a single cell is a plain click.
-   The retraction has no range, so the notice after a range mark offers no
-   undo: taking back the season would remove hand-entered plays the mark
-   never touched. A misjudged range is taken back cell by cell.
+   The notice after a range mark offers *Undo* like any other since
+   2026-12-29, when it began to go by the ids a mark wrote. The retraction by
+   scope still has no range, so one found wrong later is taken back cell by
+   cell.
 2. ~~**The date field remembers.**~~ Landed 2026-09-22. Every popover opens
    blank, so a season entered cell by cell means retyping `2019` each time. Keep the last date
    typed on the page for the session, in module state or a context above the

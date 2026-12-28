@@ -189,9 +189,9 @@ describe('two finished stops of one viewing', () => {
     expect(detail?.figures.lastWatchedAt).toBe('2026-10-22T23:55:00+00:00');
     expect(detail?.recentActivity[0]?.watchedAt).toBe('2026-10-22T23:55:00+00:00');
     const { plays } = await history(db);
-    expect(
-      plays.filter((play) => play.titleId === titleId).map((play) => play.watchedAt),
-    ).toEqual(['2026-10-22T23:55:00+00:00']);
+    expect(plays.filter((play) => play.titleId === titleId).map((play) => play.watchedAt)).toEqual([
+      '2026-10-22T23:55:00+00:00',
+    ]);
   });
 
   // Plex writes one row for one viewing, so two of them are two.
@@ -210,7 +210,7 @@ describe('two finished stops of one viewing', () => {
   });
 });
 
-describe('undoing a mark', () => 
+describe('undoing a mark', () => {
   it('takes back what that mark wrote and leaves an older one of the same season', async () => {
     const titleId = await show('undo', '2019-01-01');
     // The mark by hand that `show` writes would count beside the ones below.
@@ -244,7 +244,8 @@ describe('undoing a mark', () =>
 
     const left = await db.select().from(watchEvents).where(eq(watchEvents.titleId, titleId));
     expect(left.map((event) => event.watchedAt?.getUTCFullYear()).sort()).toEqual([2019, 2020]);
-  }););
+  });
+});
 
 describe('nextUp', () => {
   // At any hour, one of these two is on another day than Brussels.

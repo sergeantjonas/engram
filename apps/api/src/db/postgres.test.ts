@@ -183,6 +183,10 @@ describe('two finished stops of one viewing', () => {
     const detail = await titleDetail(db, titleId);
     expect(detail?.figures.lastWatchedAt).toBe('2026-10-22T23:55:00+00:00');
     expect(detail?.recentActivity[0]?.watchedAt).toBe('2026-10-22T23:55:00+00:00');
+    const { plays } = await history(db);
+    expect(
+      plays.filter((play) => play.titleId === titleId).map((play) => play.watchedAt),
+    ).toEqual(['2026-10-22T23:55:00+00:00']);
   });
 
   // Plex writes one row for one viewing, so two of them are two.

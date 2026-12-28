@@ -516,6 +516,12 @@ the viewer wants of a title. The SPA calls all four.
   are counted right as well, since all three are worked out on read, and no
   stored row changes. Reasoning and cost in
   [ingest-architecture.md](ingest-architecture.md).
+- **2026-12-29** — The vhosts compress the page's scripts and styles and the
+  API's JSON and CSV, where nginx only did the HTML. That makes the main script
+  of a first visit 140 kB instead of 433. Production has it once the lines are
+  put into the installed files by hand, since certbot rewrote those:
+  [deploy/nginx/README.md](../../deploy/nginx/README.md) § Compression, with
+  the check, the way back and the measurements.
 - **2026-12-29** — *Undo* on the notice takes back only what that mark wrote.
   It used the retraction by scope, so undoing a season marked "2020" also
   removed the "2019" entered before it. `POST /watch-events` now answers with

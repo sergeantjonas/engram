@@ -510,6 +510,12 @@ the viewer wants of a title. The SPA calls all four.
 
 ## Done
 
+- **2026-12-29** — The vhosts compress the page's scripts and styles and the
+  API's JSON and CSV, where nginx only did the HTML. That makes the main script
+  of a first visit 140 kB instead of 433. Production has it once the lines are
+  put into the installed files by hand, since certbot rewrote those:
+  [deploy/nginx/README.md](../../deploy/nginx/README.md) § Compression, with
+  the check, the way back and the measurements.
 - **2026-10-10** — Episode alerts, all five chunks of
   [episode-alerts.md](episode-alerts.md): a Discord ping, through the notify
   hub at `notify.vyoh.gg`, when a recently aired episode of a followed show is

@@ -43,6 +43,63 @@ silently drops TLS and the site keeps answering, on port 80, with no warning.
 To change a vhost after the first certificate: edit the installed file under
 `/etc/nginx/sites-available/` directly, or copy and re-run certbot.
 
+## Compression, in the files installed before it
+
+The vhosts carry the gzip lines since 2026-12-29. Files that certbot already
+rewrote do not get them from a deploy, so they go in by hand, once.
+
+1. Keep a copy, in case the edit goes wrong. nginx does not read
+   `sites-available` itself:
+
+   ```sh
+   cd /etc/nginx/sites-available
+   sudo cp -p engram.vyoh.gg.conf engram.vyoh.gg.conf.before-gzip
+   sudo cp -p api.engram.vyoh.gg.conf api.engram.vyoh.gg.conf.before-gzip
+   ```
+
+2. In both files, in the `server` block that has `listen 443 ssl`, under the
+   `error_log` line. In `engram.vyoh.gg.conf`:
+
+   ```nginx
+       gzip on;
+       gzip_vary on;
+       gzip_comp_level 5;
+       gzip_min_length 1024;
+       gzip_types text/javascript application/javascript text/css;
+   ```
+
+   In `api.engram.vyoh.gg.conf` the same, with another last line:
+
+   ```nginx
+       gzip on;
+       gzip_vary on;
+       gzip_comp_level 5;
+       gzip_min_length 1024;
+       gzip_types application/json text/csv;
+   ```
+
+3. `sudo nginx -t && sudo systemctl reload nginx`. A reload drops no request.
+
+Check, from anywhere. Each prints `content-encoding: gzip`, and printed nothing
+before:
+
+```sh
+curl -s -o /dev/null -D - --compressed https://api.engram.vyoh.gg/titles | grep -i content-encoding
+curl -s -o /dev/null -D - --compressed "https://engram.vyoh.gg$(curl -s https://engram.vyoh.gg/ | grep -o '/assets/index-[^"]*\.js' | head -1)" | grep -i content-encoding
+```
+
+Then remove the two copies. An old one put back later would silently drop
+whatever certbot changed since.
+
+Undo: take the five lines out of both files again, then step 3.
+
+Measured on a local nginx 1.26 with the built page and made-up data: the main
+script went from 433 to 140 kB, the stylesheet from 37 to 8, `/titles` from 34
+to 6 and `/history` from 276 to 63. The contents were the same byte for byte.
+A webhook, what is playing now, a 3 MB library walk and a `304` answered as
+before. The export arrives whole, but its first bytes come later: nginx fills
+a buffer before it sends compressed data on. Fonts and answers under 1 kB stay as they are.
+
 ## No `conf.d/` file
 
 Neither vhost declares anything that has to live in the `http` context —

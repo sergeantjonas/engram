@@ -52,8 +52,9 @@ export function dayOf(
 
 /**
  * Sources that write a row per play, the same two `watch_state` counts. Two
- * rows from one of them on one day are two viewings; from anything else they
- * are two descriptions of one.
+ * rows from one of them on one day are two viewings, since the API leaves out
+ * a stop that repeats the one before; from anything else they are two
+ * descriptions of one.
  */
 const PER_PLAY = new Set(['plex-history', 'tautulli']);
 

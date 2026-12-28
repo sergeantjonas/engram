@@ -114,6 +114,10 @@ watch_state       SQL view over watch_event, not a table: it cannot drift
                   first/last are null when every event behind the row is
                   undated, and when nothing behind it completed, so ordering
                   on them needs NULLS LAST
+
+repeated_stop     SQL view naming the finished Tautulli stops that end a
+                  viewing already counted, which watch_state, the feed and
+                  the calendar leave out (ingest-architecture.md)
 ```
 
 ## Why presence and intent are separate tables

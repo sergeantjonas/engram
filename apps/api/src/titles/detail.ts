@@ -421,7 +421,8 @@ export async function titleDetail(db: Database, titleId: string): Promise<TitleD
     from episode e
       -- LEFT because an episode with no history is the whole point: it is the
       -- gap the grid exists to show.
-      left join watch_state w on w.episode_id = e.id
+      -- On the title as well, so the view is worked out for this title alone.
+      left join watch_state w on w.episode_id = e.id and w.title_id = e.title_id
       -- LEFT again: most episodes have no comment, and saying nothing is the
       -- default rather than an omission.
       left join episode_gap g on g.episode_id = e.id
@@ -593,14 +594,16 @@ async function activityRows(
     from watch_event we
       left join episode e on e.id = we.episode_id
       join title t on t.id = we.title_id
+      left join repeated_stop again on again.id = we.id and again.title_id = we.title_id
     where we.title_id = ${titleId}
       -- The same set the figures count, or the feed and the play total it is
       -- printed beside would be talking about different things.
       and (e.season <> 0 or (e.season is null and t.kind = 'movie'))
       -- Stopping is not watching. A play-grained source reports every stop,
       -- and play_count takes only the finished ones, so a feed carrying the
-      -- rest would render "last 3 of 1".
+      -- rest would render "last 3 of 1". Nor is stopping twice watching twice.
       and we.completed
+      and again.id is null
     order by we.watched_at desc nulls last, we.ingested_at desc, we.id desc
     limit ${limit} offset ${offset}
   `);

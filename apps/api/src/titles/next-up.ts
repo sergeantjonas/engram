@@ -82,7 +82,11 @@ interface Row extends Record<string, unknown> {
  */
 export async function nextUp(db: Database, limit = NEXT_UP_LIMIT): Promise<NextUp[]> {
   const { rows } = await db.execute<Row>(sql`
-    with watched as (
+    -- Worked out once for the two reads below.
+    with state as materialized (
+      select episode_id, seen, last_watched_at, last_watched_precision from watch_state
+    ),
+    watched as (
       select
         e.title_id,
         e.season,
@@ -97,13 +101,13 @@ export async function nextUp(db: Database, limit = NEXT_UP_LIMIT): Promise<NextU
           partition by e.title_id order by e.season desc, e.number desc
         ) as furthest
       from episode e
-        join watch_state ws on ws.episode_id = e.id
+        join state ws on ws.episode_id = e.id
       where e.season <> 0 and ws.seen
     ),
     unwatched as (
       select e.title_id, e.season, e.number, e.name
       from episode e
-        left join watch_state ws on ws.episode_id = e.id
+        left join state ws on ws.episode_id = e.id
         left join episode_gap g on g.episode_id = e.id
       where e.season <> 0
         and coalesce(ws.seen, false) = false

@@ -510,6 +510,12 @@ the viewer wants of a title. The SPA calls all four.
 
 ## Done
 
+- **2026-12-29** — One viewing counts once when Tautulli sends two finished
+  stops for it. The view `repeated_stop` holds the rule, half the runtime
+  apart, and the play count, the feed and the calendar follow it. Old viewings
+  are counted right as well, since all three are worked out on read, and no
+  stored row changes. Reasoning and cost in
+  [ingest-architecture.md](ingest-architecture.md).
 - **2026-10-10** — Episode alerts, all five chunks of
   [episode-alerts.md](episode-alerts.md): a Discord ping, through the notify
   hub at `notify.vyoh.gg`, when a recently aired episode of a followed show is

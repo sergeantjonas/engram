@@ -1,0 +1,88 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "10399dc9-ffc7-4f4a-a077-bdcaf84904ea",
+  "prevIds": [
+    "e6a091e8-bf29-42f4-828d-e9e34bbba639"
+  ],
+  "footprints": [
+    {
+      "statementType": "drop_view",
+      "statementTarget": [
+        "view",
+        "public",
+        "watch_state"
+      ],
+      "writes": [
+        "s|view|public.watch_state",
+        "n|view|public.watch_state",
+        "e|view|public.watch_state",
+        "n|rel|public.watch_state",
+        "n|type|public.watch_state"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_view",
+      "statementTarget": [
+        "view",
+        "public",
+        "repeated_stop"
+      ],
+      "writes": [
+        "s|view|public.repeated_stop",
+        "n|view|public.repeated_stop",
+        "e|view|public.repeated_stop",
+        "n|rel|public.repeated_stop",
+        "n|type|public.repeated_stop"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_view",
+      "statementTarget": [
+        "view",
+        "public",
+        "watch_state"
+      ],
+      "writes": [
+        "s|view|public.watch_state",
+        "n|view|public.watch_state",
+        "e|view|public.watch_state",
+        "n|rel|public.watch_state",
+        "n|type|public.watch_state"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "repeated_stop",
+        "definition": "\n  select id, title_id\n  from (\n    select\n      we.id,\n      we.title_id,\n      we.watched_at - lag(we.watched_at) over (\n        partition by we.title_id, we.episode_id\n        order by we.watched_at, we.id\n      ) as since_last,\n      coalesce(nullif(e.runtime_min, 0), nullif(t.runtime_min, 0), 20)\n        * interval '30 seconds' as half_runtime\n    from watch_event we\n      join title t on t.id = we.title_id\n      left join episode e on e.id = we.episode_id\n    where we.source = 'tautulli' and we.completed\n  ) stops\n  where since_last < half_runtime\n",
+        "with": null,
+        "withNoData": null,
+        "using": null,
+        "tablespace": null,
+        "materialized": false,
+        "entityType": "views"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "views\u0000[\"public\",\"watch_state\"]",
+      "set": {
+        "definition": "\n  select\n    we.title_id,\n    we.episode_id,\n    -- Finished plays only, for the same reason play_count counts them: a\n    -- play-grained source reports stopping, and a title sampled for two\n    -- minutes would otherwise read as watched today everywhere a date is\n    -- shown, while the episode under it still read unseen.\n    min(watched_at) filter (where completed) as first_watched_at,\n    -- Without a repeated stop, or a viewing that ran past midnight would be\n    -- last watched on another day than the feed and the calendar have it.\n    max(watched_at) filter (where completed and again.id is null) as last_watched_at,\n    -- A null boundary collapses to unknown precision, the same pairing\n    -- watch_event_precision_date holds the events themselves to.\n    coalesce(\n      (array_agg(watched_precision order by watched_at asc nulls last)\n        filter (where completed))[1],\n      'unknown'::watch_precision\n    ) as first_watched_precision,\n    coalesce(\n      (array_agg(watched_precision order by watched_at desc nulls last)\n        filter (where completed and again.id is null))[1],\n      'unknown'::watch_precision\n    ) as last_watched_precision,\n    -- Viewings rather than claims. Sources differ in grain: Plex history and\n    -- Tautulli write one row per play, so those are counted; the library walk\n    -- writes one row per episode carrying its own total, so that is taken\n    -- whole; a mark by hand asserts only that something was seen. The larger\n    -- of the two wins because they describe the same viewing from different\n    -- angles.\n    --\n    -- Completed rows only, because a play-grained source reports stopping and\n    -- not finishing: Tautulli sends one row every time playback stops, so an\n    -- episode watched over three sittings arrives as three rows of which one\n    -- is a viewing. Plex history writes nothing it does not already consider\n    -- watched, so this excludes none of it. A finished stop that repeats the\n    -- one before is left out as well; repeated_stop says which.\n    --\n    -- The floor lifts to one only once something finished, which is what makes\n    -- an episode known solely from a mark by hand read as watched once rather\n    -- than never. A literal one would instead report a play for an episode\n    -- that was started and abandoned, and the title header sums this column\n    -- without asking whether the episode was seen.\n    greatest(\n      count(*) filter (\n        where completed and source in ('plex-history', 'tautulli') and again.id is null\n      ),\n      coalesce(max(plays), 0),\n      case when bool_or(completed) then 1 else 0 end\n    )::int as play_count,\n    bool_or(completed) as seen\n  from watch_event we\n    left join repeated_stop again on again.id = we.id and again.title_id = we.title_id\n  group by we.title_id, we.episode_id\n"
+      }
+    }
+  ]
+}

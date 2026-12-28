@@ -603,6 +603,43 @@ export const sessions = pgTable('session', {
 });
 
 /**
+ * The finished stops that end a viewing already counted.
+ *
+ * Tautulli reports every stop: twice within seconds at times, and once more
+ * when someone stops at the credits and finishes later. Seeing something again
+ * takes about its whole runtime, so a finished stop less than half of that
+ * after the one before belongs to the same viewing. Ten minutes stands in for
+ * a runtime nobody knows, which TMDB writes as 0.
+ *
+ * The rows stay where they are, each a stop that happened. Whatever counts or
+ * lists viewings leaves these out, so the rule is here and nowhere else. The
+ * title is there to join on beside the id: a read that names one title then
+ * works out that title's stops alone, which joining on an episode does not give.
+ */
+export const repeatedStop = pgView('repeated_stop', {
+  id: uuid('id').notNull(),
+  titleId: uuid('title_id').notNull(),
+}).as(sql`
+  select id, title_id
+  from (
+    select
+      we.id,
+      we.title_id,
+      we.watched_at - lag(we.watched_at) over (
+        partition by we.title_id, we.episode_id
+        order by we.watched_at, we.id
+      ) as since_last,
+      coalesce(nullif(e.runtime_min, 0), nullif(t.runtime_min, 0), 20)
+        * interval '30 seconds' as half_runtime
+    from watch_event we
+      join title t on t.id = we.title_id
+      left join episode e on e.id = we.episode_id
+    where we.source = 'tautulli' and we.completed
+  ) stops
+  where since_last < half_runtime
+`);
+
+/**
  * Derived view of what has been seen.
  *
  * A view rather than a table: it cannot drift from the events it summarises,
@@ -642,14 +679,16 @@ export const watchState = pgView('watch_state', {
   seen: boolean('seen').notNull(),
 }).as(sql`
   select
-    title_id,
-    episode_id,
+    we.title_id,
+    we.episode_id,
     -- Finished plays only, for the same reason play_count counts them: a
     -- play-grained source reports stopping, and a title sampled for two
     -- minutes would otherwise read as watched today everywhere a date is
     -- shown, while the episode under it still read unseen.
     min(watched_at) filter (where completed) as first_watched_at,
-    max(watched_at) filter (where completed) as last_watched_at,
+    -- Without a repeated stop, or a viewing that ran past midnight would be
+    -- last watched on another day than the feed and the calendar have it.
+    max(watched_at) filter (where completed and again.id is null) as last_watched_at,
     -- A null boundary collapses to unknown precision, the same pairing
     -- watch_event_precision_date holds the events themselves to.
     coalesce(
@@ -659,7 +698,7 @@ export const watchState = pgView('watch_state', {
     ) as first_watched_precision,
     coalesce(
       (array_agg(watched_precision order by watched_at desc nulls last)
-        filter (where completed))[1],
+        filter (where completed and again.id is null))[1],
       'unknown'::watch_precision
     ) as last_watched_precision,
     -- Viewings rather than claims. Sources differ in grain: Plex history and
@@ -673,7 +712,8 @@ export const watchState = pgView('watch_state', {
     -- not finishing: Tautulli sends one row every time playback stops, so an
     -- episode watched over three sittings arrives as three rows of which one
     -- is a viewing. Plex history writes nothing it does not already consider
-    -- watched, so this excludes none of it.
+    -- watched, so this excludes none of it. A finished stop that repeats the
+    -- one before is left out as well; repeated_stop says which.
     --
     -- The floor lifts to one only once something finished, which is what makes
     -- an episode known solely from a mark by hand read as watched once rather
@@ -681,11 +721,14 @@ export const watchState = pgView('watch_state', {
     -- that was started and abandoned, and the title header sums this column
     -- without asking whether the episode was seen.
     greatest(
-      count(*) filter (where completed and source in ('plex-history', 'tautulli')),
+      count(*) filter (
+        where completed and source in ('plex-history', 'tautulli') and again.id is null
+      ),
       coalesce(max(plays), 0),
       case when bool_or(completed) then 1 else 0 end
     )::int as play_count,
     bool_or(completed) as seen
-  from watch_event
-  group by title_id, episode_id
+  from watch_event we
+    left join repeated_stop again on again.id = we.id and again.title_id = we.title_id
+  group by we.title_id, we.episode_id
 `);

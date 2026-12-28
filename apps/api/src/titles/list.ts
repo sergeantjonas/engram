@@ -117,6 +117,13 @@ interface Row extends Record<string, unknown> {
  */
 export async function listTitles(db: Database, filter: TitleListFilter = {}) {
   const { rows } = await db.execute<Row>(sql`
+    -- Worked out once and read four times below. Left to itself, Postgres
+    -- derives the view again for each of them.
+    with state as materialized (
+      select title_id, episode_id, seen, last_watched_at, last_watched_precision
+      from watch_state
+      ${filter.titleId !== undefined ? sql`where title_id = ${filter.titleId}` : sql``}
+    )
     select
       t.id, t.key, t.kind, t.name, t.year, t.poster_path, t.status,
       t.next_air_date::text as next_air_date,
@@ -138,13 +145,13 @@ export async function listTitles(db: Database, filter: TitleListFilter = {}) {
       ) e on e.title_id = t.id
       left join (
         select ws.title_id, count(*) as seen_count
-        from watch_state ws join episode ep on ep.id = ws.episode_id
+        from state ws join episode ep on ep.id = ws.episode_id
         where ws.seen and ep.season <> 0 group by ws.title_id
       ) s on s.title_id = t.id
       -- A movie's own watch_state row carries a null episode_id.
       left join (
         select title_id, bool_or(seen) as movie_seen
-        from watch_state where episode_id is null group by title_id
+        from state where episode_id is null group by title_id
       ) m on m.title_id = t.id
       left join (
         select title_id,
@@ -156,7 +163,7 @@ export async function listTitles(db: Database, filter: TitleListFilter = {}) {
                max(last_watched_at) as sort_watched_at,
                (array_agg(last_watched_precision order by last_watched_at desc nulls last))[1]
                  as last_watched_precision
-        from watch_state group by title_id
+        from state group by title_id
       ) w on w.title_id = t.id
       -- A hole in a run: an unwatched episode with watched ones on both sides
       -- of it, in the same season.
@@ -182,7 +189,7 @@ export async function listTitles(db: Database, filter: TitleListFilter = {}) {
               rows between 1 following and unbounded following
             ), false) as after
           from episode e
-            left join watch_state ws on ws.episode_id = e.id
+            left join state ws on ws.episode_id = e.id
           where e.season <> 0
         ) surrounded
         group by title_id

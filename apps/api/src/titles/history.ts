@@ -59,7 +59,8 @@ interface Row extends Record<string, unknown> {
  * whether two rows are one viewing depends on the day they land on.
  *
  * Finished plays only, as `play_count` counts them: a play-grained source
- * reports every stop. Specials are in, unlike the title figures: those are
+ * reports every stop, and one that repeats the stop before it is left out for
+ * the same reason. Specials are in, unlike the title figures: those are
  * weighed against a run's regular episodes, and a calendar is a record of
  * what was watched on a day, which an OVA was.
  *
@@ -89,7 +90,9 @@ export async function history(db: Database): Promise<History> {
     from watch_event we
       join title t on t.id = we.title_id
       left join episode e on e.id = we.episode_id
+      left join repeated_stop again on again.id = we.id and again.title_id = we.title_id
     where we.completed
+      and again.id is null
       and we.watched_at is not null
       and (we.episode_id is not null or t.kind = 'movie')
     order by we.watched_at asc, we.id asc

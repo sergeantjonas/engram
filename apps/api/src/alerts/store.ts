@@ -70,7 +70,7 @@ export async function decideReadyAlerts(
       coalesce(g.reason = 'skipped', false) as skipped,
       e.air_date::text as air_date
     from episode e
-      left join watch_state ws on ws.episode_id = e.id
+      left join watch_state ws on ws.episode_id = e.id and ws.title_id = e.title_id
       left join episode_gap g on g.episode_id = e.id
     where e.title_id = ${titleId}
   `);

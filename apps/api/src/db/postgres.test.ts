@@ -6,6 +6,7 @@ import { SESSION_COOKIE } from '../auth/cookies.js';
 import { OWNER_GITHUB_USER_ID } from '../auth/session.fixture.js';
 import { createSession } from '../auth/store.js';
 import { titleDetail } from '../titles/detail.js';
+import { history } from '../titles/history.js';
 import { nextUp } from '../titles/next-up.js';
 import { createDatabase } from './client.js';
 import { episodeGaps, episodes, titles, watchEvents, watchState } from './schema.js';
@@ -104,6 +105,108 @@ describe('a value in the database', () => {
       recentActivity: [{ watchedAt: '2026-12-27T23:30:00+00:00', precision: 'exact' }],
       seasons: [{ season: 1, episodes: [{ airDate: '2026-03-29', gap: { reason: 'skipped' } }] }],
     });
+  });
+});
+
+describe('two finished stops of one viewing', () => {
+  /** Stops of one episode or film from Tautulli, as minutes after nine in the evening. */
+  async function stops(
+    key: string,
+    runtime: { episode?: number; title?: number },
+    minutes: number[],
+    { kind = 'show', source = 'tautulli' }: { kind?: 'show' | 'movie'; source?: string } = {},
+  ) {
+    const [title] = await db
+      .insert(titles)
+      .values({ key, kind, name: key, runtimeMin: runtime.title ?? null })
+      .returning();
+    if (!title) throw new Error('no title came back');
+    const [episode] =
+      kind === 'movie'
+        ? []
+        : await db
+            .insert(episodes)
+            .values({
+              titleId: title.id,
+              season: 1,
+              number: 3,
+              runtimeMin: runtime.episode ?? null,
+            })
+            .returning();
+    const evening = Date.parse('2026-10-22T21:00:00Z');
+    await db.insert(watchEvents).values(
+      minutes.map((minute, index) => ({
+        source,
+        sourceEventId: `${key}:${index}`,
+        titleId: title.id,
+        episodeId: episode?.id ?? null,
+        watchedAt: new Date(evening + minute * 60_000),
+        watchedPrecision: 'exact' as const,
+        completed: true,
+        raw: {},
+      })),
+    );
+    return title.id;
+  }
+
+  /** What each reader makes of a title: its play count, its feed and the calendar's rows. */
+  async function read(titleId: string) {
+    const detail = await titleDetail(db, titleId);
+    const { plays } = await history(db);
+    return {
+      plays: detail?.figures.plays,
+      feed: detail?.recentActivity.map((moment) => moment.rewatch),
+      calendar: plays.filter((play) => play.titleId === titleId).length,
+    };
+  }
+  const once = { plays: 1, feed: [false], calendar: 1 };
+  const twice = { plays: 2, feed: [true, false], calendar: 2 };
+
+  it('count as one, and keep both rows', async () => {
+    const month = 30 * 24 * 60;
+    const titleId = await stops('stops:seconds', { episode: 46 }, [-month, 15.65, 15.77]);
+
+    expect(await read(titleId)).toEqual(twice);
+    const rows = await db.select().from(watchEvents).where(eq(watchEvents.titleId, titleId));
+    expect(rows).toHaveLength(3);
+  });
+
+  it('are one viewing up to half the runtime apart, and two from there', async () => {
+    expect(await read(await stops('stops:21', { episode: 44 }, [0, 21]))).toEqual(once);
+    expect(await read(await stops('stops:22', { episode: 44 }, [0, 22]))).toEqual(twice);
+    expect(await read(await stops('stops:59', { title: 120 }, [0, 59], { kind: 'movie' }))).toEqual(
+      once,
+    );
+    expect(await read(await stops('stops:60', { title: 120 }, [0, 60], { kind: 'movie' }))).toEqual(
+      twice,
+    );
+  });
+
+  it('are last watched when the feed and the calendar have them', async () => {
+    const titleId = await stops('stops:midnight', { episode: 44 }, [175, 185]);
+
+    const detail = await titleDetail(db, titleId);
+    expect(detail?.figures.lastWatchedAt).toBe('2026-10-22T23:55:00+00:00');
+    expect(detail?.recentActivity[0]?.watchedAt).toBe('2026-10-22T23:55:00+00:00');
+    const { plays } = await history(db);
+    expect(plays.filter((play) => play.titleId === titleId).map((play) => play.watchedAt)).toEqual([
+      '2026-10-22T23:55:00+00:00',
+    ]);
+  });
+
+  // Plex writes one row for one viewing, so two of them are two.
+  it('are two viewings when Plex says so', async () => {
+    const rows = await stops('stops:plex', { episode: 44 }, [0, 1], { source: 'plex-history' });
+    expect(await read(rows)).toEqual(twice);
+  });
+
+  it('go by the runtime of the show, then by ten minutes, where an episode has none', async () => {
+    // TMDB writes 0 for a runtime it does not know.
+    const show = { episode: 0, title: 44 };
+    expect(await read(await stops('stops:show-21', show, [0, 21]))).toEqual(once);
+    expect(await read(await stops('stops:show-22', show, [0, 22]))).toEqual(twice);
+    expect(await read(await stops('stops:9', {}, [0, 9]))).toEqual(once);
+    expect(await read(await stops('stops:10', {}, [0, 10]))).toEqual(twice);
   });
 });
 

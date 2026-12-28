@@ -510,6 +510,12 @@ the viewer wants of a title. The SPA calls all four.
 
 ## Done
 
+- **2026-12-29** — One viewing counts once when Tautulli sends two finished
+  stops for it. The view `repeated_stop` holds the rule, half the runtime
+  apart, and the play count, the feed and the calendar follow it. Old viewings
+  are counted right as well, since all three are worked out on read, and no
+  stored row changes. Reasoning and cost in
+  [ingest-architecture.md](ingest-architecture.md).
 - **2026-12-29** — The vhosts compress the page's scripts and styles and the
   API's JSON and CSV, where nginx only did the HTML. That makes the main script
   of a first visit 140 kB instead of 433. Production has it once the lines are

@@ -3,9 +3,10 @@
 **Status:** Design — agreed 2026-09-16, extended 2026-09-21 with the library
 walk, the claim-grain rule, owner-only ingest and the measured Tautulli
 payload, 2026-09-27 with where the nightly walk runs, 2026-09-29 with
-what the slot's units had to work around, and 2026-12-27 with the decision to
+what the slot's units had to work around, 2026-12-27 with the decision to
 read the library from Engram instead, the walk by hand, the credits rule and
-the watch over Tautulli. Owner-only ingest, the whole
+the watch over Tautulli, and 2026-12-29 with the rule for two stops of one
+viewing. Owner-only ingest, the whole
 Tautulli path, the walk's ingest route and its image and units are built
 rather than planned, and the slot has walked nightly since 2026-09-29. Read
 before changing ingest code.
@@ -30,7 +31,7 @@ finely they can make one:
 
 | Grain | Sources | A row means |
 |---|---|---|
-| Play-grained | Plex history, Tautulli | This episode was played, at this instant. Two rows are two viewings. |
+| Play-grained | Plex history, Tautulli | This episode was played, at this instant. Two rows are two viewings, unless Tautulli reported one viewing's end twice: see below. |
 | Episode-grained | Plex library walk | This episode has been watched, most recently then. One row per episode however often it was played. |
 | Claim-grained | The viewer, by hand | This episode has been watched. No date, and possibly no file. |
 
@@ -69,6 +70,31 @@ Measured against the live record on the day: Stranger Things dropped from 50
 claims to 42 viewings, because its eight S5 episodes each carried a manual mark
 *and* a history row; Bleach S17E45 and S17E47, two genuine rewatches with two
 history rows apiece, still read as two.
+
+**Two finished stops can be one viewing.** Tautulli reported the end of
+Cyberpunk S1E3 at 23:15:39 and again at 23:15:46 on 2026-10-22, and stopping
+at the credits to finish later gives two as well. Seeing something again takes
+about its whole runtime, so a finished stop from Tautulli less than half the
+runtime after the one before belongs to the same viewing: the episode's own
+runtime, the title's where it has none, ten minutes where neither is known.
+The view `repeated_stop` names those rows, and the play count, a title's feed
+and the calendar leave them out. The rows themselves stay, and the export
+still has them. Settled 2026-12-29.
+
+What it costs, whole reads before and after, the median on made-up data with
+1,100 events, about today's record, and with 20,000:
+
+| Read | 1,100 | 20,000 |
+|---|---|---|
+| The wall | 3.9 → 4.6 ms | 14 → 20 ms |
+| A title | 3.8 → 3.6 ms | 17 → 5 ms |
+| The calendar | 7.2 → 8.6 ms | 39 → 51 ms |
+| Next up | 7.5 → 5.6 ms | 20 → 23 ms |
+
+The rule alone would have doubled most of them, since `watch_state` was
+derived again for every join. The wall and next up now derive it once, and a
+join on it for one title names the title beside the episode, or it is derived
+for the whole library.
 
 **Two sources feed `library_presence`, and neither is a watch.** Sonarr and
 Radarr know what is on disk; the Plex library walk knows what Plex can see.

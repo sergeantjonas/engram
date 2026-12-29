@@ -510,6 +510,10 @@ the viewer wants of a title. The SPA calls all four.
 
 ## Done
 
+- **2026-12-29** — `scripts/deploy.sh` takes the compose file from the commit of
+  the tag that it deploys and the ops scripts from `main`, and nothing from the
+  checkout. A deploy from another branch had copied a compose file without the
+  settings that the API needed, and the API was down for some minutes.
 - **2026-12-29** — The API runs on `@vyoh/server`, the first of four changes
   that make Engram a project on the author's platform. Every route answers under
   `/api` and still on its old path, `/health` asks the database, and what the API

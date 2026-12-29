@@ -196,8 +196,8 @@ importers:
         specifier: 26.6.12
         version: 26.6.12
       '@vyoh/platform':
-        specifier: 0.4.0
-        version: 0.4.0(@biomejs/biome@2.6.12)(@playwright/test@1.66.1)(@vyoh/server@0.4.0(drizzle-orm@1.0.0-rc.6(@types/pg@8.23.1)(pg@8.23.1)(zod@4.6.7))(fastify@5.12.10)(pg@8.23.1))(typescript@7.1.2)(vite@8.4.6(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))(vitest@5.1.2(@types/node@26.6.12)(happy-dom@21.0.4)(vite@8.4.6(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1)))
+        specifier: 0.6.0
+        version: 0.6.0(@biomejs/biome@2.6.12)(@playwright/test@1.66.1)(@vyoh/server@0.6.0(drizzle-orm@1.0.0-rc.6(@types/pg@8.23.1)(pg@8.23.1)(zod@4.6.7))(fastify@5.12.10)(pg@8.23.1))(typescript@7.1.2)(vite@8.4.6(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))(vitest@5.1.2(@types/node@26.6.12)(happy-dom@21.0.4)(vite@8.4.6(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1)))
       drizzle-kit:
         specifier: 1.0.0-rc.6
         version: 1.0.0-rc.6(drizzle-orm@1.0.0-rc.6(@types/pg@8.23.1)(pg@8.23.1)(zod@4.6.7))
@@ -1287,19 +1287,19 @@ packages:
   '@vitest/spy@5.1.2':
     resolution: {integrity: sha512-PQl0/3+p9GaY71+MHywN6oyHfLhVDD5kcbm7oNRldA2F0ExMU3S8RQdnpteJ9gFAdK5P6KCgE6LqCpUgy57KzA==}
 
-  '@vyoh/platform@0.4.0':
-    resolution: {integrity: sha512-LVAOsxbmuPKl0VMaP5jU65nmI/p2Hc5G4pOOtb6B3BPYgFBhbggFrDiRwajcLT1sWW2m9wQ4R4pArULPSivN3w==}
+  '@vyoh/platform@0.6.0':
+    resolution: {integrity: sha512-ZJ1fWHcDqFsCIjMUwbZoSpNaN5Sn37IiNpDrHoc81Mz8TwPzI3OQgQXxurhlDkR9djKzP6JT4FamzWOkUm/e4w==}
     hasBin: true
     peerDependencies:
       '@biomejs/biome': ^2.6.12
       '@playwright/test': ^1.66.1
-      '@vyoh/server': 0.4.0
+      '@vyoh/server': 0.6.0
       typescript: ^7.1.2
       vite: ^8.4.5
       vitest: ^5.1.2
 
-  '@vyoh/server@0.4.0':
-    resolution: {integrity: sha512-0Qr/sjuq3S2EzcXHSkENrIIVOxT8AgfRiF+7Iv4W6JKaIxFOTZRXMzABoWCJGN4Fr4zLVNWxPLqDhiHSor9qJg==}
+  '@vyoh/server@0.6.0':
+    resolution: {integrity: sha512-8MuQrP4HgxnsNxBQNSaNLmZz9VVEM1Dx2UKl1kbtofrmXmCcKh2N8yCzLL/060k2hvlCOSLL8oOlC1KNQ/tedw==}
     peerDependencies:
       drizzle-orm: 1.0.0-rc.6
       fastify: ^5.12.10
@@ -3340,13 +3340,13 @@ snapshots:
 
   '@vitest/spy@5.1.2': {}
 
-  '@vyoh/platform@0.4.0(@biomejs/biome@2.6.12)(@playwright/test@1.66.1)(@vyoh/server@0.4.0(drizzle-orm@1.0.0-rc.6(@types/pg@8.23.1)(pg@8.23.1)(zod@4.6.7))(fastify@5.12.10)(pg@8.23.1))(typescript@7.1.2)(vite@8.4.6(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))(vitest@5.1.2(@types/node@26.6.12)(happy-dom@21.0.4)(vite@8.4.6(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1)))':
+  '@vyoh/platform@0.6.0(@biomejs/biome@2.6.12)(@playwright/test@1.66.1)(@vyoh/server@0.6.0(drizzle-orm@1.0.0-rc.6(@types/pg@8.23.1)(pg@8.23.1)(zod@4.6.7))(fastify@5.12.10)(pg@8.23.1))(typescript@7.1.2)(vite@8.4.6(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))(vitest@5.1.2(@types/node@26.6.12)(happy-dom@21.0.4)(vite@8.4.6(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1)))':
     dependencies:
       '@biomejs/biome': 2.6.12
       '@fastify/swagger': 9.10.0
       '@oasdiff/oasdiff': 1.46.0
       '@playwright/test': 1.66.1
-      '@vyoh/server': 0.4.0(drizzle-orm@1.0.0-rc.6(@types/pg@8.23.1)(pg@8.23.1)(zod@4.6.7))(fastify@5.12.10)(pg@8.23.1)
+      '@vyoh/server': 0.6.0(drizzle-orm@1.0.0-rc.6(@types/pg@8.23.1)(pg@8.23.1)(zod@4.6.7))(fastify@5.12.10)(pg@8.23.1)
       jsonc-parser: 3.3.1
       typescript: 7.1.2
       vite: 8.4.6(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1)
@@ -3355,7 +3355,7 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@vyoh/server@0.4.0(drizzle-orm@1.0.0-rc.6(@types/pg@8.23.1)(pg@8.23.1)(zod@4.6.7))(fastify@5.12.10)(pg@8.23.1)':
+  '@vyoh/server@0.6.0(drizzle-orm@1.0.0-rc.6(@types/pg@8.23.1)(pg@8.23.1)(zod@4.6.7))(fastify@5.12.10)(pg@8.23.1)':
     dependencies:
       '@fastify/static': 11.0.0
       '@standard-schema/spec': 1.1.0

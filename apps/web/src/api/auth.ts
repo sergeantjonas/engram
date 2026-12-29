@@ -1,5 +1,5 @@
 import { queryOptions } from '@tanstack/react-query';
-import { API_ORIGIN, apiFetch, postJson } from './client.ts';
+import { API, apiFetch, postJson } from './client.ts';
 
 export interface Me {
   isOwner: boolean;
@@ -19,7 +19,7 @@ export const meQuery = queryOptions({
  */
 export function loginUrl(next: string): string {
   const params = new URLSearchParams({ next });
-  return `${API_ORIGIN}/auth/github/login?${params.toString()}`;
+  return `${API}/auth/github/login?${params.toString()}`;
 }
 
 export function logout(): Promise<void> {

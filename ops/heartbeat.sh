@@ -3,15 +3,14 @@
 # ExecStopPost: a success, or a failure saying how the run ended.
 #
 #   ExecStopPost=-/srv/engram/heartbeat.sh engram-backup journal
-#   ExecStopPost=-/srv/engram/heartbeat.sh engram-backfill
+#   ExecStopPost=-%h/.local/share/engram/heartbeat.sh engram-walker
 #
 # The first argument is the check's slug, which is also the unit's name.
 # `journal` as the second attaches the run's last journal lines to a failure.
 # Only a unit whose output is safe to hand a third party asks for it: the
-# backup's lines are file names, sizes and B2's errors, where the backfill's
-# name titles and the walk's name the Plex server and the address it reached,
-# which stay on their hosts. HC_PING_KEY, the project's ping key, comes from
-# the unit's EnvironmentFile.
+# backup's lines are file names, sizes and B2's errors, where the walk's name
+# the Plex server and the address it reached, which stay on their hosts.
+# HC_PING_KEY, the project's ping key, comes from the unit's EnvironmentFile.
 #
 # What raises the alarm is a check going quiet, not this script succeeding: a
 # night that never runs, a host that is down and a key that is missing all end

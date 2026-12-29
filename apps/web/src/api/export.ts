@@ -1,5 +1,5 @@
 import { queryOptions } from '@tanstack/react-query';
-import { API_ORIGIN, apiFetch } from './client.ts';
+import { API, apiFetch } from './client.ts';
 
 /** What the export will hold, as `GET /export` answers it. */
 export interface RecordSummary {
@@ -19,4 +19,4 @@ export const exportQuery = queryOptions({
  * browser saves it as it streams in, and the session cookie goes along with a
  * top-level navigation the way it does for the sign-in.
  */
-export const recordUrl = (format: 'csv' | 'json') => `${API_ORIGIN}/export/record.${format}`;
+export const recordUrl = (format: 'csv' | 'json') => `${API}/export/record.${format}`;

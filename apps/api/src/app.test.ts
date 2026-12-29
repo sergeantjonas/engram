@@ -29,7 +29,7 @@ async function logged(urls: string[]): Promise<string> {
 }
 
 describe('the log', () => {
-  it('leaves the code and the state of a sign-in out, on both paths', async () => {
+  it('leaves the code and the state of a sign-in out', async () => {
     const log = await logged([
       '/api/auth/github/callback?code=a-live-code&state=a-signed-state',
       '/auth/github/callback?code=a-live-code&state=a-signed-state',
@@ -39,7 +39,6 @@ describe('the log', () => {
     ]);
 
     expect(log).toContain('"url":"/api/auth/github/callback"');
-    expect(log).toContain('"url":"/auth/github/callback"');
     expect(log).not.toContain('a-live-code');
     expect(log).not.toContain('a-signed-state');
     // The rest is logged whole.

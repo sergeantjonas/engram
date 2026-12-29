@@ -3,7 +3,7 @@
  * here), so every call names it absolutely and sends credentials: the session
  * is a cookie, and a cross-origin fetch drops cookies unless told otherwise.
  */
-export const API_ORIGIN: string = import.meta.env.VITE_API_ORIGIN ?? 'http://localhost:2012';
+export const API: string = `${import.meta.env.VITE_API_ORIGIN ?? 'http://localhost:2012'}/api`;
 
 export class ApiError extends Error {
   readonly status: number;
@@ -24,7 +24,7 @@ interface ErrorBody {
 }
 
 export async function apiFetch<T>(path: string, init: RequestInit = {}): Promise<T> {
-  const response = await fetch(`${API_ORIGIN}${path}`, {
+  const response = await fetch(`${API}${path}`, {
     ...init,
     credentials: 'include',
     headers: { accept: 'application/json', ...init.headers },

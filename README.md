@@ -56,7 +56,7 @@ in once, from a dump.
 - `tools/` — the library walker, which runs nightly beside Plex as the
   `engram-walker` image, and one-shot scripts: the Plex history archiver and the
   id resolver.
-- `ops/` and `deploy/` — backup, backfill and heartbeat scripts, with the nginx
+- `ops/` and `deploy/` — backup and heartbeat scripts, with the nginx
   and systemd files that run them.
 
 ### Why Fastify and not NestJS
@@ -129,8 +129,7 @@ the export and `GET /api/search`, which spends the TMDB key. Tautulli, Sonarr an
 library walk each present a shared secret instead. `GET /api/titles` and
 `GET /api/titles/:id` answer the owner more fully than a stranger — excluded
 titles and the notes on a hole are the owner's alone. Sign in from the SPA's
-header, or by opening `http://localhost:2012/auth/github/login` in a browser. Every path
-also answers without `/api`, until its callers have moved.
+header, or by opening `http://localhost:2012/api/auth/github/login` in a browser.
 
 ## Notes
 

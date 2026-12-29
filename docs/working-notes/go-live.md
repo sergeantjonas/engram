@@ -74,8 +74,8 @@ both are in `apps/api/src/settings.ts` and no longer read from `.env`.
   `https://api.engram.vyoh.gg/auth/github/callback`. Separate apps are better: one
   client secret leaking from a laptop should not authorise production.
 - **`/srv/engram/.env` by hand.** `DATABASE_URL`, the Postgres vars it must
-  agree with, both OAuth values, `OWNER_GITHUB_USER_ID`, `WEBHOOK_SECRET`,
-  `OAUTH_STATE_SECRET`, `TMDB_API_KEY`, `SESSION_COOKIE_DOMAIN`, `WEB_ORIGIN`.
+  agree with, the OAuth app's secret, `WEBHOOK_SECRET`, `OAUTH_STATE_SECRET`,
+  `TMDB_API_KEY`, `HC_PING_KEY`.
   Production secrets have no local counterpart, so nothing rsyncs them.
 - **`VITE_API_ORIGIN` is baked in at build time**, so DNS and the decision
   above must be settled before CI builds the image, not after.

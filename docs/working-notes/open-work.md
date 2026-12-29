@@ -510,6 +510,11 @@ the viewer wants of a title. The SPA calls all four.
 
 ## Done
 
+- **2026-12-29** — The API runs on `@vyoh/server`, the first of four changes
+  that make Engram a project on the author's platform. Every route answers under
+  `/api` and still on its old path, `/health` asks the database, and what the API
+  does by itself waits until the server listens. The old paths and `/ready` go
+  once nginx and pulse ask for the new ones.
 - **2026-12-29** — One viewing counts once when Tautulli sends two finished
   stops for it. The view `repeated_stop` holds the rule, half the runtime
   apart, and the play count, the feed and the calendar follow it. Old viewings

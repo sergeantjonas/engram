@@ -1,4 +1,4 @@
-import type { FastifyInstance } from 'fastify';
+import type { Server } from '@vyoh/server';
 import { z } from 'zod';
 import { settleOutages } from '../alerts/outage-watch.js';
 import { secretMatches } from '../auth/secret.js';
@@ -62,7 +62,7 @@ export const libraryWalk = z.object({
  * there. Everything `import:library` refuses is refused here too, plus a walk
  * of any server but this one's.
  */
-export function registerIngestRoutes(app: FastifyInstance, config: Config, db: Database): void {
+export function registerIngestRoutes(app: Server, config: Config, db: Database): void {
   app.post(
     '/ingest/plex-library',
     {

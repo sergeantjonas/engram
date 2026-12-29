@@ -70,8 +70,8 @@ ENTRYPOINT
 USER node
 
 # The image carries its own check so compose does not have to describe it
-# twice. `/health` answers without touching Postgres — `/ready` is the one
-# that does, and a database blip should not restart a healthy API.
+# twice. `/health` says 503 while Postgres does not answer. Compose restarts
+# nothing for that: it only shows, and holds a deploy until both are well.
 HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \
   CMD node -e "fetch('http://127.0.0.1:'+(process.env.PORT||2012)+'/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
 

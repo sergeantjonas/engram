@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { sessionDb } from '../auth/session.fixture.js';
 import type { NotifyMessage, PostOutcome } from '../notify/client.js';
 import type { TautulliStatus } from './outage.js';
@@ -7,7 +7,6 @@ import {
   createPlaySignals,
   type PlaySignals,
   readTautulliStatus,
-  startOutageWatch,
 } from './outage-watch.js';
 
 const NOW = new Date('2026-12-28T12:00:00Z');
@@ -189,38 +188,5 @@ describe('checkPlays', () => {
     const taken = await check({ signals });
     expect(taken.posted.map((m) => m.key)).toEqual(['tautulli-token@2026-12-28']);
     expect(signals.tokenRefusedAt).toBeNull();
-  });
-});
-
-describe('startOutageWatch', () => {
-  afterEach(() => vi.useRealTimers());
-
-  it('checks at once, counts on from one check to the next, and stops', async () => {
-    vi.useFakeTimers();
-    const stub = sessionDb();
-    const selects = () => {
-      stub.selects = [[{ id: 1, checkedAt: new Date() }], [], [], []];
-    };
-    selects();
-    const status = vi.fn(async (): Promise<TautulliStatus> => 'plex-lost');
-    const log = { info: vi.fn(), warn: vi.fn(), error: vi.fn() };
-    const stop = startOutageWatch(
-      { db: stub.db, notify: null, signals: createPlaySignals(), log, status },
-      1000,
-    );
-    await vi.advanceTimersByTimeAsync(0);
-    expect(status).toHaveBeenCalledTimes(1);
-    for (let i = 0; i < 2; i++) {
-      selects();
-      await vi.advanceTimersByTimeAsync(1000);
-    }
-    expect(log.warn).toHaveBeenCalledWith(
-      expect.objectContaining({ reason: 'plex-lost' }),
-      'plays may be missing',
-    );
-
-    await stop();
-    await vi.advanceTimersByTimeAsync(5000);
-    expect(status).toHaveBeenCalledTimes(3);
   });
 });

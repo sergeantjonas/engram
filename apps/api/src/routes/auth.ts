@@ -1,4 +1,5 @@
-import type { FastifyInstance, FastifyReply } from 'fastify';
+import type { Server } from '@vyoh/server';
+import type { FastifyReply } from 'fastify';
 import { z } from 'zod';
 import {
   type CookieOptions,
@@ -43,7 +44,7 @@ const callbackQuery = z.object({
 });
 
 export function registerAuthRoutes(
-  app: FastifyInstance,
+  app: Server,
   db: Database,
   config: Config,
   github: GithubClient,

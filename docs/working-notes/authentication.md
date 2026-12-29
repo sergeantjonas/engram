@@ -3,7 +3,8 @@
 **Status:** Shipped — the whole build order landed 2026-09-17/18, and the
 read/write split on 2026-09-19; the open-routes list gained the title's
 activity page on 2026-09-22, and the library walk's ingest route on
-2026-09-27. Read before changing any auth code; the
+2026-09-27. Since 2026-12-29 the API is under `/api`, and its old paths answer
+beside that until nginx passes them on. Read before changing any auth code; the
 reasoning here is why it is shaped the way it is.
 
 Engram has exactly one human user, and exactly one of them may write. The
@@ -78,8 +79,8 @@ before the body is read, and refuses a walk of any server but
 slot, so that either can be rotated alone — see
 [ingest-architecture.md](ingest-architecture.md) § Where the walk runs.
 
-`/health` and `/ready` stay unauthenticated — a reverse proxy has to reach them
-to decide whether to route here at all.
+`/health` stays unauthenticated, because Docker and the deploy ask it. It comes
+with `@vyoh/server`, outside the plugin that the guard holds for.
 
 ## Cross-origin, which `vyoh.gg` also is
 
@@ -92,6 +93,11 @@ its handling carries over:
   a top-level navigation. It is *not* what allows the SPA's own `fetch` calls to
   carry the cookie — that is CORS with credentials, and the two are easy to
   conflate when one of them starts failing.
+- `@vyoh/server` refuses every change from a page on another name, and the SPA is
+  one. The guard sets that aside for its routes (`fromOtherSites`) and checks it
+  itself: a change with an `Origin` or a `Sec-Fetch-Site` has to come from
+  `WEB_ORIGIN`. `sameSite: lax` alone would not do, since the cookie rides along
+  from any page under `vyoh.gg`. This goes once the page and the API share a name.
 - The post-login redirect goes to an absolute SPA origin rather than a relative
   path, and the `next` parameter is validated against an open redirect.
 
@@ -168,9 +174,8 @@ Here it is inverted. The list is of exceptions to being closed, so forgetting an
 entry locks a route rather than opening it, which is the failure mode worth
 having. That stayed true when reads joined the list, because the list is keyed
 on method and route pattern together: `GET /titles` is on it and `POST /titles`
-is not, and no write can be opened by omission because omission closes. An
-unmatched path answers 401 rather than 404 for the same reason — it has no
-route pattern to match, so a stranger learns nothing about what exists.
+is not, and no write can be opened by omission because omission closes. A path
+that no route matches is a 404 of the server itself and reaches no handler.
 
 The guard throws rather than answering "not the owner" when the session cannot
 be read. There is a public projection to fall back to now, which is exactly why
@@ -222,8 +227,7 @@ they should close, they blank in the route the way `includeExcluded` clamps.
 
 HEAD is normalised to GET before the lookup. Fastify registers a HEAD route for
 every GET on its own, so a key built from the literal method would answer 401 to
-the reverse proxy's `HEAD /health` — the one thing the probes are on the list to
-prevent.
+a `HEAD /titles`.
 
 The guard resolves the session for every request, open or not, and decorates
 `request.isOwner` with the answer. That is what lets the two open reads serve
@@ -245,9 +249,9 @@ matched — a cache keyed on the path alone would otherwise hand one origin's
 allow header to another. A wildcard is incompatible with credentials, so the
 allowlist is not a convenience.
 
-The preflight is answered inside the hook because nothing registers an `OPTIONS`
-route and Fastify would 404 it, which fails every credentialed request before
-the real one is sent. It is answered *before* the gate, since a preflight
+The preflight is answered inside the hook. The guard also registers `OPTIONS /*`,
+because a hook of a plugin only runs for a route of that plugin, and a preflight
+that gets a 404 fails every credentialed request before the real one is sent. It is answered *before* the gate, since a preflight
 carries no cookies by design. The 401 carries the CORS headers too, or the
 browser reports an opaque CORS failure and the real reason never reaches the
 SPA.

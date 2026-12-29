@@ -24,7 +24,7 @@ const start = (): FastifyInstance => {
 const post = (payload: unknown) =>
   start().inject({
     method: 'POST',
-    url: '/watch-events',
+    url: '/api/watch-events',
     payload: payload as object,
     headers: signedIn,
   });
@@ -123,7 +123,7 @@ describe('the answer of a mark', () => {
 
     const response = await app.inject({
       method: 'POST',
-      url: '/watch-events',
+      url: '/api/watch-events',
       payload: { titleId, scope: { season: 2 } },
       headers: signedIn,
     });
@@ -155,7 +155,11 @@ describe('DELETE /watch-events', () => {
     app = buildApp({ config: testConfig, db: stub.db, tmdb: null, github: githubStub });
     return {
       stub,
-      response: app.inject({ method: 'DELETE', url: `/watch-events${query}`, headers: signedIn }),
+      response: app.inject({
+        method: 'DELETE',
+        url: `/api/watch-events${query}`,
+        headers: signedIn,
+      }),
     };
   };
 
@@ -277,7 +281,7 @@ describe('POST /watch-events/undo', () => {
       stub,
       response: app.inject({
         method: 'POST',
-        url: '/watch-events/undo',
+        url: '/api/watch-events/undo',
         payload,
         headers: signedIn,
       }),

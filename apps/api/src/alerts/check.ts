@@ -1,6 +1,5 @@
 import type { ExternalIds, TitleKind } from '@engram/shared';
 import { type SQL, sql } from 'drizzle-orm';
-import type { FastifyBaseLogger } from 'fastify';
 import type { Database } from '../db/client.js';
 import { alerts } from '../db/schema.js';
 import { today } from '../db/today.js';
@@ -13,8 +12,6 @@ import {
   planStuckAlert,
   type ShowState,
 } from './scheduled.js';
-
-type Log = Pick<FastifyBaseLogger, 'info' | 'error'>;
 
 interface CandidateRow extends Record<string, unknown> {
   id: string;
@@ -288,37 +285,4 @@ export async function decideScheduledAlerts(db: Database, now: Date): Promise<st
     }
   }
   return written;
-}
-
-/**
- * Runs `decideScheduledAlerts` at once and then every `intervalMs`, never two
- * passes at once. At once, so a deploy does not push the next decision an
- * hour out; a pass that throws is logged and the next runs on schedule.
- *
- * Returns what stops it, which waits for a pass in flight.
- */
-export function startAlertChecks(options: {
-  db: Database;
-  log: Log;
-  intervalMs?: number;
-}): () => Promise<void> {
-  const { db, log, intervalMs = 60 * 60 * 1000 } = options;
-  let inFlight: Promise<void> | null = null;
-  const pass = () => {
-    if (inFlight !== null) return;
-    inFlight = decideScheduledAlerts(db, new Date())
-      .then((written) => {
-        if (written.length > 0) log.info({ written }, 'scheduled alerts decided');
-      })
-      .catch((error: unknown) => log.error({ err: error }, 'alert check failed'))
-      .finally(() => {
-        inFlight = null;
-      });
-  };
-  const timer = setInterval(pass, intervalMs);
-  pass();
-  return async () => {
-    clearInterval(timer);
-    await inFlight;
-  };
 }

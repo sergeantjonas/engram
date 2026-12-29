@@ -1,26 +1,21 @@
+import type { Database as DatabaseOf } from '@vyoh/server/database';
+import { defineRelations } from 'drizzle-orm';
 import { drizzle } from 'drizzle-orm/node-postgres';
 import { Pool } from 'pg';
+import * as schema from './schema.js';
 
-export type Database = ReturnType<typeof createDatabase>['db'];
+export type Database = DatabaseOf<typeof schema>;
 
-export function createDatabase(url: string) {
-  const pool = new Pool({
-    connectionString: url,
-    max: 10,
-    // One stays open, so the first request after a quiet spell does not have to
-    // sign in to Postgres first. The others close after ten seconds.
-    min: 1,
-    // For a server that does not answer, and for a turn when all ten are busy.
-    // Without it both are waited for without end.
-    connectionTimeoutMillis: 30_000,
-    // Notices a connection that died without a word, which would otherwise hold
-    // the next query for minutes.
-    keepAlive: true,
-    keepAliveInitialDelayMillis: 60_000,
-  });
+/**
+ * The database for a script that runs once and exits, and for the tests. The
+ * server's own comes from `openDatabase`, which ends a query after 5 seconds.
+ */
+export function createDatabase(url: string): { db: Database; pool: Pool } {
+  // A Postgres that never answers would otherwise be waited for without end.
+  const pool = new Pool({ connectionString: url, connectionTimeoutMillis: 30_000 });
   // When Postgres restarts, its idle connections report an error here, and one
   // that nobody listens to ends the process. The next query opens a new one.
   pool.on('error', () => {});
 
-  return { db: drizzle({ client: pool }), pool };
+  return { db: drizzle({ client: pool, relations: defineRelations(schema) }) as Database, pool };
 }

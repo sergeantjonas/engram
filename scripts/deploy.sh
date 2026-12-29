@@ -60,12 +60,10 @@ ssh "$HOST" "cd '$REMOTE_DIR' && ENGRAM_IMAGE_TAG='$TAG' docker compose -f compo
 ssh "$HOST" "echo '$TAG' > '$REMOTE_DIR/.image-tag'"
 
 # Loopback first, so a failure here separates "the container is wrong" from
-# "nginx, DNS or TLS is wrong". `/ready` as well as `/health`: the first
-# answers without touching Postgres by design, so on its own it says nothing
-# about whether the database is reachable.
+# "nginx, DNS or TLS is wrong". `/health` asks Postgres too, except in
+# sha-a7e5061 and older, so a rollback to one of those says nothing about it.
 echo "==> smoking loopback"
 ssh "$HOST" "curl -fsS http://127.0.0.1:$API_PORT/health >/dev/null \
-  && curl -fsS http://127.0.0.1:$API_PORT/ready >/dev/null \
   && curl -fsS http://127.0.0.1:$WEB_PORT/healthz >/dev/null"
 
 # Then the public URL, which is the only check that covers DNS, the vhost,

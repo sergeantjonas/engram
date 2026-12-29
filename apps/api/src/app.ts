@@ -1,11 +1,17 @@
-import { sql } from 'drizzle-orm';
-import Fastify, { type FastifyError, type FastifyInstance } from 'fastify';
+import { createServer, type Server } from '@vyoh/server';
+import { openDatabase } from '@vyoh/server/database';
+import type { FastifyRequest } from 'fastify';
+import { z } from 'zod';
+import type { TautulliStatus } from './alerts/outage.js';
 import { createPlaySignals, type PlaySignals } from './alerts/outage-watch.js';
 import { registerOwnerGuard } from './auth/guard.js';
+import { registerBackgroundWork } from './background.js';
 import type { Config } from './config.js';
 import type { Database } from './db/client.js';
+import * as schema from './db/schema.js';
 import type { GithubClient } from './github/client.js';
 import { createLiveSessions, type LiveSessions } from './live/sessions.js';
+import type { NotifyClient } from './notify/client.js';
 import { registerAuthRoutes } from './routes/auth.js';
 import { registerEpisodeRoutes } from './routes/episodes.js';
 import { registerExportRoutes } from './routes/export.js';
@@ -19,7 +25,8 @@ import type { TmdbClient } from './tmdb/client.js';
 
 export interface AppDeps {
   config: Config;
-  db: Database;
+  /** Left out, the app opens the one of `DATABASE_URL` and closes it again. */
+  db?: Database;
   /**
    * Null when `TMDB_API_KEY` is unset. The API still boots and serves
    * everything that does not need TMDB, and the routes that do say so.
@@ -27,12 +34,16 @@ export interface AppDeps {
   tmdb: TmdbClient | null;
   /** Never null: its credentials are required configuration, checked at boot. */
   github: GithubClient;
+  /** Null without a hub, and then alerts are decided and held. */
+  notify?: NotifyClient | null;
+  /** Asks whether Tautulli has Plex. Null, and nobody watches that. */
+  tautulliStatus?: ((stop?: AbortSignal) => Promise<TautulliStatus>) | null;
   /**
    * What is playing. Held in memory for the life of the app, so each app
    * starts with nothing live; a test that needs the clock passes its own.
    */
   live?: LiveSessions;
-  /** What the webhooks leave for the outage watch, which `server.ts` runs. */
+  /** What the webhooks leave for the outage check. */
   signals?: PlaySignals;
 }
 
@@ -43,76 +54,73 @@ export interface AppDeps {
  */
 export function buildApp({
   config,
-  db,
+  db: givenDb,
   tmdb,
   github,
+  notify = null,
+  tautulliStatus = null,
   live = createLiveSessions(),
   signals = createPlaySignals(),
-}: AppDeps): FastifyInstance {
-  const app = Fastify({
-    logger: {
-      level: config.LOG_LEVEL,
-      serializers: {
-        /**
-         * The default serializer logs the whole URL at `info`, and the OAuth
-         * callback's query string carries a live authorisation code and the
-         * signed state. Neither is worth keeping, and a log is the one place a
-         * short-lived secret outlives its exchange.
-         */
-        req: (request) => ({
-          method: request.method,
-          url: request.url.startsWith('/auth/') ? (request.url.split('?')[0] ?? '') : request.url,
-          host: request.host,
-          remoteAddress: request.ip,
-        }),
+}: AppDeps): Server {
+  const app = createServer({
+    name: 'engram',
+    toJsonSchema: (part) => z.toJSONSchema(part, { io: 'input' }),
+  });
+  const db = givenDb ?? openDatabase(app, schema);
+
+  const api = async (routes: Server): Promise<void> => {
+    // Before every route, so nothing can be registered outside it by accident.
+    registerOwnerGuard(routes, db, config);
+
+    routes.register(
+      async (auth: Server) => {
+        registerAuthRoutes(auth, db, config, github);
+        // Only a route has the serializer below, and a callback address with a
+        // slash too many still brings a code.
+        auth.all('/auth/*', async (_request, reply) => reply.callNotFound());
       },
-    },
+      { logSerializers: { req: withoutQuery } },
+    );
+    registerEpisodeRoutes(routes, db);
+    registerExportRoutes(routes, db);
+    registerIngestRoutes(routes, config, db);
+    registerNowWatchingRoutes(routes, db, live);
+    registerSearchRoutes(routes, db, tmdb);
+    registerTitleRoutes(routes, db, tmdb);
+    registerWatchEventRoutes(routes, db);
+    registerWebhookRoutes(routes, config, db, live, signals, tmdb);
+  };
+  app.register(api, { prefix: '/api' });
+  // The paths that Tautulli, Sonarr, the walk, GitHub and the page still ask
+  // for. They go once nginx passes them on to the ones above.
+  app.register(api);
+  // Pulse asks for this one, and goes over to /health before the old paths go.
+  app.register(async (old: Server) => {
+    old.get('/ready', { logLevel: 'warn' }, async (_request, reply) => {
+      const { statusCode } = await app.inject('/health');
+      return reply.code(statusCode).send({ status: statusCode === 200 ? 'ok' : 'degraded' });
+    });
   });
 
-  /**
-   * Fastify's default handler puts the thrown error's message in the response,
-   * so a constraint violation would answer with the schema's own text. A
-   * failure the route did not anticipate is logged in full and reported as
-   * nothing more than a 500.
-   */
-  app.setErrorHandler((error: FastifyError, request, reply) => {
-    const status = error.statusCode ?? 500;
-    if (status < 500) {
-      return reply.code(status).send({ error: 'bad_request', message: error.message });
-    }
-    request.log.error({ err: error }, 'request failed');
-    return reply
-      .code(500)
-      .send({ error: 'internal', message: 'the request could not be completed' });
+  registerBackgroundWork(app, {
+    db,
+    notify,
+    signals,
+    webOrigin: config.WEB_ORIGIN,
+    tautulliStatus,
   });
-
-  // Before every route, so nothing can be registered outside it by accident.
-  registerOwnerGuard(app, db, config);
-
-  /** Liveness only — answers whether the process is up, nothing about Postgres. */
-  app.get('/health', async () => ({ status: 'ok' }));
-
-  /** Readiness — a failing database means this instance cannot serve, and the
-   *  reverse proxy should know that rather than routing to it. */
-  app.get('/ready', async (_request, reply) => {
-    try {
-      await db.execute(sql`select 1`);
-      return { status: 'ok', database: 'ok' };
-    } catch (error) {
-      app.log.error({ err: error }, 'readiness check failed');
-      return reply.code(503).send({ status: 'degraded', database: 'unreachable' });
-    }
-  });
-
-  registerAuthRoutes(app, db, config, github);
-  registerEpisodeRoutes(app, db);
-  registerExportRoutes(app, db);
-  registerIngestRoutes(app, config, db);
-  registerNowWatchingRoutes(app, db, live);
-  registerSearchRoutes(app, db, tmdb);
-  registerTitleRoutes(app, db, tmdb);
-  registerWatchEventRoutes(app, db);
-  registerWebhookRoutes(app, config, db, live, signals, tmdb);
 
   return app;
 }
+
+/**
+ * What the log says about a sign-in request. GitHub's answer carries a live
+ * authorisation code and the signed state after the `?`, and a log is the one
+ * place where a short-lived secret outlives its exchange.
+ */
+const withoutQuery = ((request: FastifyRequest) => ({
+  method: request.method,
+  url: request.url.split('?', 1)[0],
+  host: request.headers.host ?? '',
+  // Fastify's types only know a serializer that returns a string. Pino takes any value.
+})) as unknown as (request: FastifyRequest) => string;

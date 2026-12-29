@@ -1,7 +1,6 @@
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { sessionDb } from '../auth/session.fixture.js';
-import type { Database } from '../db/client.js';
-import { decideScheduledAlerts, startAlertChecks } from './check.js';
+import { decideScheduledAlerts } from './check.js';
 
 const now = new Date('2026-10-08T03:30:00Z');
 
@@ -137,50 +136,5 @@ describe('decideScheduledAlerts', () => {
     expect(await decideScheduledAlerts(stub.db, now)).toEqual([]);
     expect(stub.executions).toEqual([[followed]]);
     expect(stub.inserted).toEqual([]);
-  });
-});
-
-describe('startAlertChecks', () => {
-  // A deploy restarts the hour; deciding at boot keeps it from postponing
-  // the next decision. And the stop must outlast a pass still writing, since
-  // the database is closed after it.
-  it('runs at once, never overlaps, and its stop waits for the pass in flight', async () => {
-    vi.useFakeTimers();
-    try {
-      let reads = 0;
-      let release: (result: { rows: unknown[] }) => void = () => {};
-      const db = {
-        // The pass's first read is held; the rest answer at once.
-        execute: () => {
-          reads += 1;
-          if (reads > 1) return Promise.resolve({ rows: [] });
-          return new Promise<{ rows: unknown[] }>((resolve) => {
-            release = resolve;
-          });
-        },
-      } as unknown as Database;
-      const stop = startAlertChecks({
-        db,
-        log: { info: vi.fn(), error: vi.fn() },
-        intervalMs: 1000,
-      });
-
-      expect(reads).toBe(1);
-      await vi.advanceTimersByTimeAsync(3500);
-      expect(reads).toBe(1);
-
-      let stopped = false;
-      const stopping = stop().then(() => {
-        stopped = true;
-      });
-      await vi.advanceTimersByTimeAsync(0);
-      expect(stopped).toBe(false);
-
-      release({ rows: [] });
-      await stopping;
-      expect(stopped).toBe(true);
-    } finally {
-      vi.useRealTimers();
-    }
   });
 });

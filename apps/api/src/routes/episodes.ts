@@ -1,5 +1,5 @@
+import type { Server } from '@vyoh/server';
 import { eq, sql } from 'drizzle-orm';
-import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
 import type { Database } from '../db/client.js';
 import { episodeGaps, episodes as episodeTable } from '../db/schema.js';
@@ -33,7 +33,7 @@ const gapBody = z.object({
  * make between validating the body and writing the row, so a pure function
  * here would take two fields and return the same two fields.
  */
-export function registerEpisodeRoutes(app: FastifyInstance, db: Database): void {
+export function registerEpisodeRoutes(app: Server, db: Database): void {
   app.put('/episodes/:id/gap', async (request, reply) => {
     const id = params.safeParse(request.params);
     if (!id.success) {

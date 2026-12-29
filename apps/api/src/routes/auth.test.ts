@@ -17,9 +17,6 @@ const config: Config = {
   PLEX_ACCOUNT_IDS: ['1'],
   TAUTULLI_USER_IDS: ['7597797'],
   WEBHOOK_SECRET: 'x'.repeat(16),
-  PORT: 0,
-  HOST: '127.0.0.1',
-  LOG_LEVEL: 'fatal',
   GITHUB_OAUTH_CLIENT_ID: 'Ov23liexample',
   GITHUB_OAUTH_CLIENT_SECRET: 'a-client-secret',
   OWNER_GITHUB_USER_ID: '10808486',
@@ -74,7 +71,7 @@ const callback = (
 ) =>
   server.inject({
     method: 'GET',
-    url: `/auth/github/callback?${new URLSearchParams(query).toString()}`,
+    url: `/api/auth/github/callback?${new URLSearchParams(query).toString()}`,
     ...(nonce === undefined ? {} : { headers: { cookie: `${STATE_COOKIE}=${nonce}` } }),
   });
 
@@ -86,7 +83,7 @@ const handshake = async (
 ) => {
   const login = await server.inject({
     method: 'GET',
-    url: next === undefined ? '/auth/github/login' : `/auth/github/login?next=${next}`,
+    url: next === undefined ? '/api/auth/github/login' : `/api/auth/github/login?next=${next}`,
   });
 
   return await callback(
@@ -110,7 +107,7 @@ afterEach(async () => {
 
 describe('GET /auth/github/login', () => {
   it('sends the browser to GitHub with a signed state', async () => {
-    const response = await start().inject({ method: 'GET', url: '/auth/github/login' });
+    const response = await start().inject({ method: 'GET', url: '/api/auth/github/login' });
 
     expect(response.statusCode).toBe(302);
     expect(response.headers.location).toContain('https://github.test/authorize');
@@ -120,7 +117,7 @@ describe('GET /auth/github/login', () => {
   // The nonce is what pins the callback to this browser; the state carries only
   // its signature, so the cookie is the other half of the pair.
   it('leaves the nonce in a cookie the callback can match', async () => {
-    const response = await start().inject({ method: 'GET', url: '/auth/github/login' });
+    const response = await start().inject({ method: 'GET', url: '/api/auth/github/login' });
     const cookie = cookieNamed(response, STATE_COOKIE) ?? '';
 
     expect(nonceOf(response)).not.toBe('');
@@ -132,7 +129,7 @@ describe('GET /auth/github/login', () => {
   it('clamps where the callback will send the browser', async () => {
     const response = await start().inject({
       method: 'GET',
-      url: '/auth/github/login?next=https://evil.example',
+      url: '/api/auth/github/login?next=https://evil.example',
     });
     const claims = JSON.parse(
       Buffer.from(stateOf(response).split('.')[0] ?? '', 'base64url').toString('utf8'),
@@ -181,7 +178,7 @@ describe('GET /auth/github/callback', () => {
   // Without the nonce match a signed state token from anywhere logs anyone in.
   it('refuses a state that was not minted for this browser', async () => {
     const server = start();
-    const login = await server.inject({ method: 'GET', url: '/auth/github/login' });
+    const login = await server.inject({ method: 'GET', url: '/api/auth/github/login' });
 
     const response = await callback(
       server,
@@ -195,7 +192,7 @@ describe('GET /auth/github/callback', () => {
 
   it('refuses a callback carrying no state cookie at all', async () => {
     const server = start();
-    const login = await server.inject({ method: 'GET', url: '/auth/github/login' });
+    const login = await server.inject({ method: 'GET', url: '/api/auth/github/login' });
 
     const response = await callback(server, { code: 'a-code', state: stateOf(login) }, undefined);
 
@@ -299,7 +296,7 @@ describe('GET /auth/github/callback', () => {
 
 describe('GET /auth/me', () => {
   it('answers 200 to a caller with no session', async () => {
-    const response = await signedInAs(null).app.inject({ method: 'GET', url: '/auth/me' });
+    const response = await signedInAs(null).app.inject({ method: 'GET', url: '/api/auth/me' });
 
     expect(response.statusCode).toBe(200);
     expect(response.json()).toEqual({ isOwner: false });
@@ -308,7 +305,7 @@ describe('GET /auth/me', () => {
   it('says so when the owner is signed in', async () => {
     const response = await signedInAs({}).app.inject({
       method: 'GET',
-      url: '/auth/me',
+      url: '/api/auth/me',
       headers: signedIn,
     });
 
@@ -318,7 +315,7 @@ describe('GET /auth/me', () => {
   it('is not the owner on a session issued to somebody else', async () => {
     const response = await signedInAs({ githubUserId: '999' }).app.inject({
       method: 'GET',
-      url: '/auth/me',
+      url: '/api/auth/me',
       headers: signedIn,
     });
 
@@ -327,7 +324,7 @@ describe('GET /auth/me', () => {
 
   // The answer differs per viewer, so nothing shared may hold a copy.
   it('forbids anything caching the answer', async () => {
-    const response = await signedInAs(null).app.inject({ method: 'GET', url: '/auth/me' });
+    const response = await signedInAs(null).app.inject({ method: 'GET', url: '/api/auth/me' });
 
     expect(response.headers['cache-control']).toBe('no-store');
   });
@@ -339,7 +336,7 @@ describe('POST /auth/logout', () => {
 
     const response = await server.inject({
       method: 'POST',
-      url: '/auth/logout',
+      url: '/api/auth/logout',
       headers: signedIn,
     });
 
@@ -356,7 +353,7 @@ describe('POST /auth/logout', () => {
 
     const response = await server.inject({
       method: 'POST',
-      url: '/auth/logout',
+      url: '/api/auth/logout',
       headers: signedIn,
     });
 
@@ -367,7 +364,7 @@ describe('POST /auth/logout', () => {
   it('succeeds with no cookie at all, and deletes nothing', async () => {
     const { app: server, stub } = signedInAs(null);
 
-    const response = await server.inject({ method: 'POST', url: '/auth/logout' });
+    const response = await server.inject({ method: 'POST', url: '/api/auth/logout' });
 
     expect(response.statusCode).toBe(204);
     expect(stub.deleted).toBe(0);

@@ -45,17 +45,17 @@ const get = (
 
 describe('export', () => {
   it('is the owner’s alone', async () => {
-    for (const url of ['/export', '/export/record.csv', '/export/record.json']) {
+    for (const url of ['/api/export', '/api/export/record.csv', '/api/export/record.json']) {
       expect((await get(url, [], {})).statusCode).toBe(401);
     }
   });
 
   // Fastify would answer one by running the whole export and discarding it.
   it('answers no HEAD for a file', async () => {
-    await get('/export');
+    await get('/api/export');
     const response = await app?.inject({
       method: 'HEAD',
-      url: '/export/record.csv',
+      url: '/api/export/record.csv',
       headers: signedIn,
     });
 
@@ -63,7 +63,7 @@ describe('export', () => {
   });
 
   it('says what the record holds, the claims only the owner stands behind among it', async () => {
-    const response = await get('/export', [[{ titles: 82, events: 1109, manual: 648 }]]);
+    const response = await get('/api/export', [[{ titles: 82, events: 1109, manual: 648 }]]);
 
     expect(response.statusCode).toBe(200);
     expect(response.json()).toEqual({ titles: 82, events: 1109, manual: 648 });
@@ -71,7 +71,7 @@ describe('export', () => {
   });
 
   it('hands the record over as a CSV file, one event a line', async () => {
-    const response = await get('/export/record.csv', [[eventRow]]);
+    const response = await get('/api/export/record.csv', [[eventRow]]);
 
     expect(response.statusCode).toBe(200);
     expect(response.headers['content-type']).toBe('text/csv; charset=utf-8');
@@ -84,7 +84,7 @@ describe('export', () => {
   });
 
   it('hands the record over as one JSON document', async () => {
-    const response = await get('/export/record.json', [[], [], [eventRow]]);
+    const response = await get('/api/export/record.json', [[], [], [eventRow]]);
 
     expect(response.headers['content-disposition']).toMatch(/\.json"$/);
     expect(response.json().events).toHaveLength(1);

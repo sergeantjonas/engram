@@ -1,5 +1,6 @@
 import { Readable } from 'node:stream';
-import type { FastifyInstance, FastifyReply } from 'fastify';
+import type { Server } from '@vyoh/server';
+import type { FastifyReply } from 'fastify';
 import type { Database } from '../db/client.js';
 import { recordCsv, recordJson, recordSummary, recordTitles } from '../export/record.js';
 
@@ -19,7 +20,7 @@ import { recordCsv, recordJson, recordSummary, recordTitles } from '../export/re
  * draining its body, which here is the entire export for a request that
  * wanted none of it.
  */
-export function registerExportRoutes(app: FastifyInstance, db: Database): void {
+export function registerExportRoutes(app: Server, db: Database): void {
   // What the download will hold, said before it is taken.
   app.get('/export', async (_request, reply) =>
     reply.header('cache-control', 'no-store').send(await recordSummary(db)),

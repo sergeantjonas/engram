@@ -53,12 +53,12 @@ const start = (stub = sessionDb(null)) => {
   const send = (payload: object) =>
     app?.inject({
       method: 'POST',
-      url: '/webhooks/tautulli',
+      url: '/api/webhooks/tautulli',
       headers: { 'content-type': 'application/json' },
       payload,
     });
   const read = async () => {
-    const response = await app?.inject({ method: 'GET', url: '/now-watching' });
+    const response = await app?.inject({ method: 'GET', url: '/api/now-watching' });
     return { status: response?.statusCode, body: response?.json() };
   };
   return { stub, send, read };

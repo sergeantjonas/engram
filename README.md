@@ -63,10 +63,11 @@ in once, from a dump.
 
 The author's other project, `vyoh.gg`, is NestJS + Prisma, and this one
 deliberately is not. Engram has one user and fewer than thirty routes;
-`buildApp({ config, db, tmdb, github })` is the entire dependency graph, which is
-a thing to read rather than a container to configure. The API's whole
-runtime dependency list is `fastify`, `drizzle-orm`, `pg`, `zod` and the
-shared package — no decorators, no `reflect-metadata`, nothing between the
+`buildApp({ config, tmdb, github, notify })` is the entire dependency graph, which
+is a thing to read rather than a container to configure. The API's whole
+runtime dependency list is `fastify`, `drizzle-orm`, `pg`, `zod`, the shared
+package and `@vyoh/server`, which starts and stops the server, opens the
+database and answers `/health` as in the author's other projects — no decorators, no `reflect-metadata`, nothing between the
 request and the function that answers it.
 
 The divergence is not free, and the cost is worth stating: porting `vyoh.gg`'s
@@ -119,12 +120,13 @@ a Postgres of its own.
 
 The record reads without a session: the wall, a title and its activity, the
 history, what is next and what is playing answer anyone, so a bare `curl` of
-`GET /titles` gets the wall. The owner's writes need an owner session, and so do
-the export and `GET /search`, which spends the TMDB key. Tautulli, Sonarr and the
-library walk each present a shared secret instead. `GET /titles` and
-`GET /titles/:id` answer the owner more fully than a stranger — excluded
+`GET /api/titles` gets the wall. The owner's writes need an owner session, and so do
+the export and `GET /api/search`, which spends the TMDB key. Tautulli, Sonarr and the
+library walk each present a shared secret instead. `GET /api/titles` and
+`GET /api/titles/:id` answer the owner more fully than a stranger — excluded
 titles and the notes on a hole are the owner's alone. Sign in from the SPA's
-header, or by opening `http://localhost:2012/auth/github/login` in a browser.
+header, or by opening `http://localhost:2012/auth/github/login` in a browser. Every path
+also answers without `/api`, until its callers have moved.
 
 ## Notes
 

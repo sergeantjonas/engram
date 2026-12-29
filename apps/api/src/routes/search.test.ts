@@ -81,7 +81,7 @@ describe('GET /search', () => {
 
     const response = await server.inject({
       method: 'GET',
-      url: '/search?q=witcher',
+      url: '/api/search?q=witcher',
       headers: signedIn,
     });
 
@@ -99,7 +99,7 @@ describe('GET /search', () => {
 
     const response = await server.inject({
       method: 'GET',
-      url: '/search?q=witcher',
+      url: '/api/search?q=witcher',
       headers: signedIn,
     });
 
@@ -115,7 +115,7 @@ describe('GET /search', () => {
 
     const response = await server.inject({
       method: 'GET',
-      url: '/search?q=witcher',
+      url: '/api/search?q=witcher',
       headers: signedIn,
     });
 
@@ -131,10 +131,10 @@ describe('GET /search', () => {
       }),
     );
 
-    await server.inject({ method: 'GET', url: '/search?q=dune', headers: signedIn });
+    await server.inject({ method: 'GET', url: '/api/search?q=dune', headers: signedIn });
     await server.inject({
       method: 'GET',
-      url: '/search?q=dune&kind=movie&year=1984',
+      url: '/api/search?q=dune&kind=movie&year=1984',
       headers: signedIn,
     });
 
@@ -151,12 +151,12 @@ describe('GET /search', () => {
 
     const second = await server.inject({
       method: 'GET',
-      url: '/search?q=dune&page=2',
+      url: '/api/search?q=dune&page=2',
       headers: signedIn,
     });
     const third = await server.inject({
       method: 'GET',
-      url: '/search?q=dune&page=3',
+      url: '/api/search?q=dune&page=3',
       headers: signedIn,
     });
 
@@ -173,12 +173,12 @@ describe('GET /search', () => {
 
     const last = await server.inject({
       method: 'GET',
-      url: '/search?q=a&page=500',
+      url: '/api/search?q=a&page=500',
       headers: signedIn,
     });
     const past = await server.inject({
       method: 'GET',
-      url: '/search?q=a&page=501',
+      url: '/api/search?q=a&page=501',
       headers: signedIn,
     });
 
@@ -200,7 +200,7 @@ describe('GET /search', () => {
 
     const response = await server.inject({
       method: 'GET',
-      url: '/search?q=tt5180504&kind=movie&year=1999',
+      url: '/api/search?q=tt5180504&kind=movie&year=1999',
       headers: signedIn,
     });
 
@@ -218,7 +218,7 @@ describe('GET /search', () => {
 
     const response = await server.inject({
       method: 'GET',
-      url: '/search?q=dune&year=1984',
+      url: '/api/search?q=dune&year=1984',
       headers: signedIn,
     });
 
@@ -231,7 +231,7 @@ describe('GET /search', () => {
 
     const response = await server.inject({
       method: 'GET',
-      url: '/search?q=dune&kind=movie&year=999',
+      url: '/api/search?q=dune&kind=movie&year=999',
       headers: signedIn,
     });
 
@@ -243,7 +243,7 @@ describe('GET /search', () => {
 
     const response = await server.inject({
       method: 'GET',
-      url: '/search?q=%20%20',
+      url: '/api/search?q=%20%20',
       headers: signedIn,
     });
 
@@ -256,7 +256,7 @@ describe('GET /search', () => {
 
     const response = await server.inject({
       method: 'GET',
-      url: '/search?q=witcher',
+      url: '/api/search?q=witcher',
       headers: signedIn,
     });
 
@@ -273,7 +273,7 @@ describe('GET /search', () => {
 
     const response = await server.inject({
       method: 'GET',
-      url: '/search?q=witcher',
+      url: '/api/search?q=witcher',
       headers: signedIn,
     });
 
@@ -293,7 +293,7 @@ describe('GET /search/collections', () => {
 
     const response = await server.inject({
       method: 'GET',
-      url: '/search/collections?q=dune',
+      url: '/api/search/collections?q=dune',
       headers: signedIn,
     });
 
@@ -311,7 +311,7 @@ describe('GET /search/collections', () => {
 
     const response = await server.inject({
       method: 'GET',
-      url: '/search/collections/726871',
+      url: '/api/search/collections/726871',
       headers: signedIn,
     });
 
@@ -332,7 +332,7 @@ describe('GET /search/collections', () => {
 
     const response = await server.inject({
       method: 'GET',
-      url: '/search/collections/1',
+      url: '/api/search/collections/1',
       headers: signedIn,
     });
 

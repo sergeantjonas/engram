@@ -1,5 +1,6 @@
+import type { Server } from '@vyoh/server';
 import { eq, sql } from 'drizzle-orm';
-import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
+import type { FastifyReply, FastifyRequest } from 'fastify';
 import { z } from 'zod';
 import type { Database } from '../db/client.js';
 import {
@@ -108,11 +109,7 @@ const upstreamFailed = (
  * Recording a title the disk has never held, which is how history older than
  * this Plex server gets in at all.
  */
-export function registerTitleRoutes(
-  app: FastifyInstance,
-  db: Database,
-  tmdb: TmdbClient | null,
-): void {
+export function registerTitleRoutes(app: Server, db: Database, tmdb: TmdbClient | null): void {
   /**
    * The wall. Everything stored, with the state each card is coloured by.
    *

@@ -40,7 +40,7 @@ export interface MetadataBackfillResult {
 export async function backfillMetadata(
   db: Database,
   tmdb: TmdbClient,
-  options: { dryRun?: boolean; refresh?: boolean; titleId?: string } = {},
+  options: { dryRun?: boolean; refresh?: boolean; titleId?: string; stop?: AbortSignal } = {},
 ): Promise<MetadataBackfillResult[]> {
   const pending = await db
     .select({
@@ -69,6 +69,7 @@ export async function backfillMetadata(
   const fetchedCollections = new Map<number, NonNullable<MetadataBackfillResult['collection']>>();
 
   for (const title of pending) {
+    options.stop?.throwIfAborted();
     const tmdbId = title.tmdbId;
     if (!tmdbId) continue;
 

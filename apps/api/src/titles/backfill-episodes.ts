@@ -41,7 +41,7 @@ const slot = (episode: { season: number; number: number }) => `${episode.season}
 export async function backfillEpisodes(
   db: Database,
   tmdb: TmdbClient,
-  options: { dryRun?: boolean; titleId?: string } = {},
+  options: { dryRun?: boolean; titleId?: string; stop?: AbortSignal } = {},
 ): Promise<BackfillResult[]> {
   const shows = await db
     .select({ id: titleTable.id, name: titleTable.name, tmdbId: titleTable.tmdbId })
@@ -61,6 +61,7 @@ export async function backfillEpisodes(
   const results: BackfillResult[] = [];
 
   for (const show of shows) {
+    options.stop?.throwIfAborted();
     const tmdbId = show.tmdbId;
     if (!tmdbId) continue;
 
@@ -76,9 +77,11 @@ export async function backfillEpisodes(
       // Sequential rather than in parallel: a long-running anime is twenty-odd
       // seasons, and this runs against one API key shared with the live app.
       for (const season of details.seasons) {
+        options.stop?.throwIfAborted();
         seasonEpisodes.push(await tmdb.seasonEpisodes(tmdbId, season.season));
       }
     } catch (error) {
+      options.stop?.throwIfAborted();
       // One title TMDB cannot answer for must not abandon the other ten.
       const reason = error instanceof TmdbError ? error.message : 'TMDB lookup failed';
       results.push({

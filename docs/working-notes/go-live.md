@@ -290,7 +290,12 @@ in systemd's own `OnCalendar` form, Europe/Brussels:
 |---|---|---|---|
 | `engram-backup` | `*-*-* 00:00:00` | 2 h, for the 45-minute random delay | the box |
 | `engram-walker` | `*-*-* 04:30:00` | 1 h | the slot |
-| `engram-backfill` | `*-*-* 05:30:00` | 1 h | the box |
+| `engram-backfill` | `*-*-* 05:30:00` | 1 h | the box, in the API since 2026-12-29 |
+
+The backfill no longer has a unit. The API does it (`background.ts`), remembers
+the last run in the table `jobs`, and catches up a night that it missed. It
+checks in by itself, with the same key as `HC_PING_KEY` in `/srv/engram/.env`,
+and says whether it went well and nothing more.
 
 The key lives beside each host's other secrets. On the box that is
 `/etc/engram/heartbeat.env`, root-only and read through `EnvironmentFile=-`.

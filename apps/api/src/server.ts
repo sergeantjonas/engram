@@ -3,6 +3,7 @@ import { readTautulliStatus } from './alerts/outage-watch.js';
 import { buildApp } from './app.js';
 import { loadConfig } from './config.js';
 import { createGithubClient } from './github/client.js';
+import { createCheckIn } from './notify/check-in.js';
 import { createNotifyClient } from './notify/client.js';
 import { NOTIFY_ORIGIN, TAUTULLI_STATUS_URL } from './settings.js';
 import { createTmdbClient } from './tmdb/client.js';
@@ -24,6 +25,7 @@ await start(
     notify: config.NOTIFY_SECRET
       ? createNotifyClient({ origin: NOTIFY_ORIGIN, secret: config.NOTIFY_SECRET })
       : null,
+    checkIn: config.HC_PING_KEY ? createCheckIn({ key: config.HC_PING_KEY }) : null,
     tautulliStatus: (stop) => readTautulliStatus(TAUTULLI_STATUS_URL, undefined, stop),
   }),
 );

@@ -18,6 +18,9 @@ import {
   uuid,
 } from 'drizzle-orm/pg-core';
 
+/** The last run of each job that the API does once a day (`background.ts`). */
+export { jobs } from '@vyoh/server/database';
+
 export const titleKind = pgEnum('title_kind', ['show', 'movie']);
 
 /**

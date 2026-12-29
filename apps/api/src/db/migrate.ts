@@ -1,13 +1,4 @@
-import { fileURLToPath } from 'node:url';
-import { migrate } from 'drizzle-orm/node-postgres/migrator';
-import { loadDatabaseUrl } from '../config.js';
-import { createDatabase } from './client.js';
+import { join } from 'node:path';
+import { migrate } from '@vyoh/server/database';
 
-const { db, pool } = createDatabase(loadDatabaseUrl());
-
-await migrate(db, {
-  migrationsFolder: fileURLToPath(new URL('../../drizzle', import.meta.url)),
-});
-await pool.end();
-
-console.log('migrations applied');
+await migrate(join(import.meta.dirname, '../../drizzle'));

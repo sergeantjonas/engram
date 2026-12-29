@@ -21,7 +21,7 @@ const post = async (
   app = buildApp({ config: testConfig, db: stub.db, tmdb: null, github: githubStub });
   return app.inject({
     method: 'POST',
-    url: '/webhooks/tautulli',
+    url: '/api/webhooks/tautulli',
     headers: { 'content-type': 'application/json', ...headers },
     payload: payload as object,
   });
@@ -98,7 +98,7 @@ describe('POST /webhooks/tautulli', () => {
 
     await app.inject({
       method: 'POST',
-      url: '/webhooks/tautulli',
+      url: '/api/webhooks/tautulli',
       headers: { 'content-type': 'application/json' },
       payload: { token: 'short', media_type: 'movie' },
     });
@@ -146,7 +146,7 @@ describe('POST /webhooks/tautulli', () => {
 
     await app.inject({
       method: 'POST',
-      url: '/webhooks/tautulli',
+      url: '/api/webhooks/tautulli',
       headers: { 'content-type': 'application/json' },
       payload: { ...play(), token: testConfig.WEBHOOK_SECRET },
     });
@@ -185,7 +185,7 @@ describe('POST /webhooks/tautulli', () => {
 
     const response = await app.inject({
       method: 'POST',
-      url: '/webhooks/tautulli',
+      url: '/api/webhooks/tautulli',
       headers: { 'content-type': 'application/json', ...good },
       payload: play({ thetvdb_id: '', show_name: 'Something Private' }),
     });
@@ -249,7 +249,7 @@ describe('POST /webhooks/tautulli', () => {
 
     const response = await app.inject({
       method: 'POST',
-      url: '/webhooks/tautulli',
+      url: '/api/webhooks/tautulli',
       headers: { 'content-type': 'application/json', ...good },
       // A real id from the same server, and not the owner's. Complete enough
       // to plan, or the parser would refuse it first and this would pass with
@@ -294,7 +294,7 @@ describe('POST /webhooks/tautulli', () => {
     });
     const response = await app.inject({
       method: 'POST',
-      url: '/webhooks/tautulli',
+      url: '/api/webhooks/tautulli',
       headers: { 'content-type': 'application/json', ...good },
       payload: play(),
     });
@@ -321,7 +321,7 @@ describe('POST /webhooks/tautulli', () => {
     await post(good, play({ ...at85, action: 'credits' }), stub);
     await app?.inject({
       method: 'POST',
-      url: '/webhooks/tautulli',
+      url: '/api/webhooks/tautulli',
       headers: good,
       payload: play({ ...at85, action: 'stop', unixtime: '1790018798' }),
     });
@@ -334,7 +334,7 @@ describe('POST /webhooks/tautulli', () => {
       app = buildApp({ config: testConfig, db, tmdb: null, github: githubStub, signals });
       const response = await app.inject({
         method: 'POST',
-        url: '/webhooks/tautulli',
+        url: '/api/webhooks/tautulli',
         headers: good,
         payload: payload as object,
       });
@@ -371,7 +371,7 @@ describe('POST /webhooks/tautulli', () => {
 
     const response = await app.inject({
       method: 'POST',
-      url: '/webhooks/tautulli',
+      url: '/api/webhooks/tautulli',
       headers: { 'content-type': 'application/json', ...good },
       payload: play({ action: 'concurrent' }),
     });
@@ -396,7 +396,7 @@ describe('POST /webhooks/tautulli', () => {
 
     const response = await app.inject({
       method: 'POST',
-      url: '/webhooks/tautulli',
+      url: '/api/webhooks/tautulli',
       headers: { 'content-type': 'application/json', ...good },
       payload: { action: 'intdown', unixtime: '1790018788' },
     });
@@ -430,7 +430,7 @@ describe('POST /webhooks/tautulli', () => {
     for (const action of ['pause', 'concurrent']) {
       await app.inject({
         method: 'POST',
-        url: '/webhooks/tautulli',
+        url: '/api/webhooks/tautulli',
         headers: { 'content-type': 'application/json', ...good },
         payload: play({ action, user_id: '49291007' }),
       });
@@ -471,7 +471,7 @@ describe('POST /webhooks/sonarr', () => {
     });
     return app.inject({
       method: 'POST',
-      url: '/webhooks/sonarr',
+      url: '/api/webhooks/sonarr',
       headers: { 'content-type': 'application/json', ...headers },
       payload: payload as object,
     });
@@ -614,7 +614,7 @@ describe('POST /webhooks/sonarr', () => {
       app = buildApp({ config: testConfig, db: stub.db, tmdb, github: githubStub });
       return app.inject({
         method: 'POST',
-        url: '/webhooks/sonarr',
+        url: '/api/webhooks/sonarr',
         headers: { 'content-type': 'application/json', ...good },
         payload: { eventType: 'SeriesAdd', series: imported.series },
       });
@@ -673,7 +673,7 @@ describe('POST /webhooks/sonarr', () => {
 
     const response = await app.inject({
       method: 'POST',
-      url: '/webhooks/sonarr',
+      url: '/api/webhooks/sonarr',
       headers: { 'content-type': 'application/json', ...good },
       payload: { eventType: 'SeriesAdd', series: imported.series },
     });
@@ -745,7 +745,7 @@ describe('POST /webhooks/sonarr', () => {
 
     const response = await app.inject({
       method: 'POST',
-      url: '/webhooks/sonarr',
+      url: '/api/webhooks/sonarr',
       headers: { 'content-type': 'application/json', ...good },
       payload,
     });

@@ -216,6 +216,9 @@ importers:
       '@engram/shared':
         specifier: workspace:*
         version: link:../../packages/shared
+      '@vyoh/server':
+        specifier: 0.12.0
+        version: 0.12.0(@tanstack/react-query@5.108.9(@types/react@19.3.4)(react@19.3.1))(drizzle-orm@1.0.0-rc.6(@types/pg@8.23.1)(pg@8.23.1)(zod@4.6.7))(fastify@5.12.10)(pg@8.23.1)
       drizzle-orm:
         specifier: 1.0.0-rc.6
         version: 1.0.0-rc.6(@types/pg@8.23.1)(pg@8.23.1)(zod@4.6.7)
@@ -1297,6 +1300,21 @@ packages:
       typescript: ^7.1.2
       vite: ^8.4.5
       vitest: ^5.1.2
+
+  '@vyoh/server@0.12.0':
+    resolution: {integrity: sha512-YJx7C0nEKxlj3Dg8FFMPNtpTps38fI7QqLrCxJKgiMj2KhgGgjFXZEP6CijU8CeuDrXH/AEwe2RIqn+uncIIIw==}
+    peerDependencies:
+      '@tanstack/react-query': ^5.108.9
+      drizzle-orm: 1.0.0-rc.6
+      fastify: ^5.12.10
+      pg: ^8.23.1
+    peerDependenciesMeta:
+      '@tanstack/react-query':
+        optional: true
+      drizzle-orm:
+        optional: true
+      pg:
+        optional: true
 
   '@vyoh/server@0.6.0':
     resolution: {integrity: sha512-8MuQrP4HgxnsNxBQNSaNLmZz9VVEM1Dx2UKl1kbtofrmXmCcKh2N8yCzLL/060k2hvlCOSLL8oOlC1KNQ/tedw==}
@@ -3354,6 +3372,17 @@ snapshots:
       zod: 4.6.7
     transitivePeerDependencies:
       - supports-color
+
+  '@vyoh/server@0.12.0(@tanstack/react-query@5.108.9(@types/react@19.3.4)(react@19.3.1))(drizzle-orm@1.0.0-rc.6(@types/pg@8.23.1)(pg@8.23.1)(zod@4.6.7))(fastify@5.12.10)(pg@8.23.1)':
+    dependencies:
+      '@fastify/static': 11.0.0
+      '@standard-schema/spec': 1.1.0
+      fastify: 5.12.10
+      fastify-plugin: 6.0.1
+    optionalDependencies:
+      '@tanstack/react-query': 5.108.9(@types/react@19.3.4)(react@19.3.1)
+      drizzle-orm: 1.0.0-rc.6(@types/pg@8.23.1)(pg@8.23.1)(zod@4.6.7)
+      pg: 8.23.1
 
   '@vyoh/server@0.6.0(drizzle-orm@1.0.0-rc.6(@types/pg@8.23.1)(pg@8.23.1)(zod@4.6.7))(fastify@5.12.10)(pg@8.23.1)':
     dependencies:

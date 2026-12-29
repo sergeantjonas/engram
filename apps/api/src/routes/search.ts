@@ -1,6 +1,7 @@
 import { parseTitleReference } from '@engram/shared';
+import type { Server } from '@vyoh/server';
 import { inArray } from 'drizzle-orm';
-import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
+import type { FastifyReply, FastifyRequest } from 'fastify';
 import { z } from 'zod';
 import type { Database } from '../db/client.js';
 import { titles as titleTable } from '../db/schema.js';
@@ -68,11 +69,7 @@ async function markStored(db: Database, candidates: TmdbCandidate[]): Promise<Se
  * than being left unregistered: a missing capability is worth saying out loud,
  * and a 404 would look like the client had the wrong path.
  */
-export function registerSearchRoutes(
-  app: FastifyInstance,
-  db: Database,
-  tmdb: TmdbClient | null,
-): void {
+export function registerSearchRoutes(app: Server, db: Database, tmdb: TmdbClient | null): void {
   app.get('/search', async (request, reply) => {
     if (!tmdb) return unavailable(reply);
 

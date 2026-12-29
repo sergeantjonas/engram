@@ -50,7 +50,7 @@ const start = (tmdb: TmdbClient | null): FastifyInstance => {
 const post = (server: FastifyInstance, payload: unknown) =>
   server.inject({
     method: 'POST',
-    url: '/titles',
+    url: '/api/titles',
     payload: payload as object,
     headers: signedIn,
   });
@@ -179,7 +179,7 @@ describe('GET /titles', () => {
     const stub = sessionDb();
     stub.rows = rows;
     app = buildApp({ config: testConfig, db: stub.db, tmdb: null, github: githubStub });
-    return app.inject({ method: 'GET', url: `/titles${query}`, headers });
+    return app.inject({ method: 'GET', url: `/api/titles${query}`, headers });
   };
 
   // The gap comes off an aggregate that is null for a title nothing has been
@@ -309,7 +309,7 @@ describe('GET /titles/:id/activity', () => {
   };
 
   it('answers one page of the feed, newest first as the detail does', async () => {
-    const response = await page(`/titles/${listRow().id}/activity?offset=50&limit=50`);
+    const response = await page(`/api/titles/${listRow().id}/activity?offset=50&limit=50`);
 
     expect(response.statusCode).toBe(200);
     expect(response.json()).toEqual({
@@ -329,23 +329,23 @@ describe('GET /titles/:id/activity', () => {
   });
 
   it('rejects an offset or a limit it cannot read, or a limit past the cap', async () => {
-    expect((await page(`/titles/${listRow().id}/activity?offset=-1`)).statusCode).toBe(400);
-    expect((await page(`/titles/${listRow().id}/activity?limit=201`)).statusCode).toBe(400);
-    expect((await page(`/titles/${listRow().id}/activity?limit=`)).statusCode).toBe(400);
+    expect((await page(`/api/titles/${listRow().id}/activity?offset=-1`)).statusCode).toBe(400);
+    expect((await page(`/api/titles/${listRow().id}/activity?limit=201`)).statusCode).toBe(400);
+    expect((await page(`/api/titles/${listRow().id}/activity?limit=`)).statusCode).toBe(400);
     expect(
-      (await page(`/titles/${listRow().id}/activity?offset=${'9'.repeat(25)}`)).statusCode,
+      (await page(`/api/titles/${listRow().id}/activity?offset=${'9'.repeat(25)}`)).statusCode,
     ).toBe(400);
   });
 
   it('answers 404 for an id nothing is stored under, and to a stranger for an excluded title', async () => {
-    expect((await page(`/titles/${listRow().id}/activity`, [[]])).statusCode).toBe(404);
+    expect((await page(`/api/titles/${listRow().id}/activity`, [[]])).statusCode).toBe(404);
     const excluded = listRow({ excluded_at: '2026-09-17T00:00:00+00:00' });
     expect(
-      (await page(`/titles/${listRow().id}/activity`, [[excluded], [activityRow]], stranger))
+      (await page(`/api/titles/${listRow().id}/activity`, [[excluded], [activityRow]], stranger))
         .statusCode,
     ).toBe(404);
     expect(
-      (await page(`/titles/${listRow().id}/activity`, [[excluded], [activityRow]])).statusCode,
+      (await page(`/api/titles/${listRow().id}/activity`, [[excluded], [activityRow]])).statusCode,
     ).toBe(200);
   });
 });
@@ -370,7 +370,7 @@ describe('GET /history', () => {
     const stub = sessionDb();
     stub.executions = executions;
     app = buildApp({ config: testConfig, db: stub.db, tmdb: null, github: githubStub });
-    return app.inject({ method: 'GET', url: '/history', headers });
+    return app.inject({ method: 'GET', url: '/api/history', headers });
   };
 
   it('answers the dated plays with the titles that name them, and no opinions', async () => {
@@ -464,7 +464,7 @@ describe('GET /titles/:id', () => {
         ? [executions[0] ?? [], [identityRow], ...executions.slice(1), activity]
         : executions;
     app = buildApp({ config: testConfig, db: stub.db, tmdb: null, github: githubStub });
-    return app.inject({ method: 'GET', url: `/titles/${id}`, headers });
+    return app.inject({ method: 'GET', url: `/api/titles/${id}`, headers });
   };
 
   it('rejects an id that is not one', async () => {
@@ -615,7 +615,7 @@ describe('PUT /titles/:id/intent', () => {
       stub,
       response: app.inject({
         method: 'PUT',
-        url: `/titles/${ID}/intent`,
+        url: `/api/titles/${ID}/intent`,
         payload: body as object,
         headers,
       }),
@@ -669,7 +669,7 @@ describe('PUT /titles/:id/intent', () => {
     app = buildApp({ config: testConfig, db: stub.db, tmdb: null, github: githubStub });
     const response = await app.inject({
       method: 'PUT',
-      url: '/titles/the-witcher/intent',
+      url: '/api/titles/the-witcher/intent',
       payload: { want: true },
       headers: signedIn,
     });

@@ -1,4 +1,5 @@
-import type { FastifyInstance } from 'fastify';
+import { Refusal, type Server } from '@vyoh/server';
+import type { FastifyRequest } from 'fastify';
 import type { Config } from '../config.js';
 import type { Database } from '../db/client.js';
 import { parseCookieHeader, SESSION_COOKIE } from './cookies.js';
@@ -18,10 +19,10 @@ declare module 'fastify' {
 }
 
 /**
- * Everything reachable without a session, keyed by method and route pattern.
+ * Everything reachable without a session, keyed by method and route pattern,
+ * without the `/api` in front.
  *
- * `/health` and `/ready` because a reverse proxy has to reach them to decide
- * whether to route here at all, and the auth routes because they are how a
+ * The auth routes because they are how a
  * session comes to exist, is asked about, and ends. The two title reads because
  * the record is meant to be readable: what watching happened is the thing this
  * project exists to keep, and keeping it behind a login makes it a diary rather
@@ -39,8 +40,6 @@ declare module 'fastify' {
  * cookie jar, so they present `WEBHOOK_SECRET` instead of a session.
  */
 const OPEN_ROUTES = new Set([
-  'GET /health',
-  'GET /ready',
   'GET /auth/github/login',
   'GET /auth/github/callback',
   // Both answer for a caller who has no session, which is why they are here
@@ -88,10 +87,28 @@ const ALLOWED_METHODS = 'GET, POST, PUT, DELETE, OPTIONS';
  *
  * Registered before the routes so it runs ahead of them, and CORS before the
  * gate so that a 401 still carries the headers that let the SPA read it as a
- * 401 rather than as an opaque CORS failure.
+ * 401 rather than as an opaque CORS failure. It holds for the plugin it is
+ * called in, so `/health` is outside it.
  */
-export function registerOwnerGuard(app: FastifyInstance, db: Database, config: Config): void {
+export function registerOwnerGuard(app: Server, db: Database, config: Config): void {
   app.decorateRequest('isOwner', false);
+
+  // The server refuses a change from a page on any other name, and the SPA is
+  // on one. `isFromElsewhere` below takes that over, and lets only the SPA by.
+  app.addHook('onRoute', (route) => {
+    route.config = {
+      ...route.config,
+      fromOtherSites: 'the page is on another name than the API, and the guard checks which',
+    };
+  });
+
+  const isFromElsewhere = ({ method, headers }: FastifyRequest): boolean => {
+    if (method === 'GET' || method === 'HEAD' || method === 'OPTIONS') return false;
+    if (headers.origin === config.WEB_ORIGIN) return false;
+    // A browser sends at least one of the two with a change. A webhook and the
+    // walk send neither.
+    return headers.origin !== undefined || headers['sec-fetch-site'] !== undefined;
+  };
 
   app.addHook('onRequest', async (request, reply) => {
     // Set whether or not the origin matched: a cache keyed on the path alone
@@ -108,29 +125,32 @@ export function registerOwnerGuard(app: FastifyInstance, db: Database, config: C
     }
 
     if (request.method === 'OPTIONS') {
-      // Nothing registers an OPTIONS route, so without this a preflight is a
-      // 404 and every credentialed request the SPA makes fails before the real
-      // one is sent. Answered here, ahead of the gate, because a preflight
-      // carries no cookies by design and gating it would 401 the lot.
+      // Answered here, ahead of the gate, because a preflight carries no
+      // cookies by design and gating it would 401 the lot.
       reply.header('access-control-allow-methods', ALLOWED_METHODS);
       reply.header('access-control-allow-headers', 'content-type');
       reply.header('access-control-max-age', '600');
       return reply.code(204).send();
     }
+
+    if (isFromElsewhere(request)) {
+      throw new Refusal(403, 'This change was sent by a page of another site.');
+    }
   });
+
+  // Hooks only run for a route that exists, and a preflight has none of its own.
+  // Without this it is a 404, and the SPA's changes fail before they are sent.
+  app.options('/*', async (_request, reply) => reply.code(204).send());
 
   app.addHook('onRequest', async (request, reply) => {
     // HEAD is GET without the body, and Fastify registers one for every GET
-    // route on its own. Keyed literally, a proxy's `HEAD /health` would answer
-    // 401 — the one thing the probes are on this list to prevent.
+    // route on its own. Keyed literally, `HEAD /titles` would answer 401.
     const method = request.method === 'HEAD' ? 'GET' : request.method;
 
     // The registered pattern rather than the path, so that `/titles/:id` is one
     // entry instead of one per id, and a query string is not mistaken for part
-    // of what is open. A request that matched no route has no pattern at all,
-    // so an unknown path answers 401 rather than 404 — the right way round on
-    // an API that tells strangers nothing.
-    const route = `${method} ${request.routeOptions.url ?? ''}`;
+    // of what is open. Every pattern in this plugin starts with its prefix.
+    const route = `${method} ${(request.routeOptions.url ?? '').slice(app.prefix.length)}`;
 
     // Resolved even for an open route, and before the open check rather than
     // after: a failure to read the session must not quietly serve the owner the

@@ -22,7 +22,7 @@ const start = (): SessionDb => {
 const put = (server: FastifyInstance, payload: unknown, id = EPISODE) =>
   server.inject({
     method: 'PUT',
-    url: `/episodes/${id}/gap`,
+    url: `/api/episodes/${id}/gap`,
     payload: payload as object,
     headers: signedIn,
   });
@@ -141,7 +141,7 @@ describe('PUT /episodes/:id/gap', () => {
 
     const response = await (app as FastifyInstance).inject({
       method: 'PUT',
-      url: `/episodes/${EPISODE}/gap`,
+      url: `/api/episodes/${EPISODE}/gap`,
       payload: { reason: 'skipped' },
     });
 
@@ -151,7 +151,7 @@ describe('PUT /episodes/:id/gap', () => {
 
 describe('DELETE /episodes/:id/gap', () => {
   const del = (server: FastifyInstance, id = EPISODE) =>
-    server.inject({ method: 'DELETE', url: `/episodes/${id}/gap`, headers: signedIn });
+    server.inject({ method: 'DELETE', url: `/api/episodes/${id}/gap`, headers: signedIn });
 
   // Clearing a comment that was never made is a success: the caller wanted
   // there to be none, and there is none.

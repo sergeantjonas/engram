@@ -1,6 +1,6 @@
 import { parseWatchedAt } from '@engram/shared';
+import type { Server } from '@vyoh/server';
 import { and, eq, inArray, isNull } from 'drizzle-orm';
-import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
 import type { Database } from '../db/client.js';
 import {
@@ -146,7 +146,7 @@ async function loadTarget(db: Database, titleId: string) {
  * safe to press twice, and the response says how much of a request was already
  * on record rather than hiding it.
  */
-export function registerWatchEventRoutes(app: FastifyInstance, db: Database): void {
+export function registerWatchEventRoutes(app: Server, db: Database): void {
   app.post('/watch-events', async (request, reply) => {
     const parsed = bodySchema.safeParse(request.body);
     if (!parsed.success) {

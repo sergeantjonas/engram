@@ -32,7 +32,8 @@ export type PostOutcome =
   | { outcome: 'unavailable'; status: number | null };
 
 export interface NotifyClient {
-  post(message: NotifyMessage): Promise<PostOutcome>;
+  /** A post that `stop` cuts off is `unavailable`. */
+  post(message: NotifyMessage, stop?: AbortSignal): Promise<PostOutcome>;
 }
 
 export interface NotifyClientOptions {
@@ -58,14 +59,14 @@ export function createNotifyClient(options: NotifyClientOptions): NotifyClient {
   const url = new URL('/messages', origin);
 
   return {
-    async post(message) {
+    async post(message, stop) {
       let response: Response;
       try {
         response = await fetch(url, {
           method: 'POST',
           headers: { authorization: `Bearer ${secret}`, 'content-type': 'application/json' },
           body: JSON.stringify(message),
-          signal: AbortSignal.timeout(timeoutMs),
+          signal: AbortSignal.any([AbortSignal.timeout(timeoutMs), ...(stop ? [stop] : [])]),
         });
       } catch {
         return { outcome: 'unavailable', status: null };

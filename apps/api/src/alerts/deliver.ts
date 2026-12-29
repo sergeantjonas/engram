@@ -123,6 +123,7 @@ export async function deliverAlerts(
   notify: NotifyClient,
   webOrigin: string,
   log: Log,
+  stop?: AbortSignal,
 ): Promise<DeliveryPass> {
   const { rows } = await db.execute<PendingRow>(sql`
     select
@@ -146,6 +147,7 @@ export async function deliverAlerts(
 
   const pass: DeliveryPass = { delivered: 0, refused: 0, held: false };
   for (const row of rows) {
+    if (stop?.aborted) break;
     const message = composeMessage(
       {
         key: row.key,
@@ -160,7 +162,9 @@ export async function deliverAlerts(
       },
       webOrigin,
     );
-    const outcome = await notify.post(message);
+    const outcome = await notify.post(message, stop);
+    // Cut off by the server stopping, which says nothing about the hub.
+    if (outcome.outcome === 'unavailable' && stop?.aborted) break;
 
     if (outcome.outcome === 'unavailable') {
       // A 401 is Engram's secret, which waiting will not fix; anything else
@@ -184,37 +188,4 @@ export async function deliverAlerts(
     pass.delivered += 1;
   }
   return pass;
-}
-
-/**
- * Runs `deliverAlerts` every `intervalMs` for as long as the process lives,
- * never two passes at once. A pass that throws is logged and the next runs on
- * schedule; nothing is lost, since an alert is only marked once the hub has
- * answered.
- *
- * Returns what stops it, which waits for a pass in flight so the database is
- * not closed under it.
- */
-export function startAlertDelivery(options: {
-  db: Database;
-  notify: NotifyClient;
-  webOrigin: string;
-  log: Log;
-  intervalMs?: number;
-}): () => Promise<void> {
-  const { db, notify, webOrigin, log, intervalMs = 15_000 } = options;
-  let inFlight: Promise<void> | null = null;
-  const timer = setInterval(() => {
-    if (inFlight !== null) return;
-    inFlight = deliverAlerts(db, notify, webOrigin, log)
-      .then(() => undefined)
-      .catch((error: unknown) => log.error({ err: error }, 'alert delivery pass failed'))
-      .finally(() => {
-        inFlight = null;
-      });
-  }, intervalMs);
-  return async () => {
-    clearInterval(timer);
-    await inFlight;
-  };
 }

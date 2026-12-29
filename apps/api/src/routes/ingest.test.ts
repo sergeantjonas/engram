@@ -23,7 +23,7 @@ const post = async (
   app = buildApp({ config, db: stub.db, tmdb: null, github: githubStub });
   return app.inject({
     method: 'POST',
-    url: '/ingest/plex-library',
+    url: '/api/ingest/plex-library',
     headers: { 'content-type': 'application/json', ...headers },
     payload: payload as object,
   });

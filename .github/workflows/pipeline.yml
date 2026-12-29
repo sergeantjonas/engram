@@ -204,10 +204,10 @@ jobs:
             -e OAUTH_STATE_SECRET="$(openssl rand -hex 32)" \
             engram-api:smoke >/dev/null
 
-          # `/ready`, not `/health`: it is the one that queries Postgres.
+          # It asks Postgres too, and only says 200 when that answers.
           ready=
           for _ in $(seq 1 30); do
-            if docker exec api-smoke node -e "fetch('http://127.0.0.1:2012/ready').then(r => process.exit(r.ok ? 0 : 1), () => process.exit(1))" 2>/dev/null; then ready=1; break; fi
+            if docker exec api-smoke node -e "fetch('http://127.0.0.1:2012/health').then(r => process.exit(r.ok ? 0 : 1), () => process.exit(1))" 2>/dev/null; then ready=1; break; fi
             sleep 1
           done
           test -n "$ready" || { echo "api never became ready" >&2; exit 1; }

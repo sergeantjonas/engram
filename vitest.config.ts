@@ -10,6 +10,7 @@ export default defineConfig({
           name: 'node',
           include: ['apps/api/src/**/*.test.ts', 'packages/*/src/**/*.test.ts'],
           exclude: [...configDefaults.exclude, POSTGRES_TESTS],
+          env: { LOG_LEVEL: 'fatal' },
         },
       },
       // On a real Postgres, which the fixture starts in Docker.
@@ -17,6 +18,7 @@ export default defineConfig({
         test: {
           name: 'postgres',
           include: [POSTGRES_TESTS],
+          env: { LOG_LEVEL: 'fatal' },
           globalSetup: ['apps/api/src/db/postgres.fixture.ts'],
         },
       },

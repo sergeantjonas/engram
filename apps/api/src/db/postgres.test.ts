@@ -1,10 +1,11 @@
 import { eq, sql } from 'drizzle-orm';
-import { afterAll, describe, expect, inject, it } from 'vitest';
+import { afterAll, describe, expect, inject, it, vi } from 'vitest';
 import { githubStub, testConfig } from '../app.fixture.js';
 import { buildApp } from '../app.js';
 import { SESSION_COOKIE } from '../auth/cookies.js';
 import { OWNER_GITHUB_USER_ID } from '../auth/session.fixture.js';
 import { createSession } from '../auth/store.js';
+import { storeLibrary } from '../ingest/library-store.js';
 import { titleDetail } from '../titles/detail.js';
 import { history } from '../titles/history.js';
 import { nextUp } from '../titles/next-up.js';
@@ -231,7 +232,7 @@ describe('undoing a mark', () => {
         })
       ).json();
     const mark = (scope: object, watchedAt: string) =>
-      post('/watch-events', { titleId, scope, watchedAt });
+      post('/api/watch-events', { titleId, scope, watchedAt });
 
     await mark({ season: 1, episode: 1 }, '2019');
     await mark({ season: 1, episode: 1 }, '2020');
@@ -239,7 +240,7 @@ describe('undoing a mark', () => {
     const season = await mark({ season: 1 }, '2020');
     expect(season).toMatchObject({ written: 1, skipped: 1 });
 
-    expect(await post('/watch-events/undo', { ids: season.ids })).toEqual({ removed: 1 });
+    expect(await post('/api/watch-events/undo', { ids: season.ids })).toEqual({ removed: 1 });
     await app.close();
 
     const left = await db.select().from(watchEvents).where(eq(watchEvents.titleId, titleId));
@@ -265,6 +266,57 @@ describe('nextUp', () => {
       expect(offered).not.toContain(airsTomorrow);
     },
   );
+});
+
+describe('the database of the app', () => {
+  it('is the one of DATABASE_URL, and /health asks it', async () => {
+    vi.stubEnv('DATABASE_URL', url);
+    const app = buildApp({ config: testConfig, tmdb: null, github: githubStub });
+
+    expect((await app.inject('/health')).json()).toMatchObject({ status: 'ok' });
+    expect((await app.inject('/api/titles')).statusCode).toBe(200);
+    await app.close();
+
+    vi.stubEnv('DATABASE_URL', 'postgres://nobody@127.0.0.1:1/none');
+    const without = buildApp({ config: testConfig, tmdb: null, github: githubStub });
+    expect((await without.inject('/health')).statusCode).toBe(503);
+    await without.close();
+    vi.unstubAllEnvs();
+  });
+});
+
+describe('a library walk', () => {
+  // The server ends a query after 5 seconds. Here that is 0.1, and the walk
+  // waits longer than that for a title that a webhook is still writing.
+  it('has more time than the limit on a query', async () => {
+    const key = 'show:tvdb:walk';
+    await db.insert(titles).values({ key, kind: 'show', name: key });
+    const limited = createDatabase(`${url}?options=-c%20statement_timeout%3D100`);
+    const waits = (each: typeof db) =>
+      each.update(titles).set({ name: key }).where(eq(titles.key, key));
+    let written: Promise<unknown> | undefined;
+    await db.transaction(async (tx) => {
+      await tx.update(titles).set({ name: 'being written' }).where(eq(titles.key, key));
+      // For control: without the longer limit this one is cut off.
+      await expect(waits(limited.db)).rejects.toThrow();
+      written = storeLibrary(
+        limited.db,
+        {
+          ...{ titles: [{ key, kind: 'show', ids: {}, name: 'after the walk', year: null }] },
+          ...{ episodes: [], events: [], presence: [], onDisk: [], dropped: [], incomplete: [] },
+          ...{ read: 1, leaves: 0 },
+        },
+        new Date(),
+        { episodesCounted: false },
+      );
+      await tx.execute(sql`select pg_sleep(0.3)`);
+    });
+    await written;
+    await limited.pool.end();
+
+    const [title] = await db.select().from(titles).where(eq(titles.key, key));
+    expect(title?.name).toBe('after the walk');
+  });
 });
 
 describe('createDatabase', () => {

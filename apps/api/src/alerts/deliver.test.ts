@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { sessionDb } from '../auth/session.fixture.js';
 import type { NotifyMessage, PostOutcome } from '../notify/client.js';
-import { composeMessage, deliverAlerts, type PendingAlert, startAlertDelivery } from './deliver.js';
+import { composeMessage, deliverAlerts, type PendingAlert } from './deliver.js';
 
 const WEB = 'https://engram.vyoh.gg';
 
@@ -129,50 +129,5 @@ describe('deliverAlerts', () => {
     expect(posted).toHaveLength(1);
     expect(stub.updated).toEqual([]);
     expect(logged.warn).toHaveBeenCalledOnce();
-  });
-});
-
-describe('startAlertDelivery', () => {
-  // What makes shutdown safe: the database is closed only after the stop
-  // settles, and no pass may still be writing then.
-  it('never overlaps passes, and its stop waits for the one in flight', async () => {
-    vi.useFakeTimers();
-    try {
-      const stub = sessionDb();
-      stub.rows = [row('a-1', 'ready@one')];
-      const posted: NotifyMessage[] = [];
-      let answer: (outcome: PostOutcome) => void = () => {};
-      const client = {
-        post: (message: NotifyMessage) => {
-          posted.push(message);
-          return new Promise<PostOutcome>((resolve) => {
-            answer = resolve;
-          });
-        },
-      };
-      const stop = startAlertDelivery({
-        db: stub.db,
-        notify: client,
-        webOrigin: WEB,
-        log: log(),
-        intervalMs: 1000,
-      });
-
-      await vi.advanceTimersByTimeAsync(3500);
-      expect(posted).toHaveLength(1);
-
-      let stopped = false;
-      const stopping = stop().then(() => {
-        stopped = true;
-      });
-      await vi.advanceTimersByTimeAsync(0);
-      expect(stopped).toBe(false);
-
-      answer({ outcome: 'taken', duplicate: false });
-      await stopping;
-      expect(stub.updated).toHaveLength(1);
-    } finally {
-      vi.useRealTimers();
-    }
   });
 });

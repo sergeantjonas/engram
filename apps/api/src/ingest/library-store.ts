@@ -46,6 +46,9 @@ export async function storeLibrary(
   options: { episodesCounted: boolean },
 ): Promise<StoredLibrary> {
   return db.transaction(async (tx) => {
+    // The server ends a query after 5 seconds, and a statement here can write
+    // a thousand rows or wait for a webhook that is writing the same title.
+    await tx.execute(sql`set local statement_timeout = '1min'`);
     const titleIds = new Map<string, string>();
 
     for (const title of plan.titles) {

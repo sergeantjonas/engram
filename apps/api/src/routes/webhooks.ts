@@ -1,4 +1,4 @@
-import type { FastifyInstance } from 'fastify';
+import type { Server } from '@vyoh/server';
 import { decideScheduledAlerts } from '../alerts/check.js';
 import type { PlaySignals } from '../alerts/outage-watch.js';
 import { type DecidedAlerts, decideReadyAlerts } from '../alerts/store.js';
@@ -25,7 +25,7 @@ import type { TmdbClient } from '../tmdb/client.js';
  * nightly for now, and by hand once alerts/outage-watch.ts has asked for one.
  */
 export function registerWebhookRoutes(
-  app: FastifyInstance,
+  app: Server,
   config: Config,
   db: Database,
   live: LiveSessions,

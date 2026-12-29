@@ -28,6 +28,23 @@ TAG="${ENGRAM_IMAGE_TAG:-sha-$(git rev-parse --short=7 HEAD)}"
   exit 1
 }
 
+git fetch --quiet origin main
+# The newest commit by its own tag: the image called `main` can still be the one
+# before it, while CI builds.
+[ "$TAG" = main ] && TAG="sha-$(git rev-parse --short=7 origin/main)"
+
+# No file below comes from the checkout. The compose file is that of the version
+# itself: one of another version passes on other settings, and the API then
+# stops at every start. The scripts and units are the newest, also when going
+# back, because the nightly backup runs them whatever version is live.
+FILES="$(mktemp -d)"
+trap 'rm -rf "$FILES"' EXIT
+git archive "${TAG#sha-}" compose.prod.yaml | tar -xf - -C "$FILES" || {
+  echo "no compose.prod.yaml of $TAG in this clone" >&2
+  exit 1
+}
+git archive origin/main ops deploy | tar -xf - -C "$FILES"
+
 # Checked from here, before anything on the box is touched. CI pushes both
 # images only after smoking both, so a missing one means the run failed or is
 # still going — either way this is a deploy that would half-land.
@@ -44,8 +61,8 @@ done
 # on the top level for the same reason — .env lives in that directory.
 echo "==> copying the ops surface to $HOST:$REMOTE_DIR"
 ssh "$HOST" "mkdir -p '$REMOTE_DIR'"
-rsync -az compose.prod.yaml ops/backup.sh ops/offsite.sh ops/heartbeat.sh ops/backfill.sh ops/restore-drill.sh "$HOST:$REMOTE_DIR/"
-rsync -az --delete deploy/ "$HOST:$REMOTE_DIR/deploy/"
+rsync -az "$FILES/compose.prod.yaml" "$FILES"/ops/*.sh "$HOST:$REMOTE_DIR/"
+rsync -az --delete "$FILES/deploy/" "$HOST:$REMOTE_DIR/deploy/"
 
 # --wait-timeout, because `restart: unless-stopped` means a container that
 # crash-loops — a migration that fails, most likely — never reaches "exited"

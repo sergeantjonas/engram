@@ -103,10 +103,12 @@ its handling carries over:
 
 ## Configuration
 
-`GITHUB_OAUTH_CLIENT_ID`, `GITHUB_OAUTH_CLIENT_SECRET`, `OWNER_GITHUB_USER_ID`,
-`OAUTH_STATE_SECRET`, `WEB_ORIGIN`, and optionally `SESSION_COOKIE_DOMAIN`. All
-validated in `config.ts` at boot alongside the rest, so a missing one is a
-startup failure rather than a 500 on the first login.
+Two secrets, `GITHUB_OAUTH_CLIENT_SECRET` and `OAUTH_STATE_SECRET`, validated in
+`config.ts` at boot alongside the rest, so a missing one is a startup failure
+rather than a 500 on the first login. The rest is not secret and is in
+`settings.ts`: the owner's id, and for the live site and a laptop each the
+page's origin, the domain of the cookie and the id of the OAuth app. A laptop
+has its own app, whose id comes from `.env`.
 
 `OAUTH_STATE_SECRET` is named for what it does. The same value is called
 `SESSION_SECRET` in `vyoh.gg`, where it signs the OAuth state and nothing else —
@@ -116,8 +118,7 @@ every time it is read.
 ## Waiting on the owner
 
 Nothing. The development OAuth App is registered with the callback below, and
-`GITHUB_OAUTH_CLIENT_ID`, `GITHUB_OAUTH_CLIENT_SECRET` and
-`OWNER_GITHUB_USER_ID` are in `.env`.
+`GITHUB_OAUTH_CLIENT_ID` and `GITHUB_OAUTH_CLIENT_SECRET` are in `.env`.
 
 The netcup deploy needed a second OAuth App, a step in
 [go-live.md](go-live.md) § Before the first deploy. That deploy was done on

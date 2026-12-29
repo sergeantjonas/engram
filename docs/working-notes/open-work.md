@@ -510,6 +510,10 @@ the viewer wants of a title. The SPA calls all four.
 
 ## Done
 
+- **2026-12-29** — What is not secret is in `apps/api/src/settings.ts` and no
+  longer in `.env` on the box, so a setting changes with a merge. The second of
+  the four changes below. Compose passes the old lines on until the last one,
+  for going back.
 - **2026-12-29** — The API runs on `@vyoh/server`, the first of four changes
   that make Engram a project on the author's platform. Every route answers under
   `/api` and still on its old path, `/health` asks the database, and what the API

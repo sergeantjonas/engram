@@ -1,14 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { loadConfig, loadDatabaseUrl, loadPlexAccountIds } from './config.js';
+import { loadConfig, loadDatabaseUrl } from './config.js';
 
 const base = {
   DATABASE_URL: 'postgres://engram:engram@localhost:55432/engram',
   WEBHOOK_SECRET: 'a-secret-of-at-least-16-chars',
   GITHUB_OAUTH_CLIENT_ID: 'Ov23liexample',
   GITHUB_OAUTH_CLIENT_SECRET: 'a-client-secret',
-  OWNER_GITHUB_USER_ID: '10808486',
   OAUTH_STATE_SECRET: 'b'.repeat(64),
-  WEB_ORIGIN: 'http://localhost:2011',
 };
 
 describe('loadConfig', () => {
@@ -46,41 +44,9 @@ describe('loadConfig', () => {
     );
   });
 
-  describe('the notify hub', () => {
-    const hub = { NOTIFY_ORIGIN: 'https://notify.vyoh.gg', NOTIFY_SECRET: 'c'.repeat(64) };
-
-    it('reads an empty pair as unset, so alerts wait rather than the API not booting', () => {
-      const config = loadConfig({ ...base, NOTIFY_ORIGIN: '', NOTIFY_SECRET: '' });
-      expect(config.NOTIFY_ORIGIN).toBeUndefined();
-      expect(config.NOTIFY_SECRET).toBeUndefined();
-    });
-
-    it('accepts the pair together', () => {
-      expect(loadConfig({ ...base, ...hub }).NOTIFY_ORIGIN).toBe('https://notify.vyoh.gg');
-    });
-
-    it('refuses either half alone', () => {
-      expect(() => loadConfig({ ...base, NOTIFY_ORIGIN: hub.NOTIFY_ORIGIN })).toThrow(
-        /set together/,
-      );
-      expect(() => loadConfig({ ...base, NOTIFY_SECRET: hub.NOTIFY_SECRET })).toThrow(
-        /set together/,
-      );
-    });
-
-    // The secret travels to this origin in a header.
-    it('refuses plain http to anywhere but this machine', () => {
-      expect(() => loadConfig({ ...base, ...hub, NOTIFY_ORIGIN: 'http://notify.vyoh.gg' })).toThrow(
-        /NOTIFY_ORIGIN/,
-      );
-      expect(
-        loadConfig({ ...base, ...hub, NOTIFY_ORIGIN: 'http://localhost:2013' }).NOTIFY_ORIGIN,
-      ).toBe('http://localhost:2013');
-    });
-
-    it('refuses a secret the hub would refuse', () => {
-      expect(() => loadConfig({ ...base, ...hub, NOTIFY_SECRET: 'short' })).toThrow(/at least 32/);
-    });
+  it('refuses a secret that the notify hub would refuse, and reads an empty one as unset', () => {
+    expect(() => loadConfig({ ...base, NOTIFY_SECRET: 'short' })).toThrow(/at least 32/);
+    expect(loadConfig({ ...base, NOTIFY_SECRET: '' }).NOTIFY_SECRET).toBeUndefined();
   });
 
   // The whole arc is unbuildable without these, and a 500 on the first login
@@ -89,9 +55,7 @@ describe('loadConfig', () => {
     for (const key of [
       'GITHUB_OAUTH_CLIENT_ID',
       'GITHUB_OAUTH_CLIENT_SECRET',
-      'OWNER_GITHUB_USER_ID',
       'OAUTH_STATE_SECRET',
-      'WEB_ORIGIN',
       // Literal types, so the destructure below knows these are keys of `base`
       // rather than any string.
     ] as const) {
@@ -100,64 +64,34 @@ describe('loadConfig', () => {
     }
   });
 
-  // A renamed login can be claimed by someone else, who would inherit the watch
-  // history along with it.
-  it('refuses a GitHub login where the numeric id belongs', () => {
-    expect(() => loadConfig({ ...base, OWNER_GITHUB_USER_ID: 'sergeantjonas' })).toThrow(
-      /numeric id/,
-    );
-  });
-
-  // GitHub returns the id as a number, so a padded value can never equal the
-  // string it is compared against and would lock the owner out of their own
-  // history with the same answer a stranger gets.
-  it('refuses an owner id that no GitHub response can equal', () => {
-    expect(() => loadConfig({ ...base, OWNER_GITHUB_USER_ID: '0010808486' })).toThrow(/numeric id/);
-  });
-
   it('refuses a state secret short enough to brute force', () => {
     expect(() => loadConfig({ ...base, OAUTH_STATE_SECRET: 'b'.repeat(63) })).toThrow(
       /at least 64/,
     );
   });
 
-  // `next` is appended to this, and a trailing slash would build `//path`,
-  // which a browser reads as a host rather than a path.
-  it('refuses a web origin carrying a path or a trailing slash', () => {
-    expect(() => loadConfig({ ...base, WEB_ORIGIN: 'http://localhost:2011/' })).toThrow(
-      /origin a browser sends/,
-    );
-    expect(() => loadConfig({ ...base, WEB_ORIGIN: 'http://localhost:2011/app' })).toThrow(
-      /origin a browser sends/,
-    );
+  // The image sets NODE_ENV. What the environment still says about the site is
+  // from before the settings were in the code, and counts for nothing.
+  it('has the settings of the live site in the image, and needs no id for its sign-in', () => {
+    const { GITHUB_OAUTH_CLIENT_ID: _omitted, ...secrets } = base;
+    const config = loadConfig({
+      ...secrets,
+      NODE_ENV: 'production',
+      WEB_ORIGIN: 'https://elsewhere.example',
+    });
+    expect(config).toMatchObject({
+      WEB_ORIGIN: 'https://engram.vyoh.gg',
+      SESSION_COOKIE_DOMAIN: '.engram.vyoh.gg',
+      GITHUB_OAUTH_CLIENT_ID: expect.stringMatching(/^Ov23/),
+    });
   });
 
-  // A URL parser gives these an origin; a browser will never send one, so an
-  // allowlist holding one is an entry that can only ever fail to match.
-  it('refuses an origin no browser can present', () => {
-    for (const origin of [
-      'ftp://engram.example',
-      'localhost:2011',
-      // Normalized away by the parser, so none of these could ever equal an
-      // Origin header the browser actually sends.
-      'http://engram.example:80',
-      'https://engram.example:443',
-      'HTTP://engram.example',
-      'https://EnGrAm.example',
-      'https://user:pass@engram.example',
-    ]) {
-      expect(() => loadConfig({ ...base, WEB_ORIGIN: origin }), origin).toThrow(
-        /origin a browser sends/,
-      );
-    }
-    expect(() => loadConfig({ ...base, WEB_ORIGIN: 'not a url' })).toThrow(/absolute URL/);
-  });
-
-  it('accepts the origin the SPA will actually serve from', () => {
-    expect(loadConfig({ ...base }).WEB_ORIGIN).toBe('http://localhost:2011');
-    expect(loadConfig({ ...base, WEB_ORIGIN: 'https://engram.example' }).WEB_ORIGIN).toBe(
-      'https://engram.example',
-    );
+  it('has those of a laptop everywhere else', () => {
+    expect(loadConfig({ ...base })).toMatchObject({
+      WEB_ORIGIN: 'http://localhost:2011',
+      SESSION_COOKIE_DOMAIN: undefined,
+      GITHUB_OAUTH_CLIENT_ID: base.GITHUB_OAUTH_CLIENT_ID,
+    });
   });
 
   it('refuses to start without a database url', () => {
@@ -189,29 +123,5 @@ describe('loadDatabaseUrl', () => {
 
   it('still refuses to run with no database at all', () => {
     expect(() => loadDatabaseUrl({})).toThrow(/DATABASE_URL/);
-  });
-});
-
-describe('PLEX_ACCOUNT_IDS', () => {
-  // The server is shared, so the one setting that decides whose viewing is
-  // kept must not fail open into "everyone".
-  it('defaults to the server owner rather than to everyone', () => {
-    expect(loadConfig({ ...base }).PLEX_ACCOUNT_IDS).toEqual(['1']);
-    expect(loadPlexAccountIds({ ...base })).toEqual(['1']);
-  });
-
-  it('reads a list, tolerating the spaces a person types', () => {
-    expect(loadConfig({ ...base, PLEX_ACCOUNT_IDS: '1, 7 ,12' }).PLEX_ACCOUNT_IDS).toEqual([
-      '1',
-      '7',
-      '12',
-    ]);
-  });
-
-  it('refuses anything that is not an account id', () => {
-    expect(() => loadConfig({ ...base, PLEX_ACCOUNT_IDS: 'jonas' })).toThrow(/PLEX_ACCOUNT_IDS/);
-    // Empty would be an allowlist that permits nobody, which is a typo rather
-    // than an intent — and silently ingesting nothing is hard to notice.
-    expect(() => loadConfig({ ...base, PLEX_ACCOUNT_IDS: ' , ' })).toThrow(/PLEX_ACCOUNT_IDS/);
   });
 });

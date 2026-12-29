@@ -109,11 +109,15 @@ pnpm dev                                      # every app in apps/, watched
 API lands on `http://localhost:2012` and rebuilds on save. It is deliberately
 not on 3000: the port is registered as the GitHub OAuth app's callback host, so
 a collision would mean editing that registration rather than a flag. The SPA
-lands on `http://localhost:2011`, which is the API's `WEB_ORIGIN`; both ports
+lands on `http://localhost:2011`, the only page that the API answers; both ports
 are strict, so a collision fails loudly instead of quietly breaking CORS.
 
 Use `localhost` for both, not `127.0.0.1`: the session cookie is host-only in
 development, and the registered callback URL names `localhost`.
+
+What is not secret, such as the addresses of the live site and whose plays count,
+is in `apps/api/src/settings.ts`. On a laptop the API calls nobody by itself, so
+no alerts go out: `pnpm dev` sets `EXAMPLE_SECRETS`.
 
 `pnpm run verify:cc` runs every check. It needs Docker, because one suite starts
 a Postgres of its own.

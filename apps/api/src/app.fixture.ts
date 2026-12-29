@@ -17,6 +17,7 @@ export const testConfig: Config = {
   OWNER_GITHUB_USER_ID,
   OAUTH_STATE_SECRET: 'b'.repeat(64),
   WEB_ORIGIN,
+  SESSION_COOKIE_DOMAIN: undefined,
 };
 
 /** Enough of a client for `buildApp`; the suites that exercise it pass their own. */

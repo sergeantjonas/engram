@@ -331,8 +331,8 @@ Tautulli says a stop once and never again. Built 2026-12-27: Engram notices when
 one may have been lost, and asks for `pnpm walk`. The outage of 2026-11-03 went
 unnoticed for seven weeks.
 
-The API process asks `TAUTULLI_STATUS_URL` every five minutes, at once after a
-start. That is Tautulli's `/server_status`, which takes no key and answers
+The API process asks `TAUTULLI_STATUS_URL` (`settings.ts`) every five minutes, at
+once after a start. That is Tautulli's `/server_status`, which takes no key and answers
 `{"result": "success", "connected": true}`. An outage is one of four, in
 [outage.ts](../../apps/api/src/alerts/outage.ts):
 

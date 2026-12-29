@@ -64,6 +64,9 @@ services:
       # the wrong date.
       TZ: ${TZ:-Europe/Brussels}
 
+      # The API reads only the secrets below and PLEX_SERVER_ID. Everything else
+      # is in its image since apps/api/src/settings.ts, and is still passed on
+      # for going back to an image from before that.
       WEB_ORIGIN: ${WEB_ORIGIN:?set WEB_ORIGIN, the SPA origin with no trailing slash}
       # Optional to the schema because local development does not need it, and
       # required here: the SPA and the API are different hosts in production,

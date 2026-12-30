@@ -328,8 +328,8 @@ stuck and overdue exist.
 Built 2026-10-10 as `deliverAlerts` in
 [deliver.ts](../../apps/api/src/alerts/deliver.ts), on a 15-second interval in
 the API process, with the hub's client in
-[notify/client.ts](../../apps/api/src/notify/client.ts). `NOTIFY_ORIGIN` and
-`NOTIFY_SECRET` are set together or not at all, checked at boot; unset,
+[notify/client.ts](../../apps/api/src/notify/client.ts). The hub's
+address is in `settings.ts` and `NOTIFY_SECRET` in the environment; without it,
 alerts are decided and wait. A message reads "Dexter: Resurrection S01E04 is
 ready", then the episode's name and where the viewer stands — "1 episode to
 watch before it", or "You're caught up: it's next" — linked to the title's

@@ -4,6 +4,7 @@ import { buildApp } from './app.js';
 import { loadConfig } from './config.js';
 import { createGithubClient } from './github/client.js';
 import { createNotifyClient } from './notify/client.js';
+import { NOTIFY_ORIGIN, TAUTULLI_STATUS_URL } from './settings.js';
 import { createTmdbClient } from './tmdb/client.js';
 
 // Away from 3000, which every other Node project on a laptop also wants. It is
@@ -11,7 +12,6 @@ import { createTmdbClient } from './tmdb/client.js';
 process.env.PORT ||= '2012';
 
 const config = loadConfig();
-const statusUrl = config.TAUTULLI_STATUS_URL;
 
 await start(
   buildApp({
@@ -21,10 +21,9 @@ await start(
       clientId: config.GITHUB_OAUTH_CLIENT_ID,
       clientSecret: config.GITHUB_OAUTH_CLIENT_SECRET,
     }),
-    notify:
-      config.NOTIFY_ORIGIN && config.NOTIFY_SECRET
-        ? createNotifyClient({ origin: config.NOTIFY_ORIGIN, secret: config.NOTIFY_SECRET })
-        : null,
-    tautulliStatus: statusUrl ? (stop) => readTautulliStatus(statusUrl, undefined, stop) : null,
+    notify: config.NOTIFY_SECRET
+      ? createNotifyClient({ origin: NOTIFY_ORIGIN, secret: config.NOTIFY_SECRET })
+      : null,
+    tautulliStatus: (stop) => readTautulliStatus(TAUTULLI_STATUS_URL, undefined, stop),
   }),
 );

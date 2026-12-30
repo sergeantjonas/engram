@@ -10,9 +10,10 @@ import { readdir, readFile, stat } from 'node:fs/promises';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { and, eq, sql } from 'drizzle-orm';
-import { loadDatabaseUrl, loadPlexAccountIds } from '../config.js';
+import { loadDatabaseUrl } from '../config.js';
 import { createDatabase } from '../db/client.js';
 import { episodes, titles, watchEvents } from '../db/schema.js';
+import { PLEX_ACCOUNT_IDS } from '../settings.js';
 import { type PlexHistoryRow, planImport, type ResolvedTitle } from './plex-dump.js';
 
 const TOOLS_OUT = new URL('../../../../tools/out/', import.meta.url);
@@ -50,8 +51,7 @@ if (report.dump && report.dump !== dumpPath) {
 console.log(`dump:   ${dumpPath} (${dump.rows.length} rows)`);
 console.log(`report: ${reportPath} (${report.resolved.length} titles)\n`);
 
-const accountIds = loadPlexAccountIds();
-const plan = planImport(dump.rows, report.resolved, accountIds);
+const plan = planImport(dump.rows, report.resolved, PLEX_ACCOUNT_IDS);
 
 const { db, pool } = createDatabase(loadDatabaseUrl());
 
@@ -162,7 +162,7 @@ console.log(
 
 if (plan.foreign > 0) {
   console.log(
-    `\n${plan.foreign} play(s) by an account outside the allowlist (${accountIds.join(', ')}), not written.`,
+    `\n${plan.foreign} play(s) by an account outside the allowlist (${PLEX_ACCOUNT_IDS.join(', ')}), not written.`,
   );
 }
 

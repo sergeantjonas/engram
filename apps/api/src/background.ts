@@ -55,10 +55,7 @@ export function registerBackgroundWork(app: Server, deps: BackgroundDeps): void 
     );
   }
 
-  if (tautulliStatus === null) {
-    log.warn('no TAUTULLI_STATUS_URL: nobody watches whether plays still arrive');
-    return;
-  }
+  if (tautulliStatus === null) return;
   let failures: Failures | null = null;
   app.register(
     repeat({

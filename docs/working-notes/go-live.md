@@ -63,9 +63,9 @@ for exactly this and must be set to `.engram.vyoh.gg`, which makes the two
 hosts same-site and leaves `Lax` correct. Getting this wrong produces a sign-in
 that appears to succeed and then behaves as signed out.
 
-`WEB_ORIGIN` must be `https://engram.vyoh.gg` with no trailing slash — config
-rejects one — and its `https://` is also what flips the cookie's `Secure`
-flag on.
+`WEB_ORIGIN` must be `https://engram.vyoh.gg` with no trailing slash, and its
+`https://` is also what flips the cookie's `Secure` flag on. Since 2026-12-29
+both are in `apps/api/src/settings.ts` and no longer read from `.env`.
 
 ## Before the first deploy
 

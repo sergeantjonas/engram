@@ -195,11 +195,12 @@ jobs:
           done
           test -n "$pg" || { docker logs pg-smoke || true; echo "postgres never became ready" >&2; exit 1; }
 
+          # The image has the addresses of the live site in it, and with
+          # EXAMPLE_SECRETS nothing that calls others starts by itself.
           docker run -d --name api-smoke --network api-smoke \
             -e DATABASE_URL=postgres://engram:smoke@pg-smoke:5432/engram \
-            -e WEB_ORIGIN=https://engram.invalid \
-            -e GITHUB_OAUTH_CLIENT_ID=smoke -e GITHUB_OAUTH_CLIENT_SECRET=smoke \
-            -e OWNER_GITHUB_USER_ID=1 \
+            -e EXAMPLE_SECRETS=true \
+            -e GITHUB_OAUTH_CLIENT_SECRET=smoke \
             -e WEBHOOK_SECRET="$(openssl rand -hex 16)" \
             -e OAUTH_STATE_SECRET="$(openssl rand -hex 32)" \
             engram-api:smoke >/dev/null

@@ -1,6 +1,6 @@
 # Data model
 
-**Status:** Implemented 2026-09-16 in `apps/api/src/db/schema.ts`, extended 2026-09-17 with date precision and excluded titles. The imported grids were partial until the 2026-09-18 backfill; see that section for why the importer still writes them that way. Extended 2026-09-19 with `episode_gap`, the viewer's own account of a hole, and 2026-10-07 with `library_event`, what Sonarr did to an episode's file, and `alert`, what is worth telling the owner about one; 2026-10-10 with `library_episode`, every episode the nightly walk finds in Plex. This note carries the reasoning; the schema is the source of truth for shape.
+**Status:** Implemented 2026-09-16 in `apps/api/src/db/schema.ts`, extended 2026-09-17 with date precision and excluded titles. The imported grids were partial until the 2026-09-18 backfill; see that section for why the importer still writes them that way. Extended 2026-09-19 with `episode_gap`, the viewer's own account of a hole, and 2026-10-07 with `library_event`, what Sonarr did to an episode's file, and `alert`, what is worth telling the owner about one; 2026-10-10 with `library_episode`, every episode the nightly walk finds in Plex; 2026-12-29 with `jobs`, the last run of what the API does once a day, which comes from `@vyoh/server`. This note carries the reasoning; the schema is the source of truth for shape.
 
 ## Principles
 

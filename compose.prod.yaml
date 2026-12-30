@@ -103,6 +103,9 @@ services:
       # SOURCE_ENGRAM_SECRET in /srv/notify/.env.
       NOTIFY_ORIGIN: ${NOTIFY_ORIGIN:-}
       NOTIFY_SECRET: ${NOTIFY_SECRET:-}
+      # The ping key that /etc/engram/heartbeat.env has for the backup too.
+      # Without it the nightly backfill runs, and its check alerts.
+      HC_PING_KEY: ${HC_PING_KEY:-}
     ports:
       - "127.0.0.1:${API_PORT:-2012}:2012"
     deploy:

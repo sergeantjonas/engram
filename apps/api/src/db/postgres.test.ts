@@ -9,8 +9,9 @@ import { storeLibrary } from '../ingest/library-store.js';
 import { titleDetail } from '../titles/detail.js';
 import { history } from '../titles/history.js';
 import { nextUp } from '../titles/next-up.js';
+import { type TmdbClient, TmdbError } from '../tmdb/client.js';
 import { createDatabase } from './client.js';
-import { episodeGaps, episodes, titles, watchEvents, watchState } from './schema.js';
+import { episodeGaps, episodes, jobs, titles, watchEvents, watchState } from './schema.js';
 
 // The only tests on a real Postgres. Every other suite stubs the database, so
 // what the driver makes of a value shows here or nowhere.
@@ -282,6 +283,101 @@ describe('the database of the app', () => {
     expect((await without.inject('/health')).statusCode).toBe(503);
     await without.close();
     vi.unstubAllEnvs();
+  });
+});
+
+describe('the nightly backfill', () => {
+  const start = async (tmdb: TmdbClient) => {
+    const checkIn = vi.fn(async () => true);
+    vi.stubEnv('DATABASE_URL', url);
+    const app = buildApp({ config: testConfig, tmdb, github: githubStub, checkIn });
+    vi.unstubAllEnvs();
+    await app.listen({ port: 0 });
+    return { app, checkIn };
+  };
+  const lastRun = async () => (await db.select().from(jobs))[0];
+  const daysAgo = (days: number) => new Date(Date.now() - days * 86_400_000);
+  const film = { kind: 'movie', name: 'A film', tmdbId: '603' } as const;
+  /** Knows one film, and what it says about it is `overview`. */
+  const tmdbWith = (overview: string | Error) =>
+    ({
+      details: vi.fn(async () => {
+        if (overview instanceof Error) throw overview;
+        return {
+          ...{ kind: 'movie', ids: { tmdb: '603' }, name: 'A film', year: 1999, overview },
+          ...{ posterPath: '/p.jpg', backdropPath: null, status: 'Released', lastAirDate: null },
+          ...{ nextEpisode: null, runtimeMin: 136, director: null, cast: [], collection: null },
+          seasons: [],
+        };
+      }),
+    }) as unknown as TmdbClient;
+
+  it('does a night that was missed once, as soon as the server is back', async () => {
+    await db.insert(titles).values({ key: 'movie:tmdb:603', ...film });
+    // The last good night was three days ago, so two were missed.
+    const before = { name: 'backfill', startedAt: daysAgo(3), endedAt: daysAgo(3) };
+    await db.insert(jobs).values(before);
+
+    const { app, checkIn } = await start(tmdbWith('filled'));
+    await vi.waitFor(async () => {
+      const run = await lastRun();
+      expect(run?.startedAt.getTime()).toBeGreaterThan(daysAgo(1).getTime());
+      expect(run?.endedAt).not.toBeNull();
+    });
+    await app.close();
+    const [title] = await db.select().from(titles).where(eq(titles.key, 'movie:tmdb:603'));
+    expect(title?.overview).toBe('filled');
+    expect(await lastRun()).toMatchObject({ name: 'backfill', error: null, tries: 1 });
+    expect(checkIn.mock.calls).toEqual([['engram-backfill', true, expect.anything()]]);
+
+    // Another start on the same day does nothing.
+    const tmdb = tmdbWith('again');
+    const again = await start(tmdb);
+    await again.app.inject('/health');
+    await new Promise((resolve) => setTimeout(resolve, 300));
+    await again.app.close();
+    expect(tmdb.details).not.toHaveBeenCalled();
+    expect(again.checkIn).not.toHaveBeenCalled();
+  });
+
+  it('reports a night on which TMDB failed, and leaves the title as it was', async () => {
+    await db.update(jobs).set({ startedAt: daysAgo(3), endedAt: daysAgo(3) });
+    const { app, checkIn } = await start(tmdbWith(new TmdbError('TMDB is unreachable')));
+    await vi.waitFor(async () => expect((await lastRun())?.error).toBeTruthy());
+    await app.close();
+
+    // Counted and not named: this text goes to pulse one day.
+    expect((await lastRun())?.error).toBe('details of 1 titles failed');
+    expect(checkIn.mock.calls).toEqual([['engram-backfill', false, expect.anything()]]);
+    const [title] = await db.select().from(titles).where(eq(titles.key, 'movie:tmdb:603'));
+    expect(title?.overview).toBe('filled');
+  });
+
+  it('starts again after a stop cut it off, and only then reports', async () => {
+    await db.update(jobs).set({ startedAt: daysAgo(3), endedAt: daysAgo(3), error: null });
+    await db
+      .insert(titles)
+      .values({ key: 'movie:tmdb:604', ...film, name: 'B film', tmdbId: '604' });
+    // The stop comes while TMDB answers for the first of the two.
+    let stopping: Promise<unknown> | undefined;
+    const slow = tmdbWith('cut off');
+    const answer = slow.details;
+    slow.details = vi.fn(async (...args: Parameters<typeof answer>) => {
+      stopping = cut.app.close();
+      return answer(...args);
+    });
+    const cut = await start(slow);
+    await vi.waitFor(() => expect(stopping).toBeDefined());
+    await stopping;
+    expect(slow.details).toHaveBeenCalledTimes(1);
+    expect(cut.checkIn).not.toHaveBeenCalled();
+    expect((await lastRun())?.endedAt).toBeNull();
+
+    const { app, checkIn } = await start(tmdbWith('whole'));
+    await vi.waitFor(async () => expect((await lastRun())?.endedAt).not.toBeNull());
+    await app.close();
+    expect(await lastRun()).toMatchObject({ error: null, tries: 2 });
+    expect(checkIn).toHaveBeenCalledTimes(1);
   });
 });
 

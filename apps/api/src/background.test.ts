@@ -54,12 +54,15 @@ describe('the background work', () => {
 
   it('calls nobody with the example secrets', async () => {
     vi.stubEnv('EXAMPLE_SECRETS', 'true');
-    const { app, tautulliStatus, execute } = build();
+    const { app, stub, tautulliStatus, execute } = build({ tmdb: {} as never });
+    // The backfill would begin by asking the table when it ran last.
+    const select = vi.spyOn(stub.db, 'select');
     await app.listen({ port: 0 });
     // The alert check, which only reads and writes the database.
     await vi.waitFor(() => expect(execute).toHaveBeenCalledTimes(1));
 
     expect(tautulliStatus).not.toHaveBeenCalled();
+    expect(select).not.toHaveBeenCalled();
   });
 
   // A stop cuts the question off, which reads as Tautulli being down.

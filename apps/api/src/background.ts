@@ -1,16 +1,23 @@
 import type { Server } from '@vyoh/server';
-import { repeat } from '@vyoh/server/jobs';
+import { daily, repeat } from '@vyoh/server/jobs';
 import { decideScheduledAlerts } from './alerts/check.js';
 import { deliverAlerts } from './alerts/deliver.js';
 import type { Failures, TautulliStatus } from './alerts/outage.js';
 import { checkPlays, type PlaySignals } from './alerts/outage-watch.js';
 import type { Database } from './db/client.js';
+import { jobs } from './db/schema.js';
+import type { CheckIn } from './notify/check-in.js';
 import type { NotifyClient } from './notify/client.js';
+import { runBackfill } from './titles/nightly.js';
+import type { TmdbClient } from './tmdb/client.js';
 
 export interface BackgroundDeps {
   db: Database;
+  /** Null without a key, and then there is no backfill. */
+  tmdb: TmdbClient | null;
   /** Null without a hub: alerts are decided and wait. */
   notify: NotifyClient | null;
+  checkIn: CheckIn | null;
   signals: PlaySignals;
   webOrigin: string;
   /** Null leaves the watch out. */
@@ -26,7 +33,7 @@ const MINUTE = 60 * SECOND;
  * that tries a new version: it would send messages and write that it checked.
  */
 export function registerBackgroundWork(app: Server, deps: BackgroundDeps): void {
-  const { db, notify, signals, webOrigin, tautulliStatus } = deps;
+  const { db, tmdb, notify, checkIn, signals, webOrigin, tautulliStatus } = deps;
   const { log } = app;
 
   app.register(
@@ -51,6 +58,24 @@ export function registerBackgroundWork(app: Server, deps: BackgroundDeps): void 
         do: async (stop) => {
           await deliverAlerts(db, notify, webOrigin, log, stop);
         },
+      }),
+    );
+  }
+
+  if (tmdb === null) {
+    log.warn('no TMDB_API_KEY: nothing is backfilled');
+  } else {
+    if (checkIn === null) log.warn('no HC_PING_KEY: nobody hears how the backfill ends');
+    app.register(
+      daily(db, jobs, {
+        // Pulse will know it by this name.
+        name: 'backfill',
+        // An hour after the walk of the media server, which adds titles in bulk.
+        // One that comes later is picked up the next night.
+        at: '05:30',
+        zone: 'Europe/Brussels',
+        needsSecrets: true,
+        do: (stop) => runBackfill({ db, tmdb, checkIn, log }, stop),
       }),
     );
   }

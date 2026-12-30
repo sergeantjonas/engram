@@ -97,7 +97,8 @@ is a `compose down -v` from a retry. What that changes:
 - **Nightly, once arc 2 lands.** Show status and next air date go stale, so
   `backfill:metadata` moves from "after a walk" to the reconcile timer
   go-live.md plans for the library walk. That timer is
-  `engram-backfill.timer`, installed 2026-09-29, which runs it with
+  `engram-backfill.timer`, installed 2026-09-29 and replaced by a job in the API
+  on 2026-12-29, which runs it with
   `--refresh` at 05:30 every night. Only a night it fails leaves the
   header's "next airs" more than a day old, and it must then state the date
   it was fetched on, or not show at all.

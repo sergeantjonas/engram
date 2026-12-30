@@ -11,6 +11,7 @@ import type { Database } from './db/client.js';
 import * as schema from './db/schema.js';
 import type { GithubClient } from './github/client.js';
 import { createLiveSessions, type LiveSessions } from './live/sessions.js';
+import type { CheckIn } from './notify/check-in.js';
 import type { NotifyClient } from './notify/client.js';
 import { registerAuthRoutes } from './routes/auth.js';
 import { registerEpisodeRoutes } from './routes/episodes.js';
@@ -36,6 +37,8 @@ export interface AppDeps {
   github: GithubClient;
   /** Null without a hub, and then alerts are decided and held. */
   notify?: NotifyClient | null;
+  /** Tells healthchecks.io how the backfill ended. Null without a key. */
+  checkIn?: CheckIn | null;
   /** Asks whether Tautulli has Plex. Null, and nobody watches that. */
   tautulliStatus?: ((stop?: AbortSignal) => Promise<TautulliStatus>) | null;
   /**
@@ -58,6 +61,7 @@ export function buildApp({
   tmdb,
   github,
   notify = null,
+  checkIn = null,
   tautulliStatus = null,
   live = createLiveSessions(),
   signals = createPlaySignals(),
@@ -104,7 +108,9 @@ export function buildApp({
 
   registerBackgroundWork(app, {
     db,
+    tmdb,
     notify,
+    checkIn,
     signals,
     webOrigin: config.WEB_ORIGIN,
     tautulliStatus,

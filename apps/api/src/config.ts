@@ -65,6 +65,12 @@ const schema = z.object({
   ),
 
   /**
+   * The ping key of Engram's project at healthchecks.io. Unset, the backfill
+   * runs and nobody hears of it, so its check goes quiet and alerts.
+   */
+  HC_PING_KEY: optional(z.string().regex(/^[\w-]+$/, 'HC_PING_KEY must be a ping key')),
+
+  /**
    * Signs the OAuth `state` and nothing else. The floor is what
    * `openssl rand -hex 32` produces, so a passphrase short enough to guess
    * cannot be substituted for it.

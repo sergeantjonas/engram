@@ -510,6 +510,9 @@ the viewer wants of a title. The SPA calls all four.
 
 ## Done
 
+- **2026-12-29** — The API does the nightly TMDB backfill itself at 05:30, says
+  how it ended to healthchecks.io, and catches up a night that it missed. The
+  third of the four changes below. The timer on the box goes once this is live.
 - **2026-12-29** — What is not secret is in `apps/api/src/settings.ts` and no
   longer in `.env` on the box, so a setting changes with a merge. The second of
   the four changes below. Compose passes the old lines on until the last one,

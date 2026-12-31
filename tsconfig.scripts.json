@@ -1,0 +1,12 @@
+{
+  "extends": "@vyoh/platform/tsconfig/base",
+  "compilerOptions": {
+    // The functions for Playwright run in the page, and the made-up answers have the types of the
+    // web app, whose client reads Vite's `import.meta.env`.
+    "lib": ["es2024", "dom", "dom.iterable"],
+    "module": "nodenext",
+    "moduleResolution": "nodenext",
+    "types": ["node"]
+  },
+  "include": ["scripts", "apps/web/src/vite-env.d.ts"]
+}

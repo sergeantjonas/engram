@@ -192,6 +192,9 @@ importers:
       '@biomejs/biome':
         specifier: 2.6.12
         version: 2.6.12
+      '@playwright/test':
+        specifier: 1.66.1
+        version: 1.66.1
       '@types/node':
         specifier: 26.6.12
         version: 26.6.12

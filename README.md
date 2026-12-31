@@ -56,6 +56,7 @@ in once, from a dump.
 - `tools/` — the library walker, which runs nightly beside Plex as the
   `engram-walker` image, and one-shot scripts: the Plex history archiver and the
   id resolver.
+- `portfolio/` and three files in `scripts/` — what Prism shows, and its pictures.
 - `ops/` and `deploy/` — backup and heartbeat scripts, with the nginx
   and systemd files that run them.
 
@@ -121,6 +122,11 @@ no alerts go out: `pnpm dev` sets `EXAMPLE_SECRETS`.
 
 `pnpm run verify:cc` runs every check. It needs Docker, because one suite starts
 a Postgres of its own.
+
+`pnpm run pictures` takes the pictures in `portfolio/` again, which is what Prism, a
+site with a room for each of the author's apps, shows of this one. It opens the built
+web app with made-up titles from `scripts/made-up.ts`, on a Mac for the letters on the
+posters. It needs Chromium once: `pnpm exec playwright install chromium`.
 
 The record reads without a session: the wall, a title and its activity, the
 history, what is next and what is playing answer anyone, so a bare `curl` of

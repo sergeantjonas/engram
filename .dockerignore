@@ -24,6 +24,7 @@ backups
 
 # Nothing an image runs needs the planning surface or the local tooling.
 docs
+portfolio
 *.md
 !README.md
 .claude

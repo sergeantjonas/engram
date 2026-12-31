@@ -510,6 +510,9 @@ the viewer wants of a title. The SPA calls all four.
 
 ## Done
 
+- **2026-12-31** — `portfolio/`, what Prism shows of Engram, with pictures that
+  `pnpm run pictures` takes of the built web app. Every title, poster and play in
+  them is made up. `AGENTS.md` says what a change to it needs.
 - **2026-12-31** — The API answers under `/api` alone. nginx puts that in front
   for Tautulli, Sonarr, the library walk and GitHub, which keep their old
   addresses until Engram moves to the platform. The backfill's script and units

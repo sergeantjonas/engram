@@ -112,15 +112,18 @@ so the entry can be there first.
    with the six of the file in this folder. Leave what certbot wrote.
 3. `sudo nginx -t && sudo systemctl reload nginx`. A reload drops no request.
 
-Check: both print `200`.
+Check, on the box. An image that still has the old paths answers `200` with either
+entry, so look at what the API was asked. It has to print
+`"url":"/api/titles?probe=old-paths"`, with `/api` in front:
 
 ```sh
-curl -s -o /dev/null -w '%{http_code}\n' https://api.engram.vyoh.gg/titles
-curl -s -o /dev/null -w '%{http_code}\n' https://api.engram.vyoh.gg/api/titles
+curl -s -o /dev/null 'https://api.engram.vyoh.gg/titles?probe=old-paths'
+docker logs --since 1m engram-prod-api-1 2>&1 | grep -o '"url":"[^"]*probe=old-paths"'
 ```
 
 Undo: put the copy back, then step 3. That only works with an image that still
-has the old paths.
+has the old paths. Remove the copy once such an image is no longer the way back,
+because an old one put back later drops whatever certbot changed since.
 
 ## No `conf.d/` file
 

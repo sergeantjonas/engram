@@ -307,7 +307,7 @@ to a tag older than it installs without it.
 
 A failure report says how the run ended: success or not, a timeout, the exit
 status. Only the backup attaches its run's journal lines, because they are
-file names, sizes and B2's errors. The backfill's lines name titles, and the
+file names, sizes and B2's errors. The backfill's lines named titles, and the
 walk's name the Plex server and a `plex.direct` address that encodes its IP.
 That is viewing data and a home address, which stay on their hosts and are
 read there when a check goes down. None of it would ever have carried a

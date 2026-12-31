@@ -510,10 +510,11 @@ the viewer wants of a title. The SPA calls all four.
 
 ## Done
 
-- **2026-12-29** — The API answers under `/api` alone. nginx puts that in front
+- **2026-12-31** — The API answers under `/api` alone. nginx puts that in front
   for Tautulli, Sonarr, the library walk and GitHub, which keep their old
   addresses until Engram moves to the platform. The backfill's script and units
-  are out of the repo. The last of the four changes.
+  are out of the repo, and compose no longer passes on the settings that moved
+  into the code. The last of the four changes.
 - **2026-12-29** — The API does the nightly TMDB backfill itself at 05:30, says
   how it ended to healthchecks.io, and catches up a night that it missed. The
   third of the four changes below. The timer on the box goes once this is live.

@@ -12,13 +12,14 @@
     }
   },
   "scripts": {
+    "pictures": "pnpm run build && VITE_API_ORIGIN= pnpm --filter @engram/web run build && node scripts/pictures.ts",
     "dump:history": "pnpm run build && node --env-file-if-exists=.env tools/dump-plex-history.mjs",
     "dump:library": "pnpm run build && node --env-file-if-exists=.env tools/dump-library.mjs",
     "walk": "pnpm run build && node --env-file=.env --env-file=.env.walk tools/dump-library.mjs --post",
     "resolve:ids": "pnpm run build && node --env-file-if-exists=.env tools/resolve-ids.mjs",
     "build": "tsc -b",
     "dev": "pnpm run build && pnpm --parallel --filter \"./apps/*\" run dev",
-    "typecheck:cc": "tsc -b --pretty false && tsc -p tsconfig.test.json --pretty false",
+    "typecheck:cc": "tsc -b --pretty false && tsc -p tsconfig.test.json --pretty false && tsc -p tsconfig.scripts.json --pretty false",
     "lint:cc": "biome check --reporter=summary",
     "format": "biome check --write",
     "test:cc": "vitest run --reporter=dot",
@@ -32,6 +33,7 @@
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.12",
+    "@playwright/test": "1.66.1",
     "@types/node": "26.6.12",
     "@vyoh/platform": "0.14.0",
     "drizzle-kit": "1.0.0-rc.6",

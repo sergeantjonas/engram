@@ -1,0 +1,19 @@
+{
+  "form": 1,
+  "id": "engram",
+  "name": "Engram",
+  "sentence": "Remembers everything I watched, also after the files are gone.",
+  "runsOn": "first",
+  "code": "https://github.com/sergeantjonas/engram",
+  "room": {
+    "order": 2,
+    "ground": "#5c2413",
+    "text": "#fff0dc",
+    "open": null,
+    "note": "The pictures have made-up data. A version to try comes later.",
+    "pictures": {
+      "laptop": "A wall of posters on a dark page, with a bar under each for how much of it I saw. A few posters are grey, because their files are gone.",
+      "phone": "The same posters on a phone, two in a row, with a bar under each and the days since I last watched it."
+    }
+  }
+}

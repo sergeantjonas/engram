@@ -95,16 +95,14 @@ export function buildApp({
     registerWebhookRoutes(routes, config, db, live, signals, tmdb);
   };
   app.register(api, { prefix: '/api' });
-  // The paths that Tautulli, Sonarr, the walk, GitHub and the page still ask
-  // for. They go once nginx passes them on to the ones above.
-  app.register(api);
-  // Pulse asks for this one, and goes over to /health before the old paths go.
-  app.register(async (old: Server) => {
-    old.get('/ready', { logLevel: 'warn' }, async (_request, reply) => {
-      const { statusCode } = await app.inject('/health');
-      return reply.code(statusCode).send({ status: statusCode === 200 ? 'ok' : 'degraded' });
-    });
-  });
+  // A sign-in that comes back without /api, as when nginx or the OAuth app still
+  // has the old address. It is a 404, and its code stays out of the log too.
+  app.register(
+    async (old: Server) => {
+      old.all('/auth/*', async (_request, reply) => reply.callNotFound());
+    },
+    { logSerializers: { req: withoutQuery } },
+  );
 
   registerBackgroundWork(app, {
     db,

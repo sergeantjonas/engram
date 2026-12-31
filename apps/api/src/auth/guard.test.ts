@@ -41,10 +41,7 @@ describe('the owner guard', () => {
 
   // The deploy and Docker ask it, and neither has a session.
   it('leaves the health check open', async () => {
-    const server = start(null).app;
-
-    expect((await get(server, '/health')).statusCode).toBe(200);
-    expect((await get(server, '/ready')).statusCode).toBe(200);
+    expect((await get(start(null).app, '/health')).statusCode).toBe(200);
   });
 
   // They are how a session comes to exist; gating them would be a locked door
@@ -121,14 +118,8 @@ describe('the owner guard', () => {
     expect((await get(start(null).app, '/api/titles?x=1')).statusCode).toBe(200);
   });
 
-  // The guard is registered once for each, and the callers move one by one.
-  it('holds on the old paths, without /api, as well', async () => {
-    const server = start(null).app;
-
-    expect((await get(server, '/titles')).statusCode).toBe(200);
-    expect((await server.inject({ method: 'POST', url: '/titles' })).statusCode).toBe(401);
-    expect((await get(server, '/search?q=a')).statusCode).toBe(401);
-    expect((await get(start().app, '/search?q=a', signedIn)).statusCode).toBe(503);
+  it('has nothing beside /api', async () => {
+    expect((await get(start().app, '/titles', signedIn)).statusCode).toBe(404);
   });
 
   it('refuses a session issued to somebody else', async () => {
@@ -211,28 +202,25 @@ describe('cross-origin', () => {
 
   // The browser adds the cookie to a change from any page under vyoh.gg, so
   // the session alone does not say that the owner meant it.
-  it.each(['/api/titles', '/titles'])(
-    'takes a change on %s from the SPA and from no other page',
-    async (url) => {
-      const post = async (headers: Record<string, string>) =>
-        (
-          await start().app.inject({
-            method: 'POST',
-            url,
-            payload: {},
-            headers: { ...signedIn, ...headers },
-          })
-        ).statusCode;
+  it('takes a change from the SPA and from no other page', async () => {
+    const post = async (headers: Record<string, string>) =>
+      (
+        await start().app.inject({
+          method: 'POST',
+          url: '/api/titles',
+          payload: {},
+          headers: { ...signedIn, ...headers },
+        })
+      ).statusCode;
 
-      // 503: past the guard, and there is no TMDB key.
-      expect(await post({ origin: WEB_ORIGIN, 'sec-fetch-site': 'same-site' })).toBe(503);
-      // A webhook and the walk are no browser, and send neither.
-      expect(await post({})).toBe(503);
-      expect(await post({ origin: 'https://a.vyoh.gg', 'sec-fetch-site': 'same-site' })).toBe(403);
-      expect(await post({ origin: 'null' })).toBe(403);
-      expect(await post({ 'sec-fetch-site': 'cross-site' })).toBe(403);
-    },
-  );
+    // 503: past the guard, and there is no TMDB key.
+    expect(await post({ origin: WEB_ORIGIN, 'sec-fetch-site': 'same-site' })).toBe(503);
+    // A webhook and the walk are no browser, and send neither.
+    expect(await post({})).toBe(503);
+    expect(await post({ origin: 'https://a.vyoh.gg', 'sec-fetch-site': 'same-site' })).toBe(403);
+    expect(await post({ origin: 'null' })).toBe(403);
+    expect(await post({ 'sec-fetch-site': 'cross-site' })).toBe(403);
+  });
 
   // A preflight has no route of its own, so an unanswered one is a 404 and
   // every credentialed request fails before the real one is sent.

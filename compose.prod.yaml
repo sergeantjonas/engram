@@ -64,44 +64,22 @@ services:
       # the wrong date.
       TZ: ${TZ:-Europe/Brussels}
 
-      # The API reads only the secrets below and PLEX_SERVER_ID. Everything else
-      # is in its image since apps/api/src/settings.ts, and is still passed on
-      # for going back to an image from before that.
-      WEB_ORIGIN: ${WEB_ORIGIN:?set WEB_ORIGIN, the SPA origin with no trailing slash}
-      # Optional to the schema because local development does not need it, and
-      # required here: the SPA and the API are different hosts in production,
-      # so a host-only cookie is dropped on every credentialed call and the
-      # sign-in appears to work and then behaves as signed out.
-      SESSION_COOKIE_DOMAIN: ${SESSION_COOKIE_DOMAIN:?set SESSION_COOKIE_DOMAIN, e.g. .engram.vyoh.gg}
-
-      GITHUB_OAUTH_CLIENT_ID: ${GITHUB_OAUTH_CLIENT_ID:?}
+      # Only what is secret, and PLEX_SERVER_ID. Everything else is in the image
+      # (apps/api/src/settings.ts).
       GITHUB_OAUTH_CLIENT_SECRET: ${GITHUB_OAUTH_CLIENT_SECRET:?}
-      OWNER_GITHUB_USER_ID: ${OWNER_GITHUB_USER_ID:?}
       OAUTH_STATE_SECRET: ${OAUTH_STATE_SECRET:?}
       WEBHOOK_SECRET: ${WEBHOOK_SECRET:?}
 
       # Genuinely optional, and checked against what the code does with an
       # empty value rather than against how the name reads: the API boots
-      # without a TMDB key and only the routes that need one complain, and
-      # the account allowlist defaults to the server owner.
+      # without a TMDB key and only the routes that need one complain.
       TMDB_API_KEY: ${TMDB_API_KEY:-}
-      PLEX_ACCOUNT_IDS: ${PLEX_ACCOUNT_IDS:-1}
-      # Not optional in the way it looks: empty allows nobody, so a webhook
-      # with this unset records nothing. That is the safe direction, but it
-      # is silent, so it belongs in .env from the first deploy that has a
-      # webhook pointed at it. Tautulli's own ids, not Plex's — for the same
-      # owner Plex says 1 and Tautulli says 7597797.
-      TAUTULLI_USER_IDS: ${TAUTULLI_USER_IDS:-}
-      # Not a secret and the same everywhere, so it is here rather than in .env.
-      TAUTULLI_STATUS_URL: https://tautulli.vyoh.gg/tautulli/server_status
-      # Optional until the walk on the Bytesized slot posts here: without
-      # both, the API boots and only POST /ingest/plex-library answers 503.
+      # Without both, the API boots and only POST /api/ingest/plex-library
+      # answers 503.
       INGEST_SECRET: ${INGEST_SECRET:-}
       PLEX_SERVER_ID: ${PLEX_SERVER_ID:-}
-      # Both or neither, which the API checks at boot. Without them alerts are
-      # still decided and wait in the database. The secret is the hub's
-      # SOURCE_ENGRAM_SECRET in /srv/notify/.env.
-      NOTIFY_ORIGIN: ${NOTIFY_ORIGIN:-}
+      # Without it alerts are still decided and wait in the database. It is the
+      # hub's SOURCE_ENGRAM_SECRET in /srv/notify/.env.
       NOTIFY_SECRET: ${NOTIFY_SECRET:-}
       # The ping key that /etc/engram/heartbeat.env has for the backup too.
       # Without it the nightly backfill runs, and its check alerts.

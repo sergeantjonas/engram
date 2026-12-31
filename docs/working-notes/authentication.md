@@ -3,9 +3,10 @@
 **Status:** Shipped — the whole build order landed 2026-09-17/18, and the
 read/write split on 2026-09-19; the open-routes list gained the title's
 activity page on 2026-09-22, and the library walk's ingest route on
-2026-09-27. Since 2026-12-29 the API is under `/api`, and its old paths answer
-beside that until nginx passes them on. Read before changing any auth code; the
-reasoning here is why it is shaped the way it is.
+2026-09-27. Since 2026-12-29 the API is under `/api`, which the paths in this
+note leave out. nginx puts it in front for whoever asks the old address. Read
+before changing any auth code; the reasoning here is why it is shaped the way it
+is.
 
 Engram has exactly one human user, and exactly one of them may write. The
 question at a write is not which of several people is calling, it is whether the
@@ -137,8 +138,11 @@ registered URL the only one that works, and the port part of a registration
 rather than a flag:
 
 ```
-http://localhost:2012/auth/github/callback
+http://localhost:2012/api/auth/github/callback
 ```
+
+Production still has `https://api.engram.vyoh.gg/auth/github/callback`, which
+nginx passes on.
 
 `WEB_ORIGIN` is `http://localhost:2011` in development. It is the post-login
 redirect target and the CORS allowlist, and has nothing to do with the callback.

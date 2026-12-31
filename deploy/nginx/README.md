@@ -100,6 +100,31 @@ A webhook, what is playing now, a 3 MB library walk and a `304` answered as
 before. The export arrives whole, but its first bytes come later: nginx fills
 a buffer before it sends compressed data on. Fonts and answers under 1 kB stay as they are.
 
+## The old paths, in the file installed before 2026-12-29
+
+The API answers under `/api` alone. The installed `api.engram.vyoh.gg.conf` gets
+that in front of what its callers still ask for, by hand and once, and **before**
+an image without the old paths goes live. Images from before that answer on both,
+so the entry can be there first.
+
+1. `sudo cp -p /etc/nginx/sites-available/api.engram.vyoh.gg.conf{,.before-api}`
+2. In the `server` block that has `listen 443 ssl`, replace both `location` blocks
+   with the six of the file in this folder. Leave what certbot wrote.
+3. `sudo nginx -t && sudo systemctl reload nginx`. A reload drops no request.
+
+Check, on the box. An image that still has the old paths answers `200` with either
+entry, so look at what the API was asked. It has to print
+`"url":"/api/titles?probe=old-paths"`, with `/api` in front:
+
+```sh
+curl -s -o /dev/null 'https://api.engram.vyoh.gg/titles?probe=old-paths'
+docker logs --since 1m engram-prod-api-1 2>&1 | grep -o '"url":"[^"]*probe=old-paths"'
+```
+
+Undo: put the copy back, then step 3. That only works with an image that still
+has the old paths. Remove the copy once such an image is no longer the way back,
+because an old one put back later drops whatever certbot changed since.
+
 ## No `conf.d/` file
 
 Neither vhost declares anything that has to live in the `http` context —

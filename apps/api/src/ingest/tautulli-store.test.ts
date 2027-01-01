@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { sessionDb } from '../auth/session.fixture.js';
-import type { PlannedRows } from './tautulli.js';
-import { SOURCE, storeTautulliPlay } from './tautulli-store.js';
+import { sessionDb } from '../auth/session.fixture.ts';
+import type { PlannedRows } from './tautulli.ts';
+import { SOURCE, storeTautulliPlay } from './tautulli-store.ts';
 
 const rows = (over: Partial<PlannedRows> = {}): PlannedRows => ({
   title: {

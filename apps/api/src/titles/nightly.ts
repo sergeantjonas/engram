@@ -1,9 +1,9 @@
 import type { FastifyBaseLogger } from 'fastify';
-import type { Database } from '../db/client.js';
-import type { CheckIn } from '../notify/check-in.js';
-import type { TmdbClient } from '../tmdb/client.js';
-import { backfillEpisodes } from './backfill-episodes.js';
-import { backfillMetadata } from './backfill-metadata.js';
+import type { Database } from '../db/client.ts';
+import type { CheckIn } from '../notify/check-in.ts';
+import type { TmdbClient } from '../tmdb/client.ts';
+import { backfillEpisodes } from './backfill-episodes.ts';
+import { backfillMetadata } from './backfill-metadata.ts';
 
 /** The slug of its check at healthchecks.io. */
 export const BACKFILL_CHECK = 'engram-backfill';

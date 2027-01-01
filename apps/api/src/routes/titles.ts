@@ -2,24 +2,24 @@ import type { Server } from '@vyoh/server';
 import { eq, sql } from 'drizzle-orm';
 import type { FastifyReply, FastifyRequest } from 'fastify';
 import { z } from 'zod';
-import type { Database } from '../db/client.js';
+import type { Database } from '../db/client.ts';
 import {
   collections as collectionTable,
   episodes as episodeTable,
   intent as intentTable,
   titles as titleTable,
-} from '../db/schema.js';
-import { asStranger, titleActivity, titleDetail } from '../titles/detail.js';
-import { history } from '../titles/history.js';
-import { listTitles, withoutIntent } from '../titles/list.js';
-import { nextUp } from '../titles/next-up.js';
-import { planEpisodes, planTitle } from '../titles/plan.js';
+} from '../db/schema.ts';
+import { asStranger, titleActivity, titleDetail } from '../titles/detail.ts';
+import { history } from '../titles/history.ts';
+import { listTitles, withoutIntent } from '../titles/list.ts';
+import { nextUp } from '../titles/next-up.ts';
+import { planEpisodes, planTitle } from '../titles/plan.ts';
 import {
   type TmdbClient,
   type TmdbEpisode,
   TmdbError,
   type TmdbTitleDetails,
-} from '../tmdb/client.js';
+} from '../tmdb/client.ts';
 
 const listQuery = z.object({
   state: z.enum(['seen', 'in_progress', 'unwatched']).optional(),

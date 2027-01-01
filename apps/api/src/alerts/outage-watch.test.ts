@@ -1,13 +1,13 @@
 import { describe, expect, it, vi } from 'vitest';
-import { sessionDb } from '../auth/session.fixture.js';
-import type { NotifyMessage, PostOutcome } from '../notify/client.js';
-import type { TautulliStatus } from './outage.js';
+import { sessionDb } from '../auth/session.fixture.ts';
+import type { NotifyMessage, PostOutcome } from '../notify/client.ts';
+import type { TautulliStatus } from './outage.ts';
 import {
   checkPlays,
   createPlaySignals,
   type PlaySignals,
   readTautulliStatus,
-} from './outage-watch.js';
+} from './outage-watch.ts';
 
 const NOW = new Date('2026-12-28T12:00:00Z');
 const ago = (minutes: number) => new Date(NOW.getTime() - minutes * 60_000);

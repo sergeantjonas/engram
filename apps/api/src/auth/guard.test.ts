@@ -1,11 +1,11 @@
 import type { FastifyInstance } from 'fastify';
 import { afterEach, describe, expect, it } from 'vitest';
-import { githubStub, testConfig, WEB_ORIGIN } from '../app.fixture.js';
-import { buildApp } from '../app.js';
-import type { Database } from '../db/client.js';
-import { SESSION_COOKIE } from './cookies.js';
-import { type StubbedSession, sessionDb, signedIn } from './session.fixture.js';
-import { SESSION_EXTEND_AFTER_MS, SESSION_TTL_MS } from './session.js';
+import { githubStub, testConfig, WEB_ORIGIN } from '../app.fixture.ts';
+import { buildApp } from '../app.ts';
+import type { Database } from '../db/client.ts';
+import { SESSION_COOKIE } from './cookies.ts';
+import { type StubbedSession, sessionDb, signedIn } from './session.fixture.ts';
+import { SESSION_EXTEND_AFTER_MS, SESSION_TTL_MS } from './session.ts';
 
 let app: FastifyInstance | undefined;
 

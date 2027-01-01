@@ -1,8 +1,8 @@
 import type { TitleKind, WatchPrecision } from '@engram/shared';
 import { sql } from 'drizzle-orm';
-import type { Database } from '../db/client.js';
-import { listTitles } from './list.js';
-import type { TitleState } from './plan.js';
+import type { Database } from '../db/client.ts';
+import { listTitles } from './list.ts';
+import type { TitleState } from './plan.ts';
 
 /** A title as the history names it: enough to label a play and to say whether the run is done. */
 export interface HistoryTitle {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { type PlexHistoryRow, planImport, type ResolvedTitle } from './plex-dump.js';
+import { type PlexHistoryRow, planImport, type ResolvedTitle } from './plex-dump.ts';
 
 /** The server owner, which is account 1 on every Plex install. */
 const OWNER = ['1'];

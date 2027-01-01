@@ -1,9 +1,9 @@
 import type { SQL } from 'drizzle-orm';
 import { PgDialect } from 'drizzle-orm/pg-core';
 import { describe, expect, it } from 'vitest';
-import type { Database } from '../db/client.js';
-import { type TmdbClient, TmdbError } from '../tmdb/client.js';
-import { backfillMetadata } from './backfill-metadata.js';
+import type { Database } from '../db/client.ts';
+import { type TmdbClient, TmdbError } from '../tmdb/client.ts';
+import { backfillMetadata } from './backfill-metadata.ts';
 
 const pending = [
   { id: 'a', kind: 'show' as const, name: 'Bleach', tmdbId: '30984' },

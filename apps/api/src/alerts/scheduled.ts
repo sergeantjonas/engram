@@ -9,7 +9,7 @@ import {
   type GridEpisode,
   isFollowed,
   RECENT_DAYS,
-} from './ready.js';
+} from './ready.ts';
 
 /**
  * How long a grab may go without an import before it counts as stuck.

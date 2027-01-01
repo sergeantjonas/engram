@@ -1,10 +1,10 @@
 import type { FastifyInstance } from 'fastify';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { createPlaySignals } from '../alerts/outage-watch.js';
-import { githubStub, testConfig } from '../app.fixture.js';
-import { buildApp } from '../app.js';
-import { sessionDb } from '../auth/session.fixture.js';
-import { type TmdbClient, TmdbError } from '../tmdb/client.js';
+import { createPlaySignals } from '../alerts/outage-watch.ts';
+import { githubStub, testConfig } from '../app.fixture.ts';
+import { buildApp } from '../app.ts';
+import { sessionDb } from '../auth/session.fixture.ts';
+import { type TmdbClient, TmdbError } from '../tmdb/client.ts';
 
 let app: FastifyInstance | undefined;
 

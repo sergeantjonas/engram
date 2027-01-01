@@ -1,14 +1,14 @@
 import { eq } from 'drizzle-orm';
-import type { Database } from '../db/client.js';
-import { sessions as sessionTable } from '../db/schema.js';
-import type { GithubIdentity } from '../github/client.js';
+import type { Database } from '../db/client.ts';
+import { sessions as sessionTable } from '../db/schema.ts';
+import type { GithubIdentity } from '../github/client.ts';
 import {
   extendedExpiry,
   hashSessionToken,
   type IssuedSession,
   isExpired,
   issueSession,
-} from './session.js';
+} from './session.ts';
 
 /**
  * Writes a session and hands back the token that names it.

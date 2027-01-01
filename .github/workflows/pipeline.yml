@@ -43,7 +43,7 @@ jobs:
       # on, as on the laptop.
       - run: pnpm install --frozen-lockfile
       # The same command the owner runs before committing: typecheck both
-      # passes, lint, the Vitest suite and the node:test tools suite.
+      # passes, lint and the Vitest suite.
       # No database service: the routes are driven through `app.inject()` with a
       # stubbed db, and the one suite on a real Postgres starts it itself.
       - run: pnpm run verify:cc

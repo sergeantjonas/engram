@@ -1,8 +1,8 @@
 import { Readable } from 'node:stream';
 import type { Server } from '@vyoh/server';
 import type { FastifyReply } from 'fastify';
-import type { Database } from '../db/client.js';
-import { recordCsv, recordJson, recordSummary, recordTitles } from '../export/record.js';
+import type { Database } from '../db/client.ts';
+import { recordCsv, recordJson, recordSummary, recordTitles } from '../export/record.ts';
 
 /**
  * The whole record as a file, for the owner.

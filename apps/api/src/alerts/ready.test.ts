@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { behindOf, type GridEpisode, planReadyAlert, type ReadyInput } from './ready.js';
+import { behindOf, type GridEpisode, planReadyAlert, type ReadyInput } from './ready.ts';
 
 const now = new Date('2026-10-07T20:00:00Z');
 

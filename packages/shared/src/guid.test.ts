@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { parseGuid, parseGuids } from './guid.js';
+import { parseGuid, parseGuids } from './guid.ts';
 
 describe('parseGuid', () => {
   it('parses modern guids', () => {

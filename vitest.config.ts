@@ -22,6 +22,7 @@ export default defineConfig({
           globalSetup: ['apps/api/src/db/postgres.fixture.ts'],
         },
       },
+      { test: { name: 'tools', include: ['tools/*.test.mjs'] } },
       // Brings its own environment (happy-dom) and Vite plugins from its config.
       'apps/web',
     ],

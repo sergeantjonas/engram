@@ -6,7 +6,7 @@ import {
   type Failures,
   type OutageInput,
   planOutage,
-} from './outage.js';
+} from './outage.ts';
 
 const MINUTE = 60_000;
 const NOW = new Date('2026-12-28T12:00:00Z');
@@ -73,7 +73,7 @@ describe('composeOutage', () => {
   const startedAt = new Date('2026-11-03T13:39:00Z');
   const endedAt = new Date('2026-12-24T12:40:00Z');
   const compose = (over: Partial<Parameters<typeof composeOutage>[0]>, now = NOW) =>
-    composeOutage({ reason: 'plex-lost', startedAt, endedAt, ...over }, now, 'Europe/Brussels');
+    composeOutage({ reason: 'plex-lost', startedAt, endedAt, ...over }, now);
 
   it('says once that it is there, whenever it is asked', () => {
     const message = compose({ endedAt: null });

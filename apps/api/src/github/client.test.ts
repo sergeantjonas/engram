@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { createGithubClient } from './client.js';
+import { createGithubClient } from './client.ts';
 
 const CLIENT_SECRET = 'the-client-secret';
 const CODE = 'the-callback-code';

@@ -1,13 +1,13 @@
-import { loadConfig } from '../config.js';
-import { createDatabase } from '../db/client.js';
-import { createTmdbClient } from '../tmdb/client.js';
-import { backfillEpisodes } from './backfill-episodes.js';
+import { loadConfig, loadDatabaseUrl } from '../config.ts';
+import { createDatabase } from '../db/client.ts';
+import { createTmdbClient } from '../tmdb/client.ts';
+import { backfillEpisodes } from './backfill-episodes.ts';
 
 const config = loadConfig();
 if (!config.TMDB_API_KEY) throw new Error('TMDB_API_KEY is required to backfill episode grids');
 
 const dryRun = process.argv.includes('--dry-run');
-const { db, pool } = createDatabase(config.DATABASE_URL);
+const { db, pool } = createDatabase(loadDatabaseUrl());
 const tmdb = createTmdbClient({ apiKey: config.TMDB_API_KEY });
 
 const results = await backfillEpisodes(db, tmdb, { dryRun });

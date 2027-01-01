@@ -1,9 +1,9 @@
 import type { FastifyInstance } from 'fastify';
 import { afterEach, describe, expect, it } from 'vitest';
-import { githubStub, testConfig } from '../app.fixture.js';
-import { buildApp } from '../app.js';
-import { sessionDb, signedIn } from '../auth/session.fixture.js';
-import { type TmdbClient, TmdbError, type TmdbTitleDetails } from '../tmdb/client.js';
+import { githubStub, testConfig } from '../app.fixture.ts';
+import { buildApp } from '../app.ts';
+import { sessionDb, signedIn } from '../auth/session.fixture.ts';
+import { type TmdbClient, TmdbError, type TmdbTitleDetails } from '../tmdb/client.ts';
 
 const witcher: TmdbTitleDetails = {
   kind: 'show',

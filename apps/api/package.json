@@ -18,7 +18,7 @@
   },
   "dependencies": {
     "@engram/shared": "workspace:*",
-    "@vyoh/server": "0.14.0",
+    "@vyoh/server": "0.17.0",
     "drizzle-orm": "1.0.0-rc.6",
     "fastify": "5.12.10",
     "pg": "8.23.1",

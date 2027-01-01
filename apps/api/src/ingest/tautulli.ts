@@ -5,7 +5,7 @@ import {
   titleKey,
   type WatchPrecision,
 } from '@engram/shared';
-import { isSameItem, type LiveEvent, type LiveSession } from '../live/sessions.js';
+import { isSameItem, type LiveEvent, type LiveSession } from '../live/sessions.ts';
 
 /**
  * A Tautulli webhook body, already authenticated and with `token` stripped.

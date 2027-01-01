@@ -1,9 +1,9 @@
 import type { Server } from '@vyoh/server';
 import { eq, sql } from 'drizzle-orm';
 import { z } from 'zod';
-import type { Database } from '../db/client.js';
-import { episodeGaps, episodes as episodeTable } from '../db/schema.js';
-import type { EpisodeGap } from '../titles/detail.js';
+import type { Database } from '../db/client.ts';
+import { episodeGaps, episodes as episodeTable } from '../db/schema.ts';
+import type { EpisodeGap } from '../titles/detail.ts';
 
 const params = z.object({ id: z.uuid('id must be the id of a stored episode') });
 

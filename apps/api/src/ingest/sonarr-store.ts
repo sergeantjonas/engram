@@ -1,7 +1,7 @@
 import { and, eq, sql } from 'drizzle-orm';
-import type { Database } from '../db/client.js';
-import { episodes, libraryEvents, libraryPresence, titles } from '../db/schema.js';
-import type { PlannedSeries, SonarrPlan } from './sonarr.js';
+import type { Database } from '../db/client.ts';
+import { episodes, libraryEvents, libraryPresence, titles } from '../db/schema.ts';
+import type { PlannedSeries, SonarrPlan } from './sonarr.ts';
 
 /** The `source` of every row this writes, in `library_event` and `library_presence` alike. */
 export const SOURCE = 'sonarr';

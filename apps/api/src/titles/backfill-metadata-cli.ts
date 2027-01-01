@@ -1,7 +1,7 @@
-import { loadConfig } from '../config.js';
-import { createDatabase } from '../db/client.js';
-import { createTmdbClient } from '../tmdb/client.js';
-import { backfillMetadata } from './backfill-metadata.js';
+import { loadConfig, loadDatabaseUrl } from '../config.ts';
+import { createDatabase } from '../db/client.ts';
+import { createTmdbClient } from '../tmdb/client.ts';
+import { backfillMetadata } from './backfill-metadata.ts';
 
 const config = loadConfig();
 if (!config.TMDB_API_KEY) throw new Error('TMDB_API_KEY is required to backfill title metadata');
@@ -10,7 +10,7 @@ const dryRun = process.argv.includes('--dry-run');
 // Ignores `metadata_fetched_at`, which is how a column added after the first
 // run reaches rows already marked done.
 const refresh = process.argv.includes('--refresh');
-const { db, pool } = createDatabase(config.DATABASE_URL);
+const { db, pool } = createDatabase(loadDatabaseUrl());
 const tmdb = createTmdbClient({ apiKey: config.TMDB_API_KEY });
 
 const results = await backfillMetadata(db, tmdb, { dryRun, refresh });

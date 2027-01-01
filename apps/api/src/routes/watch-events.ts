@@ -2,13 +2,13 @@ import { parseWatchedAt } from '@engram/shared';
 import type { Server } from '@vyoh/server';
 import { and, eq, inArray, isNull } from 'drizzle-orm';
 import { z } from 'zod';
-import type { Database } from '../db/client.js';
+import type { Database } from '../db/client.ts';
 import {
   episodes as episodeTable,
   titles as titleTable,
   watchEvents as watchEventTable,
-} from '../db/schema.js';
-import { episodesInScope, MANUAL_SOURCE, planWatchEvents, type WatchScope } from '../watch/plan.js';
+} from '../db/schema.ts';
+import { episodesInScope, MANUAL_SOURCE, planWatchEvents, type WatchScope } from '../watch/plan.ts';
 
 /**
  * How much of a title one request marks.

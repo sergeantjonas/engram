@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { loadConfig, loadDatabaseUrl } from './config.js';
+import { loadConfig, loadDatabaseUrl } from './config.ts';
 
 const base = {
   DATABASE_URL: 'postgres://engram:engram@localhost:55432/engram',
@@ -12,7 +12,7 @@ const base = {
 describe('loadConfig', () => {
   it('accepts a complete environment', () => {
     const config = loadConfig({ ...base });
-    expect(config.DATABASE_URL).toBe(base.DATABASE_URL);
+    expect(config.WEBHOOK_SECRET).toBe(base.WEBHOOK_SECRET);
   });
 
   // This API is publicly reachable so the media stack can post webhooks to it;
@@ -94,9 +94,11 @@ describe('loadConfig', () => {
     });
   });
 
-  it('refuses to start without a database url', () => {
-    const { DATABASE_URL: _omitted, ...withoutUrl } = base;
-    expect(() => loadConfig(withoutUrl)).toThrow(/DATABASE_URL/);
+  // `platform contract` and `pnpm dev` start the app with the examples alone.
+  it('needs no id for the sign-in where the secrets are examples', () => {
+    const { GITHUB_OAUTH_CLIENT_ID: _omitted, ...secrets } = base;
+    const config = loadConfig({ ...secrets, EXAMPLE_SECRETS: 'true' });
+    expect(config.GITHUB_OAUTH_CLIENT_ID).toBe('example');
   });
 
   it('never echoes secret values in validation errors', () => {

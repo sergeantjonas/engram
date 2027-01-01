@@ -1,7 +1,7 @@
-import type { Database } from '../db/client.js';
-import type { TmdbClient } from '../tmdb/client.js';
-import { backfillEpisodes } from './backfill-episodes.js';
-import { backfillMetadata } from './backfill-metadata.js';
+import type { Database } from '../db/client.ts';
+import type { TmdbClient } from '../tmdb/client.ts';
+import { backfillEpisodes } from './backfill-episodes.ts';
+import { backfillMetadata } from './backfill-metadata.ts';
 
 export interface FilledTitle {
   /** Art and details fetched: the title had none yet. */

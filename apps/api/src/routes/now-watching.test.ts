@@ -1,9 +1,9 @@
 import type { FastifyInstance } from 'fastify';
 import { afterEach, describe, expect, it } from 'vitest';
-import { githubStub, testConfig } from '../app.fixture.js';
-import { buildApp } from '../app.js';
-import { sessionDb } from '../auth/session.fixture.js';
-import { createLiveSessions } from '../live/sessions.js';
+import { githubStub, testConfig } from '../app.fixture.ts';
+import { buildApp } from '../app.ts';
+import { sessionDb } from '../auth/session.fixture.ts';
+import { createLiveSessions } from '../live/sessions.ts';
 
 let app: FastifyInstance | undefined;
 

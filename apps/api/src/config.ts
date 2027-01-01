@@ -6,7 +6,7 @@ import {
   PLEX_ACCOUNT_IDS,
   type Settings,
   TAUTULLI_USER_IDS,
-} from './settings.js';
+} from './settings.ts';
 
 /** Unset as well when it is empty, which is what Compose passes for a variable that it has not. */
 const optional = <T extends z.ZodType>(type: T) =>
@@ -19,7 +19,6 @@ const optional = <T extends z.ZodType>(type: T) =>
  * sensible default for it.
  */
 const schema = z.object({
-  DATABASE_URL: z.string().min(1),
   WEBHOOK_SECRET: z.string().min(16, 'WEBHOOK_SECRET must be at least 16 characters'),
   TMDB_API_KEY: z.string().optional(),
   GITHUB_OAUTH_CLIENT_SECRET: z.string().min(1),
@@ -80,6 +79,7 @@ const schema = z.object({
 
 /** The id of the OAuth app on a laptop, which has one of its own. */
 const localApp = z.object({ GITHUB_OAUTH_CLIENT_ID: z.string().min(1) });
+const database = z.object({ DATABASE_URL: z.string().min(1) });
 
 export type Config = z.infer<typeof schema> &
   Settings & {
@@ -97,19 +97,30 @@ function orThrow<T>(result: z.ZodSafeParseResult<T>): T {
   throw new Error(`Invalid configuration:\n${issues}`);
 }
 
+/**
+ * `pnpm dev` and `platform contract` set `EXAMPLE_SECRETS`, and have to start
+ * without an OAuth app. Signing in then fails at GitHub until `.env` has an id.
+ */
+function readLocalApp(env: NodeJS.ProcessEnv): z.infer<typeof localApp> {
+  if (env.EXAMPLE_SECRETS === 'true' && !env.GITHUB_OAUTH_CLIENT_ID) {
+    return { GITHUB_OAUTH_CLIENT_ID: 'example' };
+  }
+  return orThrow(localApp.safeParse(env));
+}
+
 /** The secrets of the environment, with the settings of the site it runs as. */
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
   const secrets = orThrow(schema.safeParse(env));
   // The image sets it, and nothing on a laptop does.
-  const site =
-    env.NODE_ENV === 'production' ? LIVE : { ...LOCAL, ...orThrow(localApp.safeParse(env)) };
+  const site = env.NODE_ENV === 'production' ? LIVE : { ...LOCAL, ...readLocalApp(env) };
   return { ...secrets, ...site, OWNER_GITHUB_USER_ID, PLEX_ACCOUNT_IDS, TAUTULLI_USER_IDS };
 }
 
 /**
- * Just the database, for the scripts that run once and exit. Those that read
- * nothing else should not need an OAuth app before they can start.
+ * The database, for the scripts that run once and exit. Those that read nothing
+ * else should not need an OAuth app before they can start. The server does not
+ * ask for it here: `openDatabase` reads it, and refuses to start the image without.
  */
 export function loadDatabaseUrl(env: NodeJS.ProcessEnv = process.env): string {
-  return orThrow(schema.pick({ DATABASE_URL: true }).safeParse(env)).DATABASE_URL;
+  return orThrow(database.safeParse(env)).DATABASE_URL;
 }

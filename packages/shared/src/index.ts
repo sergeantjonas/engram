@@ -1,6 +1,6 @@
-export type { PlexGuidCarrier } from './guid.js';
-export { parseGuid, parseGuids } from './guid.js';
-export type { EpisodeRef, ExternalIds, ExternalSource, TitleKind, TitleRef } from './ids.js';
+export type { PlexGuidCarrier } from './guid.ts';
+export { parseGuid, parseGuids } from './guid.ts';
+export type { EpisodeRef, ExternalIds, ExternalSource, TitleKind, TitleRef } from './ids.ts';
 export {
   canonicalSource,
   episodeKey,
@@ -8,8 +8,8 @@ export {
   resolutionCandidates,
   sameTitle,
   titleKey,
-} from './ids.js';
-export type { TitleReference } from './reference.js';
-export { parseTitleReference } from './reference.js';
-export type { ManualSlot, WatchMoment, WatchPrecision } from './watch.js';
-export { manualEventId, parseWatchedAt, UNDATED, WATCH_PRECISIONS } from './watch.js';
+} from './ids.ts';
+export type { TitleReference } from './reference.ts';
+export { parseTitleReference } from './reference.ts';
+export type { ManualSlot, WatchMoment, WatchPrecision } from './watch.ts';
+export { manualEventId, parseWatchedAt, UNDATED, WATCH_PRECISIONS } from './watch.ts';

@@ -3,9 +3,9 @@ import type { Server } from '@vyoh/server';
 import { inArray } from 'drizzle-orm';
 import type { FastifyReply, FastifyRequest } from 'fastify';
 import { z } from 'zod';
-import type { Database } from '../db/client.js';
-import { titles as titleTable } from '../db/schema.js';
-import { type TmdbCandidate, type TmdbClient, TmdbError } from '../tmdb/client.js';
+import type { Database } from '../db/client.ts';
+import { titles as titleTable } from '../db/schema.ts';
+import { type TmdbCandidate, type TmdbClient, TmdbError } from '../tmdb/client.ts';
 
 /** TMDB refuses a page past 500, whatever its `total_pages` says there are. */
 const LAST_PAGE = 500;

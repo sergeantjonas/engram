@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import type { TmdbEpisode, TmdbTitleDetails } from '../tmdb/client.js';
-import { deriveState, planEpisodes, planTitle } from './plan.js';
+import type { TmdbEpisode, TmdbTitleDetails } from '../tmdb/client.ts';
+import { deriveState, planEpisodes, planTitle } from './plan.ts';
 
 const witcher: TmdbTitleDetails = {
   kind: 'show',

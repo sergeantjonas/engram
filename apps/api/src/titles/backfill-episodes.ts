@@ -1,8 +1,8 @@
 import { and, eq, isNotNull, sql } from 'drizzle-orm';
-import type { Database } from '../db/client.js';
-import { episodes as episodeTable, titles as titleTable } from '../db/schema.js';
-import { type TmdbClient, type TmdbEpisode, TmdbError } from '../tmdb/client.js';
-import { planEpisodes } from './plan.js';
+import type { Database } from '../db/client.ts';
+import { episodes as episodeTable, titles as titleTable } from '../db/schema.ts';
+import { type TmdbClient, type TmdbEpisode, TmdbError } from '../tmdb/client.ts';
+import { planEpisodes } from './plan.ts';
 
 export interface BackfillResult {
   name: string;

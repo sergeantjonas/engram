@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { sessionDb } from '../auth/session.fixture.js';
-import { titleActivity, titleDetail } from './detail.js';
+import { sessionDb } from '../auth/session.fixture.ts';
+import { titleActivity, titleDetail } from './detail.ts';
 
 const titleRow = {
   id: 't1',

@@ -1,9 +1,9 @@
 import type { WatchPrecision } from '@engram/shared';
 import { sql } from 'drizzle-orm';
-import type { Database } from '../db/client.js';
-import { MANUAL_SOURCE } from '../watch/plan.js';
-import { listTitles, type TitleSummary, withoutIntent } from './list.js';
-import { deriveState, type TitleState } from './plan.js';
+import type { Database } from '../db/client.ts';
+import { MANUAL_SOURCE } from '../watch/plan.ts';
+import { listTitles, type TitleSummary, withoutIntent } from './list.ts';
+import { deriveState, type TitleState } from './plan.ts';
 
 /** What the viewer has said about a hole, if anything. */
 export interface EpisodeGap {

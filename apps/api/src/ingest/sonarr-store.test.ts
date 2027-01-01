@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { sessionDb } from '../auth/session.fixture.js';
-import type { PlannedLibraryEvent, PlannedSeries } from './sonarr.js';
-import { SOURCE, storeSonarrPlan } from './sonarr-store.js';
+import { sessionDb } from '../auth/session.fixture.ts';
+import type { PlannedLibraryEvent, PlannedSeries } from './sonarr.ts';
+import { SOURCE, storeSonarrPlan } from './sonarr-store.ts';
 
 const series: PlannedSeries = {
   key: 'show:tvdb:371980',

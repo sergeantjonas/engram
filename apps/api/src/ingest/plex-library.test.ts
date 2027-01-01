@@ -5,7 +5,7 @@ import {
   type PlexLibraryItem,
   type PlexLibrarySection,
   planLibrary,
-} from './plex-library.js';
+} from './plex-library.ts';
 
 const guids = (ids: Record<string, string>) =>
   Object.entries(ids).map(([source, id]) => ({ id: `${source}://${id}` }));

@@ -1,7 +1,7 @@
 import type { SQL } from 'drizzle-orm';
 import { PgDialect } from 'drizzle-orm/pg-core';
 import { describe, expect, it } from 'vitest';
-import type { Database } from '../db/client.js';
+import type { Database } from '../db/client.ts';
 import {
   CSV_HEADER,
   csvField,
@@ -12,7 +12,7 @@ import {
   recordJson,
   recordTitles,
   writtenDate,
-} from './record.js';
+} from './record.ts';
 
 const event = (over: Partial<ExportEvent> = {}): ExportEvent => ({
   title: 'show:tvdb:362696',

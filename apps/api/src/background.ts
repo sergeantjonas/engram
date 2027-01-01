@@ -1,15 +1,15 @@
 import type { Server } from '@vyoh/server';
 import { daily, repeat } from '@vyoh/server/jobs';
-import { decideScheduledAlerts } from './alerts/check.js';
-import { deliverAlerts } from './alerts/deliver.js';
-import type { Failures, TautulliStatus } from './alerts/outage.js';
-import { checkPlays, type PlaySignals } from './alerts/outage-watch.js';
-import type { Database } from './db/client.js';
-import { jobs } from './db/schema.js';
-import type { CheckIn } from './notify/check-in.js';
-import type { NotifyClient } from './notify/client.js';
-import { runBackfill } from './titles/nightly.js';
-import type { TmdbClient } from './tmdb/client.js';
+import { decideScheduledAlerts } from './alerts/check.ts';
+import { deliverAlerts } from './alerts/deliver.ts';
+import type { Failures, TautulliStatus } from './alerts/outage.ts';
+import { checkPlays, type PlaySignals } from './alerts/outage-watch.ts';
+import type { Database } from './db/client.ts';
+import { jobs } from './db/schema.ts';
+import type { CheckIn } from './notify/check-in.ts';
+import type { NotifyClient } from './notify/client.ts';
+import { runBackfill } from './titles/nightly.ts';
+import type { TmdbClient } from './tmdb/client.ts';
 
 export interface BackgroundDeps {
   db: Database;

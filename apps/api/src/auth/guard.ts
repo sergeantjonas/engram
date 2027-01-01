@@ -1,9 +1,9 @@
 import { Refusal, type Server } from '@vyoh/server';
 import type { FastifyRequest } from 'fastify';
-import type { Config } from '../config.js';
-import type { Database } from '../db/client.js';
-import { parseCookieHeader, SESSION_COOKIE } from './cookies.js';
-import { resolveOwner } from './store.js';
+import type { Config } from '../config.ts';
+import type { Database } from '../db/client.ts';
+import { parseCookieHeader, SESSION_COOKIE } from './cookies.ts';
+import { resolveOwner } from './store.ts';
 
 declare module 'fastify' {
   interface FastifyRequest {

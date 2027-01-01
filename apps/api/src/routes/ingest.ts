@@ -1,11 +1,11 @@
 import type { Server } from '@vyoh/server';
 import { z } from 'zod';
-import { settleOutages } from '../alerts/outage-watch.js';
-import { secretMatches } from '../auth/secret.js';
-import type { Config } from '../config.js';
-import type { Database } from '../db/client.js';
-import { storeLibrary } from '../ingest/library-store.js';
-import { checkComplete, type PlexLibrarySection, planLibrary } from '../ingest/plex-library.js';
+import { settleOutages } from '../alerts/outage-watch.ts';
+import { secretMatches } from '../auth/secret.ts';
+import type { Config } from '../config.ts';
+import type { Database } from '../db/client.ts';
+import { storeLibrary } from '../ingest/library-store.ts';
+import { checkComplete, type PlexLibrarySection, planLibrary } from '../ingest/plex-library.ts';
 
 /**
  * Fastify's default of 1 MiB refuses this library's walk, which lists every

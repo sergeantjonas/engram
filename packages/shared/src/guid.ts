@@ -1,4 +1,4 @@
-import type { ExternalIds, ExternalSource } from './ids.js';
+import type { ExternalIds, ExternalSource } from './ids.ts';
 
 /**
  * Parses Plex GUIDs into external ids.

@@ -1,6 +1,6 @@
 import { parseWatchedAt, UNDATED } from '@engram/shared';
 import { describe, expect, it } from 'vitest';
-import { type EpisodeSlot, planWatchEvents, type WatchMark } from './plan.js';
+import { type EpisodeSlot, planWatchEvents, type WatchMark } from './plan.ts';
 
 const show = { id: 'title-uuid', key: 'show:tvdb:392276', kind: 'show' as const };
 const movie = { id: 'movie-uuid', key: 'movie:tmdb:603', kind: 'movie' as const };

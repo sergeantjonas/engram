@@ -9,8 +9,8 @@ import {
   SESSION_COOKIE,
   STATE_COOKIE,
   serializeCookie,
-} from '../auth/cookies.js';
-import { SESSION_TTL_MS } from '../auth/session.js';
+} from '../auth/cookies.ts';
+import { SESSION_TTL_MS } from '../auth/session.ts';
 import {
   DEFAULT_NEXT,
   newNonce,
@@ -18,11 +18,11 @@ import {
   safeNextPath,
   signState,
   verifyState,
-} from '../auth/state.js';
-import { createSession, revokeSession } from '../auth/store.js';
-import type { Config } from '../config.js';
-import type { Database } from '../db/client.js';
-import { GITHUB_ISSUER, type GithubClient, type GithubIdentity } from '../github/client.js';
+} from '../auth/state.ts';
+import { createSession, revokeSession } from '../auth/store.ts';
+import type { Config } from '../config.ts';
+import type { Database } from '../db/client.ts';
+import { GITHUB_ISSUER, type GithubClient, type GithubIdentity } from '../github/client.ts';
 
 /** Why a login round-trip ended early. Read by the SPA's login screen, never by a guard. */
 type DenyReason = 'state' | 'github' | 'forbidden';

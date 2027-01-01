@@ -1,20 +1,24 @@
+# The branch `live` holds the version that is on the server, for a repair before
+# Engram moves to the platform: `main` has another pipeline by then. A push here
+# builds the images, and `scripts/deploy.sh` from this branch puts them online. That
+# script takes `ops/` and `deploy/` from `main`, so a repair there goes to `main`.
+#
 # The file and its job `verify` have the names that they have in the other
 # projects, because `pnpm judge` in the platform repo looks for both.
 name: pipeline
 
 on:
   push:
-    branches: [main]
+    branches: [live]
   pull_request:
 
-# Runs on main queue rather than cancel. A run cancelled between its
-# pushes leaves the api and web `main` tags naming different commits, and
-# `main` is what compose.prod.yaml falls back to. Only one run waits per group
-# and a newer push replaces it, so the newest commit still wins. A pull
+# Runs on live queue rather than cancel. A run cancelled between its
+# pushes leaves a commit with only some of its images. Only one run waits per
+# group and a newer push replaces it, so the newest commit still wins. A pull
 # request has nothing to publish, so its older run is cancelled.
 concurrency:
   group: pipeline-${{ github.ref }}
-  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/live' }}
 
 # Read-only unless a job asks for more; `images` is the only one that does.
 permissions:
@@ -27,10 +31,9 @@ env:
   WALKER_IMAGE: ghcr.io/${{ github.repository_owner }}/engram-walker
 
 jobs:
-  # The merge rule on main asks for this job by name too.
   verify:
     runs-on: ubuntu-latest
-    # A hung run would otherwise hold main's queue for the six-hour default.
+    # A hung run would otherwise hold the queue for the six-hour default.
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v5
@@ -69,7 +72,7 @@ jobs:
 
   images:
     needs: verify
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    if: github.event_name == 'push' && github.ref == 'refs/heads/live'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
@@ -109,15 +112,13 @@ jobs:
           images: ${{ env.API_IMAGE }}
           tags: |
             type=sha,prefix=sha-,format=short
-            type=raw,value=main
       - id: web-meta
         uses: docker/metadata-action@v6
         with:
           images: ${{ env.WEB_IMAGE }}
           tags: |
             type=sha,prefix=sha-,format=short
-            type=raw,value=main
-      # No `main` tag: the slot runs a pinned sha- tag, and a tag that moves
+      # No moving tag: the slot runs a pinned sha- tag, and a tag that moves
       # on every push is one it could be pointed at instead.
       - id: walker-meta
         uses: docker/metadata-action@v6

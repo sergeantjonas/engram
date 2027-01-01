@@ -1,14 +1,14 @@
 import type { FastifyInstance } from 'fastify';
 import { afterEach, describe, expect, it } from 'vitest';
-import { githubStub, testConfig } from '../app.fixture.js';
-import { buildApp } from '../app.js';
+import { githubStub, testConfig } from '../app.fixture.ts';
+import { buildApp } from '../app.ts';
 import {
   OWNER_GITHUB_USER_ID,
   type SessionDb,
   sessionDb,
   signedIn,
-} from '../auth/session.fixture.js';
-import { type TmdbCandidate, type TmdbClient, TmdbError } from '../tmdb/client.js';
+} from '../auth/session.fixture.ts';
+import { type TmdbCandidate, type TmdbClient, TmdbError } from '../tmdb/client.ts';
 
 const witcher: TmdbCandidate = {
   kind: 'show',

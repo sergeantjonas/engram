@@ -1,5 +1,5 @@
 import { type TitleKind, titleKey } from '@engram/shared';
-import type { TmdbEpisode, TmdbTitleDetails } from '../tmdb/client.js';
+import type { TmdbEpisode, TmdbTitleDetails } from '../tmdb/client.ts';
 
 /** A `title` row, ready to write. */
 export interface PlannedTitleRow {

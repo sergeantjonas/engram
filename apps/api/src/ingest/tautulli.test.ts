@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import type { LiveSession } from '../live/sessions.js';
+import type { LiveSession } from '../live/sessions.ts';
 import {
   COMPLETION_THRESHOLD,
   planTautulliPlay,
   readAction,
   readLiveEvent,
   type TautulliPayload,
-} from './tautulli.js';
+} from './tautulli.ts';
 
 /**
  * A payload with fields knocked out, the way Tautulli actually sends them.

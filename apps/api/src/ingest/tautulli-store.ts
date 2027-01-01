@@ -1,7 +1,7 @@
 import { and, eq, sql } from 'drizzle-orm';
-import type { Database } from '../db/client.js';
-import { episodes, titles, watchEvents } from '../db/schema.js';
-import type { PlannedRows } from './tautulli.js';
+import type { Database } from '../db/client.ts';
+import { episodes, titles, watchEvents } from '../db/schema.ts';
+import type { PlannedRows } from './tautulli.ts';
 
 /**
  * Written once, because `watch_state` names this string in its own SQL: the

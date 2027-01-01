@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { githubStub, testConfig } from './app.fixture.js';
-import { buildApp } from './app.js';
-import { sessionDb } from './auth/session.fixture.js';
+import { githubStub, testConfig } from './app.fixture.ts';
+import { buildApp } from './app.ts';
+import { sessionDb } from './auth/session.fixture.ts';
 
 afterEach(() => vi.unstubAllEnvs());
 
@@ -43,5 +43,34 @@ describe('the log', () => {
     expect(log).not.toContain('a-signed-state');
     // The rest is logged whole.
     expect(log).toContain('/api/titles?sort=name');
+  });
+});
+
+describe('the app without given dependencies', () => {
+  const examples = {
+    WEBHOOK_SECRET: 'x'.repeat(16),
+    GITHUB_OAUTH_CLIENT_SECRET: 'example',
+    OAUTH_STATE_SECRET: 'b'.repeat(64),
+    EXAMPLE_SECRETS: 'true',
+    DATABASE_URL: '',
+  };
+  const stub = (env: Record<string, string>) => {
+    for (const [name, value] of Object.entries(env)) vi.stubEnv(name, value);
+  };
+
+  // `platform contract` does this to read the routes.
+  it('starts with the examples of the secrets and no database', async () => {
+    stub(examples);
+    const beforeRoutes = vi.fn();
+    const app = buildApp({ logger: false, beforeRoutes });
+    await app.ready();
+    expect(beforeRoutes).toHaveBeenCalledOnce();
+    expect(app.hasRoute({ method: 'GET', url: '/api/titles' })).toBe(true);
+    await app.close();
+  });
+
+  it('refuses to start without a database url in the image', () => {
+    stub({ ...examples, NODE_ENV: 'production' });
+    expect(() => buildApp({ logger: false })).toThrow(/DATABASE_URL/);
   });
 });

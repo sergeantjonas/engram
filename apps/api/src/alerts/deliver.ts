@@ -1,8 +1,8 @@
 import { eq, sql } from 'drizzle-orm';
 import type { FastifyBaseLogger } from 'fastify';
-import type { Database } from '../db/client.js';
-import { alerts } from '../db/schema.js';
-import { BODY_MAX, type NotifyClient, type NotifyMessage, TITLE_MAX } from '../notify/client.js';
+import type { Database } from '../db/client.ts';
+import { alerts } from '../db/schema.ts';
+import { BODY_MAX, type NotifyClient, type NotifyMessage, TITLE_MAX } from '../notify/client.ts';
 
 type Log = Pick<FastifyBaseLogger, 'info' | 'warn' | 'error'>;
 

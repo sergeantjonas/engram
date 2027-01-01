@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { createNotifyClient } from './client.js';
+import { createNotifyClient } from './client.ts';
 
 const SECRET = 's'.repeat(64);
 const message = { key: 'ready@show:tvdb:452595/s01e0004', title: 'S01E04 is ready' };

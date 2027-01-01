@@ -1,9 +1,9 @@
 import type { SQL } from 'drizzle-orm';
 import { PgDialect } from 'drizzle-orm/pg-core';
 import { describe, expect, it } from 'vitest';
-import type { Database } from '../db/client.js';
-import { type TmdbClient, TmdbError } from '../tmdb/client.js';
-import { backfillEpisodes } from './backfill-episodes.js';
+import type { Database } from '../db/client.ts';
+import { type TmdbClient, TmdbError } from '../tmdb/client.ts';
+import { backfillEpisodes } from './backfill-episodes.ts';
 
 const shows = [
   { id: 'a', name: 'Bleach', tmdbId: '30984' },

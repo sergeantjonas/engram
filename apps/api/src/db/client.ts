@@ -2,7 +2,7 @@ import type { Database as DatabaseOf } from '@vyoh/server/database';
 import { defineRelations } from 'drizzle-orm';
 import { drizzle } from 'drizzle-orm/node-postgres';
 import { Pool } from 'pg';
-import * as schema from './schema.js';
+import * as schema from './schema.ts';
 
 export type Database = DatabaseOf<typeof schema>;
 

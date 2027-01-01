@@ -8,7 +8,7 @@ import {
   safeNextPath,
   signState,
   verifyState,
-} from './state.js';
+} from './state.ts';
 
 const SECRET = 'a'.repeat(64);
 const now = new Date('2026-09-17T12:00:00.000Z');

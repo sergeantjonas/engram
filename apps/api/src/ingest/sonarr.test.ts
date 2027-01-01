@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { planSonarrEvent } from './sonarr.js';
+import { planSonarrEvent } from './sonarr.ts';
 
 /**
  * Bodies shaped the way `v4.0.20.3012`'s `WebhookBase` builds them, trimmed to

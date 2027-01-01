@@ -1,19 +1,18 @@
 import { createHash } from 'node:crypto';
 import type { FastifyInstance } from 'fastify';
 import { afterEach, describe, expect, it } from 'vitest';
-import { buildApp } from '../app.js';
-import { SESSION_COOKIE, STATE_COOKIE } from '../auth/cookies.js';
-import { type StubbedSession, sessionDb, signedIn } from '../auth/session.fixture.js';
-import { STATE_TTL_MS, signState } from '../auth/state.js';
-import type { Config } from '../config.js';
-import type { Database } from '../db/client.js';
-import { type ExchangeResult, GITHUB_ISSUER, type GithubClient } from '../github/client.js';
+import { buildApp } from '../app.ts';
+import { SESSION_COOKIE, STATE_COOKIE } from '../auth/cookies.ts';
+import { type StubbedSession, sessionDb, signedIn } from '../auth/session.fixture.ts';
+import { STATE_TTL_MS, signState } from '../auth/state.ts';
+import type { Config } from '../config.ts';
+import type { Database } from '../db/client.ts';
+import { type ExchangeResult, GITHUB_ISSUER, type GithubClient } from '../github/client.ts';
 
 const STATE_SECRET = 'b'.repeat(64);
 const WEB_ORIGIN = 'http://localhost:2011';
 
 const config: Config = {
-  DATABASE_URL: 'postgres://unused',
   PLEX_ACCOUNT_IDS: ['1'],
   TAUTULLI_USER_IDS: ['7597797'],
   WEBHOOK_SECRET: 'x'.repeat(16),

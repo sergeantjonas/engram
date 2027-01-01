@@ -1,17 +1,17 @@
 import type { Server } from '@vyoh/server';
-import { decideScheduledAlerts } from '../alerts/check.js';
-import type { PlaySignals } from '../alerts/outage-watch.js';
-import { type DecidedAlerts, decideReadyAlerts } from '../alerts/store.js';
-import { secretMatches } from '../auth/secret.js';
-import type { Config } from '../config.js';
-import type { Database } from '../db/client.js';
-import { planSonarrEvent } from '../ingest/sonarr.js';
-import { storeSonarrPlan } from '../ingest/sonarr-store.js';
-import { planTautulliPlay, readAction, readLiveEvent } from '../ingest/tautulli.js';
-import { type StoredPlay, storeTautulliPlay } from '../ingest/tautulli-store.js';
-import type { LiveSessions } from '../live/sessions.js';
-import { fillTitle } from '../titles/fill.js';
-import type { TmdbClient } from '../tmdb/client.js';
+import { decideScheduledAlerts } from '../alerts/check.ts';
+import type { PlaySignals } from '../alerts/outage-watch.ts';
+import { type DecidedAlerts, decideReadyAlerts } from '../alerts/store.ts';
+import { secretMatches } from '../auth/secret.ts';
+import type { Config } from '../config.ts';
+import type { Database } from '../db/client.ts';
+import { planSonarrEvent } from '../ingest/sonarr.ts';
+import { storeSonarrPlan } from '../ingest/sonarr-store.ts';
+import { planTautulliPlay, readAction, readLiveEvent } from '../ingest/tautulli.ts';
+import { type StoredPlay, storeTautulliPlay } from '../ingest/tautulli-store.ts';
+import type { LiveSessions } from '../live/sessions.ts';
+import { fillTitle } from '../titles/fill.ts';
+import type { TmdbClient } from '../tmdb/client.ts';
 
 /**
  * Tautulli's and Sonarr's webhooks: the freshness half of ingest.

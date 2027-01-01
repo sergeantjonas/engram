@@ -1,9 +1,9 @@
 import type { TitleKind } from '@engram/shared';
 import { sql } from 'drizzle-orm';
-import type { Database } from '../db/client.js';
-import { alerts } from '../db/schema.js';
-import type { SonarrPlan } from '../ingest/sonarr.js';
-import { type FollowState, type GridEpisode, planReadyAlert } from './ready.js';
+import type { Database } from '../db/client.ts';
+import { alerts } from '../db/schema.ts';
+import type { SonarrPlan } from '../ingest/sonarr.ts';
+import { type FollowState, type GridEpisode, planReadyAlert } from './ready.ts';
 
 type ImportPlan = Extract<SonarrPlan, { action: 'file' }>;
 

@@ -1,9 +1,9 @@
 import type { FastifyInstance } from 'fastify';
 import { afterEach, describe, expect, it } from 'vitest';
-import { githubStub, testConfig } from '../app.fixture.js';
-import { buildApp } from '../app.js';
-import { sessionDb, signedIn } from '../auth/session.fixture.js';
-import { CSV_HEADER } from '../export/record.js';
+import { githubStub, testConfig } from '../app.fixture.ts';
+import { buildApp } from '../app.ts';
+import { sessionDb, signedIn } from '../auth/session.fixture.ts';
+import { CSV_HEADER } from '../export/record.ts';
 
 let app: FastifyInstance | undefined;
 afterEach(async () => {

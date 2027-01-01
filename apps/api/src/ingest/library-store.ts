@@ -1,7 +1,7 @@
 import { and, eq, lt, notInArray, sql } from 'drizzle-orm';
-import type { Database } from '../db/client.js';
-import { episodes, libraryEpisodes, libraryPresence, titles, watchEvents } from '../db/schema.js';
-import type { LibraryPlan } from './plex-library.js';
+import type { Database } from '../db/client.ts';
+import { episodes, libraryEpisodes, libraryPresence, titles, watchEvents } from '../db/schema.ts';
+import type { LibraryPlan } from './plex-library.ts';
 
 export const SOURCE = 'plex-library';
 

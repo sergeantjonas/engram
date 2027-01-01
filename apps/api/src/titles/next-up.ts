@@ -1,7 +1,7 @@
 import type { WatchPrecision } from '@engram/shared';
 import { sql } from 'drizzle-orm';
-import type { Database } from '../db/client.js';
-import { today } from '../db/today.js';
+import type { Database } from '../db/client.ts';
+import { today } from '../db/today.ts';
 
 /** An episode named by where it sits, which is how the band says it. */
 export interface NextUpEpisode {

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { sessionDb } from '../auth/session.fixture.js';
-import { nextUp } from './next-up.js';
+import { sessionDb } from '../auth/session.fixture.ts';
+import { nextUp } from './next-up.ts';
 
 /**
  * The statement itself is verified against the real database — LATERAL and a

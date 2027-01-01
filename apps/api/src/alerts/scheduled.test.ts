@@ -5,7 +5,7 @@ import {
   planOverdueAlert,
   planStuckAlert,
   type ShowState,
-} from './scheduled.js';
+} from './scheduled.ts';
 
 const show = (over: Partial<ShowState> = {}): ShowState => ({
   title: { kind: 'show', ids: { tvdb: '452595' } },

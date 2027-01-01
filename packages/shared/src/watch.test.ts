@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { manualEventId, parseWatchedAt } from './watch.js';
+import { manualEventId, parseWatchedAt } from './watch.ts';
 
 const iso = (moment: ReturnType<typeof parseWatchedAt>) => moment?.watchedAt?.toISOString() ?? null;
 

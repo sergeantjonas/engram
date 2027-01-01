@@ -1,12 +1,11 @@
-import { OWNER_GITHUB_USER_ID } from './auth/session.fixture.js';
-import type { Config } from './config.js';
-import type { GithubClient } from './github/client.js';
+import { OWNER_GITHUB_USER_ID } from './auth/session.fixture.ts';
+import type { Config } from './config.ts';
+import type { GithubClient } from './github/client.ts';
 
 export const WEB_ORIGIN = 'http://localhost:2011';
 
 /** What `loadConfig` would have produced, for a test that drives `buildApp`. */
 export const testConfig: Config = {
-  DATABASE_URL: 'postgres://unused',
   PLEX_ACCOUNT_IDS: ['1'],
   TAUTULLI_USER_IDS: ['7597797'],
   WEBHOOK_SECRET: 'x'.repeat(16),

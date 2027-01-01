@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { createTmdbClient, TmdbError } from './client.js';
+import { createTmdbClient, TmdbError } from './client.ts';
 
 /**
  * The URL of the first call, as a URL.

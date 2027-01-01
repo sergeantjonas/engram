@@ -8,6 +8,9 @@
     // other's, so this builds where the shared settings only check.
     "noEmit": false,
     "allowImportingTsExtensions": false,
+    // Imports name the `.ts` file, as Node wants them when it runs the TypeScript
+    // itself. In the compiled JavaScript they name the `.js` beside it.
+    "rewriteRelativeImportExtensions": true,
     "declaration": true,
     "declarationMap": true,
     "sourceMap": true,

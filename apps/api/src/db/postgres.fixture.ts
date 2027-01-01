@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { sql } from 'drizzle-orm';
 import { migrate } from 'drizzle-orm/node-postgres/migrator';
 import type { TestProject } from 'vitest/node';
-import { createDatabase } from './client.js';
+import { createDatabase } from './client.ts';
 
 declare module 'vitest' {
   interface ProvidedContext {

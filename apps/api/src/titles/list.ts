@@ -1,7 +1,7 @@
 import type { TitleKind, WatchPrecision } from '@engram/shared';
 import { sql } from 'drizzle-orm';
-import type { Database } from '../db/client.js';
-import { deriveState, type TitleState } from './plan.js';
+import type { Database } from '../db/client.ts';
+import { deriveState, type TitleState } from './plan.ts';
 
 /** One card on the wall. */
 export interface TitleSummary {

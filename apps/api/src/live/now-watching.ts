@@ -1,8 +1,8 @@
 import type { TitleKind } from '@engram/shared';
 import { inArray } from 'drizzle-orm';
-import type { Database } from '../db/client.js';
-import { titles as titleTable } from '../db/schema.js';
-import type { LiveSession, LiveSessions, LiveState } from './sessions.js';
+import type { Database } from '../db/client.ts';
+import { titles as titleTable } from '../db/schema.ts';
+import type { LiveSession, LiveSessions, LiveState } from './sessions.ts';
 
 /**
  * One live session, as the public read answers it: the title, the episode and

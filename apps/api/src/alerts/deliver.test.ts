@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
-import { sessionDb } from '../auth/session.fixture.js';
-import type { NotifyMessage, PostOutcome } from '../notify/client.js';
-import { composeMessage, deliverAlerts, type PendingAlert } from './deliver.js';
+import { sessionDb } from '../auth/session.fixture.ts';
+import type { NotifyMessage, PostOutcome } from '../notify/client.ts';
+import { composeMessage, deliverAlerts, type PendingAlert } from './deliver.ts';
 
 const WEB = 'https://engram.vyoh.gg';
 

@@ -1,8 +1,8 @@
 import { PgDialect } from 'drizzle-orm/pg-core';
 import { describe, expect, it } from 'vitest';
-import { sessionDb } from '../auth/session.fixture.js';
-import { SOURCE, storeLibrary } from './library-store.js';
-import type { LibraryPlan } from './plex-library.js';
+import { sessionDb } from '../auth/session.fixture.ts';
+import { SOURCE, storeLibrary } from './library-store.ts';
+import type { LibraryPlan } from './plex-library.ts';
 
 /** A fragment drizzle was handed, rendered so a missing term shows. */
 const render = (fragment: unknown) =>

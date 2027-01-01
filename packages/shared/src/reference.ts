@@ -1,4 +1,4 @@
-import type { TitleKind } from './ids.js';
+import type { TitleKind } from './ids.ts';
 
 /**
  * A title named outright rather than searched for: an IMDb id, or a TMDB page.

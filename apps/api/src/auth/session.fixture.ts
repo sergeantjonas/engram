@@ -1,6 +1,6 @@
-import type { Database } from '../db/client.js';
-import { SESSION_COOKIE } from './cookies.js';
-import { SESSION_ABSOLUTE_TTL_MS, SESSION_TTL_MS } from './session.js';
+import type { Database } from '../db/client.ts';
+import { SESSION_COOKIE } from './cookies.ts';
+import { SESSION_ABSOLUTE_TTL_MS, SESSION_TTL_MS } from './session.ts';
 
 /** The id the test `Config` calls the owner. */
 export const OWNER_GITHUB_USER_ID = '10808486';

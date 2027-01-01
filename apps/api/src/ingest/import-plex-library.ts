@@ -8,11 +8,11 @@ import { readdir, readFile, stat } from 'node:fs/promises';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { sql } from 'drizzle-orm';
-import { loadDatabaseUrl } from '../config.js';
-import { createDatabase } from '../db/client.js';
-import { titles, watchEvents } from '../db/schema.js';
-import { SOURCE, storeLibrary } from './library-store.js';
-import { checkComplete, type PlexLibrarySection, planLibrary } from './plex-library.js';
+import { loadDatabaseUrl } from '../config.ts';
+import { createDatabase } from '../db/client.ts';
+import { titles, watchEvents } from '../db/schema.ts';
+import { SOURCE, storeLibrary } from './library-store.ts';
+import { checkComplete, type PlexLibrarySection, planLibrary } from './plex-library.ts';
 
 const TOOLS_OUT = new URL('../../../../tools/out/', import.meta.url);
 

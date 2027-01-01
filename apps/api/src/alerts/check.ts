@@ -1,9 +1,9 @@
 import type { ExternalIds, TitleKind } from '@engram/shared';
 import { type SQL, sql } from 'drizzle-orm';
-import type { Database } from '../db/client.js';
-import { alerts } from '../db/schema.js';
-import { today } from '../db/today.js';
-import { type AlertDecision, type GridEpisode, RECENT_DAYS } from './ready.js';
+import type { Database } from '../db/client.ts';
+import { alerts } from '../db/schema.ts';
+import { today } from '../db/today.ts';
+import { type AlertDecision, type GridEpisode, RECENT_DAYS } from './ready.ts';
 import {
   type BlockedEpisode,
   type EpisodeState,
@@ -11,7 +11,7 @@ import {
   planOverdueAlert,
   planStuckAlert,
   type ShowState,
-} from './scheduled.js';
+} from './scheduled.ts';
 
 interface CandidateRow extends Record<string, unknown> {
   id: string;

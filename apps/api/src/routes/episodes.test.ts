@@ -1,13 +1,13 @@
 import type { FastifyInstance } from 'fastify';
 import { afterEach, describe, expect, it } from 'vitest';
-import { githubStub, testConfig } from '../app.fixture.js';
-import { buildApp } from '../app.js';
+import { githubStub, testConfig } from '../app.fixture.ts';
+import { buildApp } from '../app.ts';
 import {
   OWNER_GITHUB_USER_ID,
   type SessionDb,
   sessionDb,
   signedIn,
-} from '../auth/session.fixture.js';
+} from '../auth/session.fixture.ts';
 
 const EPISODE = '97415017-7272-42b9-8b41-169d707f8004';
 

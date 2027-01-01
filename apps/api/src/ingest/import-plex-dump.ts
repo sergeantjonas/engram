@@ -10,11 +10,11 @@ import { readdir, readFile, stat } from 'node:fs/promises';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { and, eq, sql } from 'drizzle-orm';
-import { loadDatabaseUrl } from '../config.js';
-import { createDatabase } from '../db/client.js';
-import { episodes, titles, watchEvents } from '../db/schema.js';
-import { PLEX_ACCOUNT_IDS } from '../settings.js';
-import { type PlexHistoryRow, planImport, type ResolvedTitle } from './plex-dump.js';
+import { loadDatabaseUrl } from '../config.ts';
+import { createDatabase } from '../db/client.ts';
+import { episodes, titles, watchEvents } from '../db/schema.ts';
+import { PLEX_ACCOUNT_IDS } from '../settings.ts';
+import { type PlexHistoryRow, planImport, type ResolvedTitle } from './plex-dump.ts';
 
 const TOOLS_OUT = new URL('../../../../tools/out/', import.meta.url);
 

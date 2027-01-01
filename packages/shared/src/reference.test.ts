@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { parseTitleReference } from './reference.js';
+import { parseTitleReference } from './reference.ts';
 
 describe('parseTitleReference', () => {
   it('reads a bare IMDb id', () => {

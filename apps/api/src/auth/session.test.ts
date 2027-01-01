@@ -9,7 +9,7 @@ import {
   SESSION_EXTEND_AFTER_MS,
   SESSION_TTL_MS,
   type SessionWindow,
-} from './session.js';
+} from './session.ts';
 
 const now = new Date('2026-09-17T12:00:00.000Z');
 const at = (ms: number): Date => new Date(now.getTime() + ms);

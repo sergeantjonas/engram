@@ -10,7 +10,7 @@ import {
   NO_SESSIONS,
   PAUSED_TTL_MS,
   PLAYING_GRACE_MS,
-} from './sessions.js';
+} from './sessions.ts';
 
 const T = 1_790_018_788_000;
 const OWNER = '7597797';

@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { createCheckIn } from './check-in.js';
+import { createCheckIn } from './check-in.ts';
 
 const answering = (...statuses: number[]) =>
   vi.fn(async (_url: unknown, _init?: RequestInit) => {

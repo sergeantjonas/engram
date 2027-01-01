@@ -5,7 +5,7 @@ import {
   parseCookieHeader,
   SESSION_COOKIE,
   serializeCookie,
-} from './cookies.js';
+} from './cookies.ts';
 
 const options = { maxAgeMs: 60_000, secure: false, domain: undefined };
 

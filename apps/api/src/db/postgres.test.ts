@@ -1,17 +1,17 @@
 import { eq, sql } from 'drizzle-orm';
 import { afterAll, describe, expect, inject, it, vi } from 'vitest';
-import { githubStub, testConfig } from '../app.fixture.js';
-import { buildApp } from '../app.js';
-import { SESSION_COOKIE } from '../auth/cookies.js';
-import { OWNER_GITHUB_USER_ID } from '../auth/session.fixture.js';
-import { createSession } from '../auth/store.js';
-import { storeLibrary } from '../ingest/library-store.js';
-import { titleDetail } from '../titles/detail.js';
-import { history } from '../titles/history.js';
-import { nextUp } from '../titles/next-up.js';
-import { type TmdbClient, TmdbError } from '../tmdb/client.js';
-import { createDatabase } from './client.js';
-import { episodeGaps, episodes, jobs, titles, watchEvents, watchState } from './schema.js';
+import { githubStub, testConfig } from '../app.fixture.ts';
+import { buildApp } from '../app.ts';
+import { SESSION_COOKIE } from '../auth/cookies.ts';
+import { OWNER_GITHUB_USER_ID } from '../auth/session.fixture.ts';
+import { createSession } from '../auth/store.ts';
+import { storeLibrary } from '../ingest/library-store.ts';
+import { titleDetail } from '../titles/detail.ts';
+import { history } from '../titles/history.ts';
+import { nextUp } from '../titles/next-up.ts';
+import { type TmdbClient, TmdbError } from '../tmdb/client.ts';
+import { createDatabase } from './client.ts';
+import { episodeGaps, episodes, jobs, titles, watchEvents, watchState } from './schema.ts';
 
 // The only tests on a real Postgres. Every other suite stubs the database, so
 // what the driver makes of a value shows here or nowhere.

@@ -1,4 +1,4 @@
-import type { NotifyMessage } from '../notify/client.js';
+import type { NotifyMessage } from '../notify/client.ts';
 
 /**
  * When the owner's plays may be missing from the record.
@@ -79,20 +79,20 @@ export function planOutage(input: OutageInput): OutagePlan {
 
 const DAY = 24 * 60 * 60_000;
 
-/** In the process's own timezone, which production sets to the owner's. */
-function when(at: Date, timeZone?: string): string {
+/** In the owner's time, whatever the zone of the server is. */
+function when(at: Date): string {
   return new Intl.DateTimeFormat('en-GB', {
     day: 'numeric',
     month: 'short',
     hour: '2-digit',
     minute: '2-digit',
-    ...(timeZone === undefined ? {} : { timeZone }),
+    timeZone: 'Europe/Brussels',
   }).format(at);
 }
 
-function whatHappened(outage: NewOutage & { endedAt: Date }, timeZone?: string): string {
-  const from = when(outage.startedAt, timeZone);
-  const span = `from ${from} to ${when(outage.endedAt, timeZone)}`;
+function whatHappened(outage: NewOutage & { endedAt: Date }): string {
+  const from = when(outage.startedAt);
+  const span = `from ${from} to ${when(outage.endedAt)}`;
   switch (outage.reason) {
     case 'plex-lost':
       return `Tautulli had lost Plex ${span}.`;
@@ -110,20 +110,20 @@ function whatHappened(outage: NewOutage & { endedAt: Date }, timeZone?: string):
  * is over that a walk is due, again every day until one arrives. The key names
  * the message, so the hub delivers each once however often it is posted.
  */
-export function composeOutage(outage: NewOutage, now: Date, timeZone?: string): NotifyMessage {
+export function composeOutage(outage: NewOutage, now: Date): NotifyMessage {
   const { startedAt, endedAt, reason } = outage;
   if (endedAt === null) {
     return {
       key: `plays-lost@${startedAt.toISOString()}`,
       title: reason === 'plex-lost' ? 'Tautulli has lost Plex' : 'Tautulli does not answer',
-      body: `Since ${when(startedAt, timeZone)}. What you watch does not reach Engram until it is back.`,
+      body: `Since ${when(startedAt)}. What you watch does not reach Engram until it is back.`,
     };
   }
   const day = Math.max(0, Math.floor((now.getTime() - endedAt.getTime()) / DAY));
   return {
     key: `walk-due@${endedAt.toISOString()}@${day}`,
     title: 'Run a walk: plays may be missing',
-    body: `${whatHappened({ ...outage, endedAt }, timeZone)}\nRun pnpm walk in the Engram folder on the laptop.`,
+    body: `${whatHappened({ ...outage, endedAt })}\nRun pnpm walk in the Engram folder on the laptop.`,
   };
 }
 

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { sessionDb } from '../auth/session.fixture.js';
-import type { SonarrPlan } from '../ingest/sonarr.js';
-import { decideReadyAlerts } from './store.js';
+import { sessionDb } from '../auth/session.fixture.ts';
+import type { SonarrPlan } from '../ingest/sonarr.ts';
+import { decideReadyAlerts } from './store.ts';
 
 const now = new Date('2026-10-07T20:00:00Z');
 

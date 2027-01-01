@@ -1,7 +1,7 @@
 import type { TitleKind, WatchPrecision } from '@engram/shared';
 import { sql } from 'drizzle-orm';
-import type { Database } from '../db/client.js';
-import { MANUAL_SOURCE } from '../watch/plan.js';
+import type { Database } from '../db/client.ts';
+import { MANUAL_SOURCE } from '../watch/plan.ts';
 
 /** What the export will hold, said before it is downloaded. */
 export interface RecordSummary {

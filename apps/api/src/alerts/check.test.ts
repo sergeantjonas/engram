@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { sessionDb } from '../auth/session.fixture.js';
-import { decideScheduledAlerts } from './check.js';
+import { sessionDb } from '../auth/session.fixture.ts';
+import { decideScheduledAlerts } from './check.ts';
 
 const now = new Date('2026-10-08T03:30:00Z');
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { TitleRef } from './ids.js';
+import type { TitleRef } from './ids.ts';
 import {
   canonicalSource,
   episodeKey,
@@ -7,7 +7,7 @@ import {
   resolutionCandidates,
   sameTitle,
   titleKey,
-} from './ids.js';
+} from './ids.ts';
 
 const show: TitleRef = { kind: 'show', ids: { tvdb: '392276', tmdb: '111110' } };
 const movie: TitleRef = { kind: 'movie', ids: { tvdb: '357931', tmdb: '1311031' } };

@@ -1,15 +1,15 @@
 import { and, desc, eq, isNotNull, isNull, lte } from 'drizzle-orm';
 import type { FastifyBaseLogger } from 'fastify';
-import type { Database } from '../db/client.js';
-import { playOutages, playWatch } from '../db/schema.js';
-import type { NotifyClient, NotifyMessage } from '../notify/client.js';
+import type { Database } from '../db/client.ts';
+import { playOutages, playWatch } from '../db/schema.ts';
+import type { NotifyClient, NotifyMessage } from '../notify/client.ts';
 import {
   composeOutage,
   composeTokenRefused,
   type Failures,
   planOutage,
   type TautulliStatus,
-} from './outage.js';
+} from './outage.ts';
 
 type Log = Pick<FastifyBaseLogger, 'info' | 'warn' | 'error'>;
 

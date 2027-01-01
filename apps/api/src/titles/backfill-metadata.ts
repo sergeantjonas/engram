@@ -1,16 +1,16 @@
 import { and, eq, isNotNull, isNull, sql } from 'drizzle-orm';
-import type { Database } from '../db/client.js';
+import type { Database } from '../db/client.ts';
 import {
   collections as collectionTable,
   collectionParts as partTable,
   titles as titleTable,
-} from '../db/schema.js';
+} from '../db/schema.ts';
 import {
   type TmdbClient,
   type TmdbCollectionPart,
   TmdbError,
   type TmdbTitleDetails,
-} from '../tmdb/client.js';
+} from '../tmdb/client.ts';
 
 export interface MetadataBackfillResult {
   name: string;

@@ -1,10 +1,10 @@
 import { PgDialect } from 'drizzle-orm/pg-core';
 import type { FastifyInstance } from 'fastify';
 import { afterEach, describe, expect, it } from 'vitest';
-import { githubStub, testConfig } from '../app.fixture.js';
-import { buildApp } from '../app.js';
-import { OWNER_GITHUB_USER_ID, sessionDb, signedIn } from '../auth/session.fixture.js';
-import { toScope } from './watch-events.js';
+import { githubStub, testConfig } from '../app.fixture.ts';
+import { buildApp } from '../app.ts';
+import { OWNER_GITHUB_USER_ID, sessionDb, signedIn } from '../auth/session.fixture.ts';
+import { toScope } from './watch-events.ts';
 
 const titleId = '5e2f6f0c-6a5e-4f3b-9a4f-2b1d1c0e9a77';
 

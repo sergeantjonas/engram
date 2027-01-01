@@ -1,8 +1,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import type { TautulliStatus } from './alerts/outage.js';
-import { githubStub, testConfig } from './app.fixture.js';
-import { type AppDeps, buildApp } from './app.js';
-import { sessionDb } from './auth/session.fixture.js';
+import type { TautulliStatus } from './alerts/outage.ts';
+import { githubStub, testConfig } from './app.fixture.ts';
+import { type AppDeps, buildApp } from './app.ts';
+import { sessionDb } from './auth/session.fixture.ts';
 
 let app: ReturnType<typeof buildApp> | undefined;
 

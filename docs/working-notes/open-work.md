@@ -510,6 +510,10 @@ the viewer wants of a title. The SPA calls all four.
 
 ## Done
 
+- **2027-01-01** — Ready to become one package, without moving a file. Imports
+  name the `.ts` file, the tests of `tools/` run in Vitest, and the app starts
+  from the examples of its secrets. Once the files have moved, an urgent repair
+  of the live site is built from the branch `live`.
 - **2026-12-31** — `portfolio/`, what Prism shows of Engram, with pictures that
   `pnpm run pictures` takes of the built web app. Every title, poster and play in
   them is made up. `AGENTS.md` says what a change to it needs.

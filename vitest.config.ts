@@ -1,6 +1,10 @@
+import { testDatabase } from '@vyoh/platform/vitest';
 import { configDefaults, defineConfig } from 'vitest/config';
 
-const POSTGRES_TESTS = 'apps/api/src/db/postgres.test.ts';
+const POSTGRES_TESTS = 'src/server/db/postgres.test.ts';
+// `platform verify` sets EXAMPLE_SECRETS, with which the work in the background never
+// starts. The suites that test that work have stubs for whatever it calls.
+const env = { LOG_LEVEL: 'fatal', EXAMPLE_SECRETS: '' };
 
 export default defineConfig({
   test: {
@@ -8,23 +12,23 @@ export default defineConfig({
       {
         test: {
           name: 'node',
-          include: ['apps/api/src/**/*.test.ts', 'packages/*/src/**/*.test.ts'],
+          include: ['src/{server,contract}/**/*.test.ts'],
           exclude: [...configDefaults.exclude, POSTGRES_TESTS],
-          env: { LOG_LEVEL: 'fatal' },
+          env,
         },
       },
-      // On a real Postgres, which the fixture starts in Docker.
-      {
-        test: {
-          name: 'postgres',
-          include: [POSTGRES_TESTS],
-          env: { LOG_LEVEL: 'fatal' },
-          globalSetup: ['apps/api/src/db/postgres.fixture.ts'],
-        },
-      },
+      // On a real Postgres. Every other suite stubs the database.
+      { test: { name: 'postgres', include: [POSTGRES_TESTS], env, ...testDatabase } },
       { test: { name: 'tools', include: ['tools/*.test.mjs'] } },
-      // Brings its own environment (happy-dom) and Vite plugins from its config.
-      'apps/web',
+      {
+        extends: './vite.config.ts',
+        test: {
+          name: 'web',
+          environment: 'happy-dom',
+          include: ['src/web/**/*.test.{ts,tsx}', 'tests/route-tree.test.ts'],
+          setupFiles: ['src/web/test-setup.ts'],
+        },
+      },
     ],
   },
 });

@@ -4,7 +4,7 @@
 // Idempotent: re-running converges rather than duplicating, because every event
 // carries its Plex historyKey as source_event_id.
 //
-//   node dist/ingest/import-plex-dump.js [dump.json] [resolved.json]
+//   pnpm import:plex [dump.json] [resolved.json]
 
 import { readdir, readFile, stat } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -16,7 +16,7 @@ import { episodes, titles, watchEvents } from '../db/schema.ts';
 import { PLEX_ACCOUNT_IDS } from '../settings.ts';
 import { type PlexHistoryRow, planImport, type ResolvedTitle } from './plex-dump.ts';
 
-const TOOLS_OUT = new URL('../../../../tools/out/', import.meta.url);
+const TOOLS_OUT = new URL('../../../tools/out/', import.meta.url);
 
 async function newestMatching(prefix: string): Promise<string> {
   const dir = fileURLToPath(TOOLS_OUT);

@@ -1,4 +1,4 @@
-import { type ExternalIds, episodeKey, type TitleKind } from '@engram/shared';
+import { type ExternalIds, episodeKey, type TitleKind } from '../../contract/index.ts';
 
 /**
  * How recently an episode must have aired for its arrival to be news.

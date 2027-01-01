@@ -1,5 +1,5 @@
-import type { TitleKind } from '@engram/shared';
 import { inArray } from 'drizzle-orm';
+import type { TitleKind } from '../../contract/index.ts';
 import type { Database } from '../db/client.ts';
 import { titles as titleTable } from '../db/schema.ts';
 import type { LiveSession, LiveSessions, LiveState } from './sessions.ts';

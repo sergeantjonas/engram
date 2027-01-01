@@ -30,7 +30,7 @@ export type Answer = { json: unknown } | { type: string; body: string | Buffer }
 type Size = { width: number; height: number };
 
 const ROOT = join(import.meta.dirname, '..');
-const BUILT = join(ROOT, 'apps/web/dist');
+const BUILT = join(ROOT, 'dist/web');
 const PORTFOLIO = join(ROOT, 'portfolio');
 const ORIGIN = 'http://localhost';
 const PLACE = { locale: 'en-GB', timezoneId: 'Europe/Brussels' };

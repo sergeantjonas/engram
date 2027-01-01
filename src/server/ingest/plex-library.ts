@@ -4,7 +4,7 @@ import {
   type TitleKind,
   titleKey,
   type WatchPrecision,
-} from '@engram/shared';
+} from '../../contract/index.ts';
 
 /** An episode as it appears under a show in a dump from `tools/dump-library.mjs`. */
 export interface PlexLeaf {

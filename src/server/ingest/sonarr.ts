@@ -1,5 +1,5 @@
-import { type ExternalIds, episodeKey, titleKey } from '@engram/shared';
 import { z } from 'zod';
+import { type ExternalIds, episodeKey, titleKey } from '../../contract/index.ts';
 
 /** What Sonarr did to an episode's file. Mirrors `library_event_kind`. */
 export type LibraryEventKind = 'grab' | 'import' | 'delete' | 'blocked';

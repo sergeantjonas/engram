@@ -1,0 +1,25 @@
+{
+  "$schema": "./node_modules/@vyoh/platform/project.schema.json",
+  "name": "engram", // a-z, 0-9 and dashes; folder, image and container
+  "address": "engram.vyoh.gg",
+  "database": "postgres-18",
+  // It used 235 MB at most on the server, with the nightly backfill.
+  "memory": 512,
+  "secrets": {
+    // Of the OAuth app at GitHub. Its id is in src/server/settings.ts.
+    "GITHUB_OAUTH_CLIENT_SECRET": "example",
+    // Signs the state of a sign-in: openssl rand -hex 32
+    "OAUTH_STATE_SECRET": "0000000000000000000000000000000000000000000000000000000000000000",
+    // What Tautulli and Sonarr send along.
+    "WEBHOOK_SECRET": "example-of-a-webhook-secret",
+    // What the library walk sends along, and the one Plex server that it may be of.
+    "INGEST_SECRET": "example-of-an-ingest-secret",
+    "PLEX_SERVER_ID": "0000000000000000000000000000000000000000",
+    "TMDB_API_KEY": "example",
+    // Names Engram to notify.vyoh.gg, where its alerts go.
+    "NOTIFY_SECRET": "example-of-a-secret-for-the-notify-hub",
+    // For healthchecks.io, which hears how the nightly backfill ended.
+    "HC_PING_KEY": "example"
+  },
+  "audience": "users" // "users", or "me" for a personal tool
+}

@@ -1,5 +1,5 @@
-import { parseWatchedAt, UNDATED } from '@engram/shared';
 import { describe, expect, it } from 'vitest';
+import { parseWatchedAt, UNDATED } from '../../contract/index.ts';
 import { type EpisodeSlot, planWatchEvents, type WatchMark } from './plan.ts';
 
 const show = { id: 'title-uuid', key: 'show:tvdb:392276', kind: 'show' as const };

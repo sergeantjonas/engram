@@ -1,4 +1,4 @@
-import type { ExternalIds, TitleKind, TitleReference } from '@engram/shared';
+import type { ExternalIds, TitleKind, TitleReference } from '../../contract/index.ts';
 
 const BASE_URL = 'https://api.themoviedb.org/3';
 const TIMEOUT_MS = 8000;

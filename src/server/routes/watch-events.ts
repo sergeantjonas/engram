@@ -1,7 +1,7 @@
-import { parseWatchedAt } from '@engram/shared';
 import type { Server } from '@vyoh/server';
 import { and, eq, inArray, isNull } from 'drizzle-orm';
 import { z } from 'zod';
+import { parseWatchedAt } from '../../contract/index.ts';
 import type { Database } from '../db/client.ts';
 import {
   episodes as episodeTable,

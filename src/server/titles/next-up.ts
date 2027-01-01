@@ -1,5 +1,5 @@
-import type { WatchPrecision } from '@engram/shared';
 import { sql } from 'drizzle-orm';
+import type { WatchPrecision } from '../../contract/index.ts';
 import type { Database } from '../db/client.ts';
 import { today } from '../db/today.ts';
 

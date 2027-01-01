@@ -1,4 +1,9 @@
-import { type ExternalIds, type TitleKind, titleKey, type WatchPrecision } from '@engram/shared';
+import {
+  type ExternalIds,
+  type TitleKind,
+  titleKey,
+  type WatchPrecision,
+} from '../../contract/index.ts';
 
 /** A row as it appears in a dump written by `tools/dump-plex-history.mjs`. */
 export interface PlexHistoryRow {

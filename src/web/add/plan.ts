@@ -1,4 +1,4 @@
-import { parseWatchedAt, type WatchPrecision } from '@engram/shared';
+import { parseWatchedAt, type WatchPrecision } from '../../contract/index.ts';
 import type { AddedSeason, AddedTitle, WatchScope } from '../api/titles.ts';
 
 /**

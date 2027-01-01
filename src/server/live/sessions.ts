@@ -1,4 +1,4 @@
-import type { TitleKind } from '@engram/shared';
+import type { TitleKind } from '../../contract/index.ts';
 
 /**
  * What is playing right now, as Tautulli last said it.

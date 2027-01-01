@@ -1,5 +1,5 @@
-import type { TitleKind, WatchPrecision } from '@engram/shared';
 import { sql } from 'drizzle-orm';
+import type { TitleKind, WatchPrecision } from '../../contract/index.ts';
 import type { Database } from '../db/client.ts';
 import { MANUAL_SOURCE } from '../watch/plan.ts';
 

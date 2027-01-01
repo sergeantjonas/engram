@@ -71,7 +71,7 @@ describe('the shell', () => {
     await renderAt('/');
 
     const link = await screen.findByRole('link', { name: 'Sign in' });
-    expect(link.getAttribute('href')).toBe('http://localhost:2012/api/auth/github/login?next=%2F');
+    expect(link.getAttribute('href')).toBe('/api/auth/github/login?next=%2F');
     expect(calls.find((call) => call.url.endsWith('/auth/me'))).toMatchObject({
       init: { credentials: 'include' },
     });
@@ -434,9 +434,7 @@ describe('the wall', () => {
     await screen.findByRole('heading', { name: 'Bleach' });
     // The whole library in one request: a count of what survived the filter is
     // not a count, and every chip carries one.
-    expect(calls.find((call) => call.url.includes('/titles'))?.url).toBe(
-      'http://localhost:2012/api/titles',
-    );
+    expect(calls.find((call) => call.url.includes('/titles'))?.url).toBe('/api/titles');
     // Narrowed in the browser, so the seen film is off the wall while its
     // chip still knows about it.
     expect(screen.queryByRole('heading', { name: 'Heat' })).toBeNull();
@@ -970,7 +968,7 @@ describe('the wall', () => {
 
     await screen.findByRole('link', { name: 'Hide excluded' });
     expect(calls.find((call) => call.url.includes('/titles'))?.url).toBe(
-      'http://localhost:2012/api/titles?includeExcluded=true',
+      '/api/titles?includeExcluded=true',
     );
   });
 
@@ -1454,7 +1452,7 @@ describe('the title page', () => {
 
     await screen.findByRole('button', { name: 'Episode 5: WAX ON, WAX OFF, not seen, missing' });
     const put = calls.find((call) => call.init?.method === 'PUT');
-    expect(put?.url).toBe(`http://localhost:2012/api/episodes/${hole.id}/gap`);
+    expect(put?.url).toBe(`/api/episodes/${hole.id}/gap`);
     expect(JSON.parse(String(put?.init?.body))).toEqual({
       reason: 'missing',
       note: 'Sonarr never grabbed it',
@@ -1473,7 +1471,7 @@ describe('the title page', () => {
 
     await screen.findByRole('button', { name: 'Episode 5: WAX ON, WAX OFF, seen' });
     const post = calls.find((call) => call.init?.method === 'POST');
-    expect(post?.url).toBe('http://localhost:2012/api/watch-events');
+    expect(post?.url).toBe('/api/watch-events');
     // The date as written, so the API reads a year off its shape rather than
     // being handed the first of January.
     expect(JSON.parse(String(post?.init?.body))).toEqual({
@@ -1522,8 +1520,8 @@ describe('the title page', () => {
     expect(screen.queryByRole('button', { name: /show/ })).toBeNull();
     const pages = calls.filter((call) => call.url.includes('/activity')).map((call) => call.url);
     expect(pages).toEqual([
-      `http://localhost:2012/api/titles/${TITLE_ID}/activity?offset=0&limit=50`,
-      `http://localhost:2012/api/titles/${TITLE_ID}/activity?offset=50&limit=50`,
+      `/api/titles/${TITLE_ID}/activity?offset=0&limit=50`,
+      `/api/titles/${TITLE_ID}/activity?offset=50&limit=50`,
     ]);
   });
 
@@ -1838,7 +1836,7 @@ describe('the title page', () => {
 
     await screen.findByText('Took back 1 play.');
     expect(calls.find((call) => call.init?.method === 'DELETE')?.url).toBe(
-      `http://localhost:2012/api/watch-events?titleId=${TITLE_ID}&season=2&episode=4`,
+      `/api/watch-events?titleId=${TITLE_ID}&season=2&episode=4`,
     );
   });
 
@@ -1874,7 +1872,7 @@ describe('the title page', () => {
 
     await screen.findByText('Took back 12 plays.');
     expect(calls.find((call) => call.init?.method === 'DELETE')?.url).toBe(
-      `http://localhost:2012/api/watch-events?titleId=${TITLE_ID}`,
+      `/api/watch-events?titleId=${TITLE_ID}`,
     );
   });
 
@@ -2208,7 +2206,7 @@ describe('the title page', () => {
     // A patch: the two it did not name are left alone, or dropping a show
     // would quietly un-exclude it.
     const put = calls.find((call) => call.init?.method === 'PUT');
-    expect(put?.url).toBe(`http://localhost:2012/api/titles/${TITLE_ID}/intent`);
+    expect(put?.url).toBe(`/api/titles/${TITLE_ID}/intent`);
     expect(JSON.parse(String(put?.init?.body))).toEqual({ want: true });
 
     // And back off again, which is the half a toggle usually gets wrong.
@@ -2407,7 +2405,7 @@ describe('adding a title', () => {
 
     expect(screen.getByRole('heading', { name: 'Sign in' })).toBeDefined();
     expect(screen.getByRole('link', { name: 'Continue with GitHub' }).getAttribute('href')).toBe(
-      'http://localhost:2012/api/auth/github/login?next=%2Fadd',
+      '/api/auth/github/login?next=%2Fadd',
     );
     // Turned away before TMDB was asked anything on their behalf.
     expect(calls.some((call) => call.url.includes('/search'))).toBe(false);
@@ -2427,9 +2425,7 @@ describe('adding a title', () => {
     await renderAt('/add?q=heat');
 
     await screen.findByRole('heading', { name: /^Heat/ });
-    expect(calls.find((call) => call.url.includes('/search'))?.url).toBe(
-      'http://localhost:2012/api/search?q=heat',
-    );
+    expect(calls.find((call) => call.url.includes('/search'))?.url).toBe('/api/search?q=heat');
     expect(screen.getByText('A crew of thieves.')).toBeDefined();
     expect(screen.getByRole('heading', { name: /Breaking Bad/ }).textContent).toContain('series');
   });
@@ -2475,7 +2471,7 @@ describe('adding a title', () => {
 
     await screen.findByText('Heat is on the record as wanted.');
     const put = calls.find((call) => call.url.endsWith('/intent'));
-    expect(put?.url).toBe('http://localhost:2012/api/titles/title-949/intent');
+    expect(put?.url).toBe('/api/titles/title-949/intent');
     expect(JSON.parse(String(put?.init?.body))).toEqual({ want: true });
     // Still on the results, the title held back with the rest of the record.
     expect(screen.getByText(/1 result already on the record/)).toBeDefined();
@@ -2542,8 +2538,8 @@ describe('adding a title', () => {
       expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Show them' })),
     );
     expect(calls.filter((call) => call.url.endsWith('/intent')).map((call) => call.url)).toEqual([
-      'http://localhost:2012/api/titles/title-949/intent',
-      'http://localhost:2012/api/titles/title-10138/intent',
+      '/api/titles/title-949/intent',
+      '/api/titles/title-10138/intent',
     ]);
     expect(screen.queryByText(/selected$/)).toBeNull();
   });
@@ -2593,7 +2589,7 @@ describe('adding a title', () => {
 
     await screen.findByText('TMDB has no title under “tt9999999999”.');
     expect(calls.find((call) => call.url.includes('/search'))?.url).toBe(
-      'http://localhost:2012/api/search?q=tt9999999999&kind=movie',
+      '/api/search?q=tt9999999999&kind=movie',
     );
   });
 
@@ -2708,7 +2704,7 @@ describe('adding a title', () => {
 
     await screen.findByRole('heading', { name: /^Heat/ });
     expect(calls.filter((call) => call.url.includes('/search')).map((call) => call.url)).toEqual([
-      'http://localhost:2012/api/search?q=tt0113277',
+      '/api/search?q=tt0113277',
     ]);
   });
 
@@ -2723,7 +2719,7 @@ describe('adding a title', () => {
     const searched = () =>
       calls
         .filter((call) => call.url.includes('/search'))
-        .map((call) => new URL(call.url).searchParams.get('q'));
+        .map((call) => new URL(call.url, 'http://localhost').searchParams.get('q'));
 
     // Two letters is a search for nearly everything; Enter is still there for "Up".
     fireEvent.change(box, { target: { value: 'du' } });
@@ -3026,7 +3022,7 @@ describe('adding a title', () => {
 
     await screen.findByText(/TMDB has nothing for/);
     expect(calls.find((call) => call.url.includes('/search'))?.url).toBe(
-      'http://localhost:2012/api/search?q=one%20piece',
+      '/api/search?q=one%20piece',
     );
   });
 
@@ -3038,7 +3034,7 @@ describe('adding a title', () => {
 
     await screen.findByText('TMDB has nothing for “dune” among films released in 1984.');
     expect(calls.find((call) => call.url.includes('/search'))?.url).toBe(
-      'http://localhost:2012/api/search?q=dune&kind=movie&year=1984',
+      '/api/search?q=dune&kind=movie&year=1984',
     );
     expect(screen.getByRole<HTMLInputElement>('textbox', { name: 'Released' }).value).toBe('1984');
   });
@@ -3052,9 +3048,7 @@ describe('adding a title', () => {
     await renderAt('/add?q=dune&year=1984');
 
     await screen.findByText('TMDB has nothing for “dune”.');
-    expect(calls.find((call) => call.url.includes('/search'))?.url).toBe(
-      'http://localhost:2012/api/search?q=dune',
-    );
+    expect(calls.find((call) => call.url.includes('/search'))?.url).toBe('/api/search?q=dune');
     expect(screen.queryByRole('textbox', { name: /Released|First aired/ })).toBeNull();
   });
 
@@ -3071,8 +3065,8 @@ describe('adding a title', () => {
 
     await screen.findByText(/among films released in 1984/);
     expect(calls.filter((call) => call.url.includes('/search')).map((call) => call.url)).toEqual([
-      'http://localhost:2012/api/search?q=dune&kind=show&year=1984',
-      'http://localhost:2012/api/search?q=dune&kind=movie&year=1984',
+      '/api/search?q=dune&kind=show&year=1984',
+      '/api/search?q=dune&kind=movie&year=1984',
     ]);
   });
 
@@ -3144,9 +3138,7 @@ describe('adding a title', () => {
 
     await screen.findByRole('heading', { name: /^Heat Wave/ });
     expect(screen.getAllByRole('heading', { name: /^Heat \d/ })).toHaveLength(1);
-    expect(calls.map((call) => call.url)).toContain(
-      'http://localhost:2012/api/search?q=heat&page=2',
-    );
+    expect(calls.map((call) => call.url)).toContain('/api/search?q=heat&page=2');
     // TMDB said there was nothing after the second page.
     expect(screen.queryByRole('button', { name: 'more from TMDB' })).toBeNull();
   });
@@ -3626,7 +3618,7 @@ describe('settings', () => {
 
     expect(screen.getByRole('heading', { name: 'Sign in' })).toBeDefined();
     expect(screen.getByRole('link', { name: 'Continue with GitHub' }).getAttribute('href')).toBe(
-      'http://localhost:2012/api/auth/github/login?next=%2Fsettings',
+      '/api/auth/github/login?next=%2Fsettings',
     );
     expect(screen.queryByRole('link', { name: 'Settings' })).toBeNull();
     // Turned away before the excluded listing was asked for on their behalf.
@@ -3708,10 +3700,10 @@ describe('settings', () => {
       '82 titles and 1109 events. 648 of them were entered by hand, and nothing but your word stands behind them.',
     );
     expect(within(section).getByRole('link', { name: 'Download CSV' }).getAttribute('href')).toBe(
-      'http://localhost:2012/api/export/record.csv',
+      '/api/export/record.csv',
     );
     expect(within(section).getByRole('link', { name: 'Download JSON' }).getAttribute('href')).toBe(
-      'http://localhost:2012/api/export/record.json',
+      '/api/export/record.json',
     );
   });
 

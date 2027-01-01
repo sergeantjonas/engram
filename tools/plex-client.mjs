@@ -1,4 +1,4 @@
-export { parseGuid, parseGuids } from '@engram/shared';
+export { parseGuid, parseGuids } from '../src/contract/index.ts';
 
 // Shared Plex access for the one-shot tools. plex.tv knows how to reach the
 // server from anywhere, so none of this needs LAN access or port forwarding.

@@ -1,0 +1,95 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "engram",
+    "description": "Written by `pnpm platform contract`. Change the routes, not this file.",
+    "version": "1"
+  },
+  "paths": {
+    "/health": {
+      "get": {
+        "x-users": [
+          "platform deploy",
+          "the deployer",
+          "the status page"
+        ],
+        "x-expect": "Always. The deployer asks every second during a deploy.",
+        "x-when-down": "A deploy goes back to the previous version, and the status page shows it as down.",
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "ok"
+                      ]
+                    },
+                    "commit": {
+                      "type": "string"
+                    },
+                    "deployNumber": {
+                      "anyOf": [
+                        {
+                          "type": "null"
+                        },
+                        {
+                          "type": "integer"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "commit",
+                    "deployNumber"
+                  ]
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "the database does not answer"
+                      ]
+                    },
+                    "commit": {
+                      "type": "string"
+                    },
+                    "deployNumber": {
+                      "anyOf": [
+                        {
+                          "type": "null"
+                        },
+                        {
+                          "type": "integer"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "commit",
+                    "deployNumber"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

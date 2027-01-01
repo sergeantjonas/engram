@@ -510,6 +510,11 @@ the viewer wants of a title. The SPA calls all four.
 
 ## Done
 
+- **2027-01-01** — One package, in the shape of the author's other projects, with
+  their pipeline. The server is in `src/server`, the page in `src/web`, and what
+  both use in `src/contract`. Fastify serves the page. `main` no longer makes the
+  images of the live site, which stays as it is until Engram moves to the
+  platform. `pnpm verify` runs every check.
 - **2027-01-01** — Ready to become one package, without moving a file. Imports
   name the `.ts` file, the tests of `tools/` run in Vitest, and the app starts
   from the examples of its secrets. Once the files have moved, an urgent repair

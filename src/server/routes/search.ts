@@ -1,8 +1,8 @@
-import { parseTitleReference } from '@engram/shared';
 import type { Server } from '@vyoh/server';
 import { inArray } from 'drizzle-orm';
 import type { FastifyReply, FastifyRequest } from 'fastify';
 import { z } from 'zod';
+import { parseTitleReference } from '../../contract/index.ts';
 import type { Database } from '../db/client.ts';
 import { titles as titleTable } from '../db/schema.ts';
 import { type TmdbCandidate, type TmdbClient, TmdbError } from '../tmdb/client.ts';

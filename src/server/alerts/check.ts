@@ -1,5 +1,5 @@
-import type { ExternalIds, TitleKind } from '@engram/shared';
 import { type SQL, sql } from 'drizzle-orm';
+import type { ExternalIds, TitleKind } from '../../contract/index.ts';
 import type { Database } from '../db/client.ts';
 import { alerts } from '../db/schema.ts';
 import { today } from '../db/today.ts';

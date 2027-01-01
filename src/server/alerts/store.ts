@@ -1,5 +1,5 @@
-import type { TitleKind } from '@engram/shared';
 import { sql } from 'drizzle-orm';
+import type { TitleKind } from '../../contract/index.ts';
 import type { Database } from '../db/client.ts';
 import { alerts } from '../db/schema.ts';
 import type { SonarrPlan } from '../ingest/sonarr.ts';

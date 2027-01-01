@@ -3,7 +3,7 @@ import {
   type TitleKind,
   type WatchMoment,
   type WatchPrecision,
-} from '@engram/shared';
+} from '../../contract/index.ts';
 
 /** The title a mark is about, as the database already knows it. */
 export interface WatchTarget {

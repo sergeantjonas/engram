@@ -1,29 +1,35 @@
 import tailwindcss from '@tailwindcss/vite';
 import { tanstackRouter } from '@tanstack/router-plugin/vite';
 import react from '@vitejs/plugin-react';
-import { defineConfig } from 'vitest/config';
+import { defineConfig } from 'vite';
+
+// `pnpm dev` passes the port of the server on.
+const server = `http://127.0.0.1:${process.env.PORT || 2012}`;
 
 export default defineConfig({
-  // The one `.env` lives at the repo root next to the API's. Vite only exposes
-  // `VITE_`-prefixed variables to the bundle, so the secrets in that file stay
-  // out of it; the API's own variables are simply never read here.
-  envDir: '../..',
-  plugins: [tanstackRouter({ target: 'react', autoCodeSplitting: true }), react(), tailwindcss()],
+  plugins: [
+    tanstackRouter({
+      target: 'react',
+      autoCodeSplitting: true,
+      routesDirectory: 'src/web/routes',
+      generatedRouteTree: 'src/web/routeTree.gen.ts',
+    }),
+    react(),
+    tailwindcss(),
+  ],
   build: {
+    outDir: 'dist/web',
+    emptyOutDir: true,
     // A font inlined into the stylesheet is paid for by every page, where a
     // file is fetched only by a page that draws a character in its range.
     assetsInlineLimit: (file) => (file.endsWith('.woff2') ? false : undefined),
   },
   server: {
-    // Baked into the API's `WEB_ORIGIN`, so a fallback port would silently
-    // break CORS and the post-login redirect rather than help.
+    // The server sends a browser back here after a sign-in (`WEB_ORIGIN` in
+    // src/server/settings.ts), so another free port would not help.
     port: 2011,
     strictPort: true,
-  },
-  test: {
-    name: 'web',
-    environment: 'happy-dom',
-    include: ['src/**/*.test.{ts,tsx}'],
-    setupFiles: ['src/test-setup.ts'],
+    // Written out, because the short form gives the server another host than the page has.
+    proxy: { '/api': { target: server }, '/health': { target: server } },
   },
 });

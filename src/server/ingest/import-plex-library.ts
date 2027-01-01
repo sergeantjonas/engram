@@ -2,7 +2,7 @@
 // Imports a Plex library dump into the database. What it writes, and why a
 // re-run overwrites rather than skips, is `storeLibrary`'s.
 //
-//   node dist/ingest/import-plex-library.js [dump.json]
+//   pnpm import:library [dump.json]
 
 import { readdir, readFile, stat } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -14,7 +14,7 @@ import { titles, watchEvents } from '../db/schema.ts';
 import { SOURCE, storeLibrary } from './library-store.ts';
 import { checkComplete, type PlexLibrarySection, planLibrary } from './plex-library.ts';
 
-const TOOLS_OUT = new URL('../../../../tools/out/', import.meta.url);
+const TOOLS_OUT = new URL('../../../tools/out/', import.meta.url);
 
 async function newestMatching(prefix: string): Promise<string> {
   const dir = fileURLToPath(TOOLS_OUT);

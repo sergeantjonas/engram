@@ -4,7 +4,7 @@ import {
   type TitleKind,
   titleKey,
   type WatchPrecision,
-} from '@engram/shared';
+} from '../../contract/index.ts';
 import { isSameItem, type LiveEvent, type LiveSession } from '../live/sessions.ts';
 
 /**

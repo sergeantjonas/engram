@@ -1,5 +1,5 @@
 import { eq, sql } from 'drizzle-orm';
-import { afterAll, describe, expect, inject, it, vi } from 'vitest';
+import { afterAll, describe, expect, it, vi } from 'vitest';
 import { githubStub, testConfig } from '../app.fixture.ts';
 import { buildApp } from '../app.ts';
 import { SESSION_COOKIE } from '../auth/cookies.ts';
@@ -15,7 +15,7 @@ import { episodeGaps, episodes, jobs, titles, watchEvents, watchState } from './
 
 // The only tests on a real Postgres. Every other suite stubs the database, so
 // what the driver makes of a value shows here or nowhere.
-const url = inject('databaseUrl');
+const url = process.env.DATABASE_URL ?? '';
 const { db, pool } = createDatabase(url);
 afterAll(() => pool.end());
 

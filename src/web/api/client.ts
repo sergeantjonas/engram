@@ -1,9 +1,5 @@
-/**
- * The API is a separate origin (`WEB_ORIGIN` on its side, `VITE_API_ORIGIN`
- * here), so every call names it absolutely and sends credentials: the session
- * is a cookie, and a cross-origin fetch drops cookies unless told otherwise.
- */
-export const API: string = `${import.meta.env.VITE_API_ORIGIN ?? 'http://localhost:2012'}/api`;
+/** On the page's own address. In development Vite passes it on to the server. */
+export const API = '/api';
 
 export class ApiError extends Error {
   readonly status: number;

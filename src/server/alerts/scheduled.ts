@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { type ExternalIds, episodeKey, type TitleKind } from '@engram/shared';
+import { type ExternalIds, episodeKey, type TitleKind } from '../../contract/index.ts';
 import {
   type AlertDecision,
   type AlertKind,

@@ -1,4 +1,3 @@
-import { parseTitleReference } from '@engram/shared';
 import {
   type InfiniteData,
   keepPreviousData,
@@ -10,6 +9,7 @@ import {
 } from '@tanstack/react-query';
 import { createFileRoute, Link, redirect, useNavigate, useRouter } from '@tanstack/react-router';
 import { useEffect, useRef, useState } from 'react';
+import { parseTitleReference } from '../../contract/index.ts';
 import { Backfill } from '../add/Backfill.tsx';
 import { Batch, type BatchItem } from '../add/Batch.tsx';
 import { CandidateRow } from '../add/CandidateRow.tsx';

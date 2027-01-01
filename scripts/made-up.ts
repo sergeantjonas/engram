@@ -1,12 +1,12 @@
 import type { Page } from '@playwright/test';
-import type { History, HistoryPlay } from '../apps/web/src/api/history.ts';
+import type { History, HistoryPlay } from '../src/web/api/history.ts';
 import type {
   EpisodeCell,
   NextUp,
   TitleDetail,
   TitleSummary,
   WatchMoment,
-} from '../apps/web/src/api/titles.ts';
+} from '../src/web/api/titles.ts';
 import { type Art, type LettersName, poster, type SceneName, wide } from './made-up-art.ts';
 import type { Answers, Shot, StoryShot } from './pictures.ts';
 

@@ -31,9 +31,9 @@ export const titleKind = pgEnum('title_kind', ['show', 'movie']);
  * the record honest: the UI can say "2019" rather than inventing 1 January, and
  * a query can still order every event on one column.
  *
- * Mirrors `WatchPrecision` in `@engram/shared`, the way `titleKind` mirrors
- * `TitleKind`: `apps/web` cannot import this package, so the union lives there
- * and the database shape agrees with it here.
+ * Mirrors `WatchPrecision` in `src/contract`, the way `titleKind` mirrors
+ * `TitleKind`: the page cannot import this file, so the union lives there and
+ * the database shape agrees with it here.
  *
  * Declared most precise first, and `watch_state` orders on that. A value added
  * later lands at the end unless `ALTER TYPE ... ADD VALUE ... BEFORE` says

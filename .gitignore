@@ -1,7 +1,8 @@
 node_modules/
 dist/
-build/
-*.tsbuildinfo
+.tanstack/
+test-results/
+playwright-report/
 
 .env
 .env.*

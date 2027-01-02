@@ -133,7 +133,7 @@ Two traps found while measuring:
   them carries one. A walk that trusts the show row records those as undated.
 - **`parseGuids` takes the metadata object, not the array.** `parseGuids(meta)`,
   never `parseGuids(meta.Guid)` — the latter returns `{}` silently rather than
-  throwing ([packages/shared/src/guid.ts:63](../../packages/shared/src/guid.ts)).
+  throwing ([src/contract/guid.ts:63](../../src/contract/guid.ts)).
 
 **Both listings report `totalSize` when paged**, measured 2026-09-28 on the
 movie and show sections and on a show's `allLeaves`. That is what lets the

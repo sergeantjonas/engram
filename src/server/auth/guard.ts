@@ -1,5 +1,4 @@
-import { Refusal, type Server } from '@vyoh/server';
-import type { FastifyRequest } from 'fastify';
+import type { Server } from '@vyoh/server';
 import type { Config } from '../config.ts';
 import type { Database } from '../db/client.ts';
 import { parseCookieHeader, SESSION_COOKIE } from './cookies.ts';
@@ -72,9 +71,6 @@ const OPEN_ROUTES = new Set([
   'POST /ingest/plex-library',
 ]);
 
-/** What the SPA sends; the API has no other kind of caller with a browser. */
-const ALLOWED_METHODS = 'GET, POST, PUT, DELETE, OPTIONS';
-
 /**
  * Resolves who is asking, and gates everything the answer does not open.
  *
@@ -85,62 +81,15 @@ const ALLOWED_METHODS = 'GET, POST, PUT, DELETE, OPTIONS';
  * recoverable one, and it stays that way now that the list has reads on it: a
  * write can never be opened by omission, because omission closes.
  *
- * Registered before the routes so it runs ahead of them, and CORS before the
- * gate so that a 401 still carries the headers that let the SPA read it as a
- * 401 rather than as an opaque CORS failure. It holds for the plugin it is
- * called in, so `/health` is outside it.
+ * Registered before the routes so it runs ahead of them. It holds for the
+ * plugin it is called in, so `/health` is outside it.
+ *
+ * A session does not say that the owner meant a change: the browser adds the
+ * cookie to one from any page under `vyoh.gg`. `@vyoh/server` refuses those
+ * before this runs, unless a route sets `fromOtherSites`, and none here may.
  */
 export function registerOwnerGuard(app: Server, db: Database, config: Config): void {
   app.decorateRequest('isOwner', false);
-
-  // The server refuses a change from a page on any other name, and the SPA is
-  // on one. `isFromElsewhere` below takes that over, and lets only the SPA by.
-  app.addHook('onRoute', (route) => {
-    route.config = {
-      ...route.config,
-      fromOtherSites: 'the page is on another name than the API, and the guard checks which',
-    };
-  });
-
-  const isFromElsewhere = ({ method, headers }: FastifyRequest): boolean => {
-    if (method === 'GET' || method === 'HEAD' || method === 'OPTIONS') return false;
-    if (headers.origin === config.WEB_ORIGIN) return false;
-    // A browser sends at least one of the two with a change. A webhook and the
-    // walk send neither.
-    return headers.origin !== undefined || headers['sec-fetch-site'] !== undefined;
-  };
-
-  app.addHook('onRequest', async (request, reply) => {
-    // Set whether or not the origin matched: a cache keyed on the path alone
-    // would otherwise hand one origin's allow header to another.
-    reply.header('vary', 'Origin');
-
-    if (request.headers.origin === config.WEB_ORIGIN) {
-      reply.header('access-control-allow-origin', config.WEB_ORIGIN);
-      // What lets the SPA's own `fetch` carry the session cookie. A wildcard
-      // origin is incompatible with credentials, so there is no shortcut here
-      // — and it is not what makes the OAuth leg work, which is `sameSite:
-      // lax`. The two are easy to conflate when one of them starts failing.
-      reply.header('access-control-allow-credentials', 'true');
-    }
-
-    if (request.method === 'OPTIONS') {
-      // Answered here, ahead of the gate, because a preflight carries no
-      // cookies by design and gating it would 401 the lot.
-      reply.header('access-control-allow-methods', ALLOWED_METHODS);
-      reply.header('access-control-allow-headers', 'content-type');
-      reply.header('access-control-max-age', '600');
-      return reply.code(204).send();
-    }
-
-    if (isFromElsewhere(request)) {
-      throw new Refusal(403, 'This change was sent by a page of another site.');
-    }
-  });
-
-  // Hooks only run for a route that exists, and a preflight has none of its own.
-  // Without this it is a 404, and the SPA's changes fail before they are sent.
-  app.options('/*', async (_request, reply) => reply.code(204).send());
 
   app.addHook('onRequest', async (request, reply) => {
     // HEAD is GET without the body, and Fastify registers one for every GET

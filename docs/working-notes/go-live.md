@@ -51,11 +51,16 @@ here.
 
 ## Names and the session cookie
 
+**No longer so on `main`** since 2027-01-02: there the page and the API share
+`engram.vyoh.gg`, and the cookie has no domain
+([authentication.md](authentication.md) § One address). Below is what production
+runs until it moves.
+
 Two hostnames, because the SPA and the API are separate origins:
 `engram.vyoh.gg` and `api.engram.vyoh.gg`.
 
 The session cookie is `SameSite=Lax` and host-only by default
-([apps/api/src/auth/cookies.ts:44](../../apps/api/src/auth/cookies.ts#L44)),
+([src/server/auth/cookies.ts:55](../../src/server/auth/cookies.ts#L55)),
 which is the production form of the trap the README already records for
 `localhost` versus `127.0.0.1`: the SPA's `credentials: 'include'` call to a
 different host drops the cookie on the floor. `SESSION_COOKIE_DOMAIN` exists
@@ -65,7 +70,7 @@ that appears to succeed and then behaves as signed out.
 
 `WEB_ORIGIN` must be `https://engram.vyoh.gg` with no trailing slash, and its
 `https://` is also what flips the cookie's `Secure` flag on. Since 2026-12-29
-both are in `apps/api/src/settings.ts` and no longer read from `.env`.
+both are in `src/server/settings.ts` and no longer read from `.env`.
 
 ## Before the first deploy
 

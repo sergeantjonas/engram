@@ -4,30 +4,23 @@
  */
 export interface Settings {
   /**
-   * The SPA's origin: the CORS allowlist and the absolute target of the
-   * post-login redirect. Exactly what a browser sends, without a slash at the
-   * end: `next` is appended to it, and `//path` reads as a host.
+   * Where the page is: the target of the redirect after a sign-in, and of the
+   * links in the alerts. Without a slash at the end: `next` is appended to it,
+   * and `//path` reads as a host.
    */
   WEB_ORIGIN: string;
-  /**
-   * The page and the API are on two names, and a cookie without a domain would
-   * be dropped on every call of the page. Unset on localhost, where they share one.
-   */
-  SESSION_COOKIE_DOMAIN: string | undefined;
   /** The OAuth app at GitHub. Every sign-in shows it in the address. */
   GITHUB_OAUTH_CLIENT_ID: string;
 }
 
 export const LIVE: Settings = {
   WEB_ORIGIN: 'https://engram.vyoh.gg',
-  SESSION_COOKIE_DOMAIN: '.engram.vyoh.gg',
   GITHUB_OAUTH_CLIENT_ID: 'Ov23li4Lcqv5XgUppIrS',
 };
 
 /** On a laptop, where the OAuth app is another one and its id is in `.env`. */
 export const LOCAL: Omit<Settings, 'GITHUB_OAUTH_CLIENT_ID'> = {
   WEB_ORIGIN: 'http://localhost:2011',
-  SESSION_COOKIE_DOMAIN: undefined,
 };
 
 /**

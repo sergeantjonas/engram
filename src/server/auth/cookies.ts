@@ -4,9 +4,21 @@ export const SESSION_COOKIE = 'engram_session';
 /** Short-lived nonce pinning an OAuth callback to the browser that started it. */
 export const STATE_COOKIE = 'engram_oauth_state';
 
+/**
+ * Where the session cookie was valid while the API had an address of its own.
+ *
+ * A browser that signed in back then still holds that cookie, beside the one
+ * of now with the same name, and it sends the older of the two first. Once
+ * that session is over, a new sign-in would seem to do nothing. So signing in
+ * and signing out both remove it. Nobody can hold one 30 days after the last
+ * sign-in that set it, and this can go then.
+ */
+export const OLD_COOKIE_DOMAIN = '.engram.vyoh.gg';
+
 export interface CookieOptions {
   maxAgeMs: number;
   secure: boolean;
+  /** Left out, only the host that set the cookie gets it back. */
   domain?: string | undefined;
 }
 
@@ -35,12 +47,11 @@ export function serializeCookie(name: string, value: string, options: CookieOpti
     `Max-Age=${Math.floor(options.maxAgeMs / 1000)}`,
     'Path=/',
     'HttpOnly',
-    // Lax is what makes CSRF a non-issue: the cookie rides top-level
+    // Lax is the first half of what stops CSRF: the cookie rides top-level
     // navigations, so returning from GitHub carries it, and a top-level
     // navigation can only ever be a GET. Nothing cross-site can drive a POST,
-    // PUT or DELETE here with the cookie attached — a form cannot emit the
-    // latter two at all, and they are never simple requests, so they are
-    // preflighted against an origin allowlist first.
+    // PUT or DELETE here with the cookie attached. A page elsewhere under
+    // vyoh.gg is not cross-site, and `@vyoh/server` refuses its changes.
     'SameSite=Lax',
   ];
   if (options.secure) parts.push('Secure');

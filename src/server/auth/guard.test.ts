@@ -1,6 +1,6 @@
 import type { FastifyInstance } from 'fastify';
 import { afterEach, describe, expect, it } from 'vitest';
-import { githubStub, testConfig, WEB_ORIGIN } from '../app.fixture.ts';
+import { githubStub, testConfig } from '../app.fixture.ts';
 import { buildApp } from '../app.ts';
 import type { Database } from '../db/client.ts';
 import { SESSION_COOKIE } from './cookies.ts';
@@ -168,93 +168,84 @@ describe('the owner guard', () => {
   });
 });
 
-describe('cross-origin', () => {
-  it('lets the SPA send its cookie', async () => {
-    const response = await get(start().app, '/api/titles', { origin: WEB_ORIGIN });
-
-    expect(response.headers['access-control-allow-origin']).toBe(WEB_ORIGIN);
-    expect(response.headers['access-control-allow-credentials']).toBe('true');
+describe('other pages', () => {
+  /** What nginx passes on, of a browser on `page` that asks at `address`. */
+  const from = (page: string, address = 'engram.vyoh.gg', site?: string) => ({
+    ...signedIn,
+    host: address,
+    'x-forwarded-for': '203.0.113.9',
+    'x-forwarded-proto': 'https',
+    origin: page,
+    ...(site === undefined ? {} : { 'sec-fetch-site': site }),
   });
 
-  // A wildcard is incompatible with credentials, so the allowlist is the only
-  // thing standing between another origin and the owner's cookie.
-  it('allows nobody else', async () => {
-    // Shares a prefix with the allowed origin, so a `startsWith` compare would
-    // let it through where the exact one does not.
-    const response = await get(start().app, '/api/titles', {
-      origin: `${WEB_ORIGIN}.evil.example`,
-    });
+  // Any address, because nothing here says which one the site is on.
+  it.each(['engram.vyoh.gg', 'engram-next.vyoh.gg'])(
+    'change nothing, and the page at %s itself does',
+    async (address) => {
+      const post = async (headers: Record<string, string>) =>
+        (await start().app.inject({ method: 'POST', url: '/api/titles', payload: {}, headers }))
+          .statusCode;
+      const own = `https://${address}`;
 
-    expect(response.headers['access-control-allow-origin']).toBeUndefined();
-    expect(response.headers['access-control-allow-credentials']).toBeUndefined();
-    // Set on the miss too, or moving it inside the origin check — the
-    // cache-poisoning bug — would go unnoticed.
-    expect(response.headers.vary).toContain('Origin');
-  });
+      // 503: past the guard, and there is no TMDB key.
+      expect(await post(from(own, address, 'same-origin'))).toBe(503);
+      // An older browser sends the origin alone.
+      expect(await post(from(own, address))).toBe(503);
+      // A webhook and the walk are no browser, and send neither.
+      expect(await post(signedIn)).toBe(503);
 
-  // A cache keyed on the path alone would hand one origin's allow header to
-  // another.
-  it('varies on the origin whether or not it matched', async () => {
-    const allowed = await get(start().app, '/api/titles', { origin: WEB_ORIGIN });
-
-    expect(allowed.headers.vary).toContain('Origin');
-  });
+      expect(await post(from('https://a.vyoh.gg', address, 'same-site'))).toBe(403);
+      expect(await post(from('https://a.vyoh.gg', address))).toBe(403);
+      expect(await post(from(`http://${address}`, address))).toBe(403);
+      expect(await post(from('null', address))).toBe(403);
+      expect(await post(from('https://evil.example', address, 'cross-site'))).toBe(403);
+    },
+  );
 
   // The browser adds the cookie to a change from any page under vyoh.gg, so
-  // the session alone does not say that the owner meant it.
-  it('takes a change from the SPA and from no other page', async () => {
-    const post = async (headers: Record<string, string>) =>
-      (
-        await start().app.inject({
-          method: 'POST',
-          url: '/api/titles',
-          payload: {},
-          headers: { ...signedIn, ...headers },
-        })
-      ).statusCode;
+  // one route with `fromOtherSites` would be open to all of those.
+  it('change nothing, on any route', async () => {
+    const writes: { method: string; url: string }[] = [];
+    app = buildApp({
+      config: testConfig,
+      db: sessionDb().db,
+      tmdb: null,
+      github: githubStub,
+      beforeRoutes: (server) =>
+        server.addHook('onRoute', ({ method, url }) => {
+          for (const one of [method].flat()) {
+            if (!['GET', 'HEAD', 'OPTIONS'].includes(one)) writes.push({ method: one, url });
+          }
+        }),
+    });
+    await app.ready();
+    expect(writes).toContainEqual({ method: 'POST', url: '/api/auth/logout' });
+    expect(writes).toContainEqual({ method: 'DELETE', url: '/api/watch-events' });
 
-    // 503: past the guard, and there is no TMDB key.
-    expect(await post({ origin: WEB_ORIGIN, 'sec-fetch-site': 'same-site' })).toBe(503);
-    // A webhook and the walk are no browser, and send neither.
-    expect(await post({})).toBe(503);
-    expect(await post({ origin: 'https://a.vyoh.gg', 'sec-fetch-site': 'same-site' })).toBe(403);
-    expect(await post({ origin: 'null' })).toBe(403);
-    expect(await post({ 'sec-fetch-site': 'cross-site' })).toBe(403);
+    for (const { method, url } of writes) {
+      const response = await app.inject({
+        method: method as 'POST',
+        url,
+        headers: from('https://a.vyoh.gg', 'engram.vyoh.gg', 'same-site'),
+      });
+      expect(response.statusCode, `${method} ${url}`).toBe(403);
+    }
   });
 
-  // A preflight has no route of its own, so an unanswered one is a 404 and
-  // every credentialed request fails before the real one is sent.
-  it('answers a preflight rather than letting it 404', async () => {
-    const response = await start(null).app.inject({
+  it('may not read an answer, and a preflight allows them nothing', async () => {
+    const server = start().app;
+    const headers = from('https://a.vyoh.gg', 'engram.vyoh.gg', 'same-site');
+    const read = await get(server, '/api/export', headers);
+    const preflight = await server.inject({
       method: 'OPTIONS',
       url: '/api/titles',
-      headers: { origin: WEB_ORIGIN, 'access-control-request-method': 'POST' },
+      headers: { ...headers, 'access-control-request-method': 'POST' },
     });
 
-    expect(response.statusCode).toBe(204);
-    expect(response.headers['access-control-allow-methods']).toContain('POST');
-    expect(response.headers['access-control-allow-origin']).toBe(WEB_ORIGIN);
-  });
-
-  // A preflight carries no cookies by design; gating it would 401 every
-  // request the SPA ever makes.
-  it('answers a preflight without a session', async () => {
-    const response = await start(null).app.inject({
-      method: 'OPTIONS',
-      url: '/api/titles',
-      headers: { origin: WEB_ORIGIN },
-    });
-
-    expect(response.statusCode).toBe(204);
-  });
-
-  // Otherwise the browser reports an opaque CORS failure and the real reason —
-  // that the session has gone — never reaches the SPA.
-  it('puts the headers on a 401 too', async () => {
-    const response = await get(start(null).app, '/api/search?q=a', { origin: WEB_ORIGIN });
-
-    expect(response.statusCode).toBe(401);
-    expect(response.headers['access-control-allow-origin']).toBe(WEB_ORIGIN);
+    for (const response of [read, preflight]) {
+      expect(Object.keys(response.headers).join()).not.toContain('access-control');
+    }
   });
 });
 

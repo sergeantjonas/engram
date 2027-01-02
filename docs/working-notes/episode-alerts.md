@@ -118,7 +118,7 @@ yet from a live delivery — the first real ones are read against this.
 - **It authenticates with a header.** The webhook form takes custom headers
   (under advanced settings) besides basic auth, so it sends the
   `x-engram-token` the Tautulli route already read, and the Sonarr route
-  reads alone ([webhooks.ts:203](../../apps/api/src/routes/webhooks.ts#L203)).
+  reads alone ([webhooks.ts:203](../../src/server/routes/webhooks.ts#L203)).
 
 ## The model
 
@@ -147,7 +147,7 @@ returns the alert or the reason there is none, tested with plain inputs like
 ## Chunk 1 · The Sonarr receiver
 
 `POST /webhooks/sonarr`, on the guard's open list by method and pattern beside
-Tautulli ([guard.ts:68](../../apps/api/src/auth/guard.ts#L68)), on
+Tautulli ([guard.ts:66](../../src/server/auth/guard.ts#L66)), on
 `WEBHOOK_SECRET`. `SeriesAdd` writes the title; grab, import and delete write
 events, creating an episode row when the backfill has not yet, as the
 Tautulli store does; an import marks the title present. Like Tautulli it
@@ -157,8 +157,8 @@ webhook is added in Sonarr, and the first deliveries are read against the
 source.
 
 Built 2026-10-07: `library_event`, `planSonarrEvent` in
-[sonarr.ts](../../apps/api/src/ingest/sonarr.ts), `storeSonarrPlan` beside it,
-and the route in [webhooks.ts](../../apps/api/src/routes/webhooks.ts). A
+[sonarr.ts](../../src/server/ingest/sonarr.ts), `storeSonarrPlan` beside it,
+and the route in [webhooks.ts](../../src/server/routes/webhooks.ts). A
 series delete marks the title gone only when it took its files, and only for
 a title the record already has, and only by updating a presence row that is
 there; a grab touches no presence. Each event row keeps the body with its own
@@ -191,7 +191,7 @@ A title Sonarr creates carries ids, a name and a year, and no art: Cyberpunk:
 Edgerunners, added at 23:16 on 2026-10-14, sat on a placeholder until the
 next morning's backfill. Since 2026-10-15 the route fills it from TMDB — the
 details, then the grid — through `fillTitle`
-([fill.ts](../../apps/api/src/titles/fill.ts)), which runs the two nightly
+([fill.ts](../../src/server/titles/fill.ts)), which runs the two nightly
 backfills for that one title, without holding the answer: TMDB slow or down
 must never be what Sonarr counts towards pausing the webhook. A title that
 already has its details costs one read and asks TMDB nothing; one TMDB could
@@ -212,7 +212,7 @@ recently aired, not an upgrade. The row records where the viewer stands —
 "one behind" — at the moment it was decided; chunk 5 sends it.
 
 Built 2026-10-07 as `planReadyAlert` in
-[ready.ts](../../apps/api/src/alerts/ready.ts), with `decideReadyAlerts`
+[ready.ts](../../src/server/alerts/ready.ts), with `decideReadyAlerts`
 beside it reading the follow state and the grid and writing what it decides.
 Recent is 14 days from Sonarr's own air instant, falling back to its air day:
 a week is how often most shows air, and twice that covers a release the
@@ -279,8 +279,8 @@ air date ended a full day ago, with no grab, no import, and absent from the
 last walk.
 
 Built 2026-10-10 as `planStuckAlert` and `planOverdueAlert` in
-[scheduled.ts](../../apps/api/src/alerts/scheduled.ts), with
-`decideScheduledAlerts` in [check.ts](../../apps/api/src/alerts/check.ts)
+[scheduled.ts](../../src/server/alerts/scheduled.ts), with
+`decideScheduledAlerts` in [check.ts](../../src/server/alerts/check.ts)
 running at boot and then hourly. The owner chose the numbers. Both alerts
 share the ready alert's tests — followed, aired within 14 days of TMDB's
 date, not watched — and also pass over a special, an episode the viewer
@@ -326,9 +326,9 @@ the hub's. Taken ahead of chunks 3 and 4, so ready alerts reach Discord before
 stuck and overdue exist.
 
 Built 2026-10-10 as `deliverAlerts` in
-[deliver.ts](../../apps/api/src/alerts/deliver.ts), on a 15-second interval in
+[deliver.ts](../../src/server/alerts/deliver.ts), on a 15-second interval in
 the API process, with the hub's client in
-[notify/client.ts](../../apps/api/src/notify/client.ts). The hub's
+[notify/client.ts](../../src/server/notify/client.ts). The hub's
 address is in `settings.ts` and `NOTIFY_SECRET` in the environment; without it,
 alerts are decided and wait. A message reads "Dexter: Resurrection S01E04 is
 ready", then the episode's name and where the viewer stands — "1 episode to

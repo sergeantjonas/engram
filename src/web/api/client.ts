@@ -22,7 +22,6 @@ interface ErrorBody {
 export async function apiFetch<T>(path: string, init: RequestInit = {}): Promise<T> {
   const response = await fetch(`${API}${path}`, {
     ...init,
-    credentials: 'include',
     headers: { accept: 'application/json', ...init.headers },
   });
 

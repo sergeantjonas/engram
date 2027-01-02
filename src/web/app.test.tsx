@@ -65,16 +65,11 @@ afterEach(() => {
 
 describe('the shell', () => {
   it('offers sign-in to a stranger, sending them back to where they were', async () => {
-    const calls = stubApi((url) =>
-      url.includes('/titles') ? json({ titles: [] }) : json({ isOwner: false }),
-    );
+    stubApi((url) => (url.includes('/titles') ? json({ titles: [] }) : json({ isOwner: false })));
     await renderAt('/');
 
     const link = await screen.findByRole('link', { name: 'Sign in' });
     expect(link.getAttribute('href')).toBe('/api/auth/github/login?next=%2F');
-    expect(calls.find((call) => call.url.endsWith('/auth/me'))).toMatchObject({
-      init: { credentials: 'include' },
-    });
   });
 
   it('signs the owner out through the API and asks again who is there', async () => {

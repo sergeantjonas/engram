@@ -21,6 +21,7 @@ const config: Config = {
   OWNER_GITHUB_USER_ID: '10808486',
   OAUTH_STATE_SECRET: STATE_SECRET,
   WEB_ORIGIN,
+  SENDS: true,
 };
 
 const owner = { id: 10808486, login: 'sergeantjonas' };

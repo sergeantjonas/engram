@@ -11,7 +11,7 @@ export const BACKFILL_CHECK = 'engram-backfill';
 export interface NightlyDeps {
   db: Database;
   tmdb: TmdbClient;
-  /** Null without a key, and then the check goes quiet and alerts. */
+  /** Null without a key, and then the check goes quiet and alerts. Also where the site may not. */
   checkIn: CheckIn | null;
   log: Pick<FastifyBaseLogger, 'info' | 'warn' | 'error'>;
 }

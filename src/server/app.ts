@@ -38,7 +38,7 @@ export interface AppDeps {
   github: GithubClient;
   /** Null without a hub, and then alerts are decided and held. */
   notify?: NotifyClient | null;
-  /** Tells healthchecks.io how the backfill ended. Null without a key. */
+  /** Tells healthchecks.io how the backfill ended. Null without a key, or where the site may not. */
   checkIn?: CheckIn | null;
   /** Asks whether Tautulli has Plex. Null, and nobody watches that. */
   tautulliStatus?: ((stop?: AbortSignal) => Promise<TautulliStatus>) | null;

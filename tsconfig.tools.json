@@ -1,0 +1,10 @@
+{
+  "extends": "@vyoh/platform/tsconfig/tools",
+  "include": [
+    "tests/**/*.spec.ts",
+    "scripts",
+    "drizzle.config.ts",
+    "vite.config.ts",
+    "playwright.config.ts"
+  ]
+}

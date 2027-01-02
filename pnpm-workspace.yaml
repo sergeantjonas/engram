@@ -1,6 +1,6 @@
-packages:
-  - "apps/*"
-  - "packages/*"
+# No dependency may run a script while it installs. One that asks to stops the
+# install, and is then allowed or refused by name below.
+strictDepBuilds: true
 
 # pnpm refuses to run any dependency's install scripts unless it is listed here,
 # which is the guardrail against a postinstall foothold. Every entry is an

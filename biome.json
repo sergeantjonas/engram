@@ -1,6 +1,12 @@
 {
   "extends": ["@vyoh/platform/biome"],
   "files": {
-    "includes": ["!docs", "!apps/api/drizzle", "!**/routeTree.gen.ts"]
-  }
+    "includes": ["!docs", "!**/routeTree.gen.ts"]
+  },
+  "overrides": [
+    {
+      "includes": ["src/**"],
+      "linter": { "domains": { "playwright": "none" } }
+    }
+  ]
 }

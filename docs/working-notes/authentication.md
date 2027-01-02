@@ -4,7 +4,8 @@
 read/write split on 2026-09-19; the open-routes list gained the title's
 activity page on 2026-09-22, and the library walk's ingest route on
 2026-09-27. Since 2026-12-29 the API is under `/api`, which the paths in this
-note leave out. nginx puts it in front for whoever asks the old address. Read
+note leave out. Since 2027-01-02 the page and the API share one address on `main`,
+so CORS is gone; production runs the version before that until Engram moves. Read
 before changing any auth code; the reasoning here is why it is shaped the way it
 is.
 
@@ -83,24 +84,29 @@ slot, so that either can be rotated alone — see
 `/health` stays unauthenticated, because Docker and the deploy ask it. It comes
 with `@vyoh/server`, outside the plugin that the guard holds for.
 
-## Cross-origin, which `vyoh.gg` also is
+## One address, and pages elsewhere
 
-The API and the SPA are separate origins. That is already true in `vyoh.gg` and
-its handling carries over:
+Since 2027-01-02 the page and the API share one address, so there is no CORS: no
+answer names an origin that may read it, and a preflight allows nothing. Until
+the move to the author's platform, production still runs the version with two
+addresses and a guard for them.
 
-- CORS with an explicit origin allowlist and `credentials: true`. A wildcard
-  origin is incompatible with credentials, so there is no shortcut here.
-- `sameSite: lax` is enough for the OAuth leg, because returning from GitHub is
-  a top-level navigation. It is *not* what allows the SPA's own `fetch` calls to
-  carry the cookie — that is CORS with credentials, and the two are easy to
-  conflate when one of them starts failing.
-- `@vyoh/server` refuses every change from a page on another name, and the SPA is
-  one. The guard sets that aside for its routes (`fromOtherSites`) and checks it
-  itself: a change with an `Origin` or a `Sec-Fetch-Site` has to come from
-  `WEB_ORIGIN`. `sameSite: lax` alone would not do, since the cookie rides along
-  from any page under `vyoh.gg`. This goes once the page and the API share a name.
-- The post-login redirect goes to an absolute SPA origin rather than a relative
-  path, and the `next` parameter is validated against an open redirect.
+- **A change from another page is refused** by `@vyoh/server`, with a 403, before
+  the guard runs. It looks at `Sec-Fetch-Site`, which only `same-origin` passes,
+  and without that at `Origin`, which has to be the address that was asked. So it
+  holds at any address, and nothing in Engram names one for it.
+- **`sameSite: lax` alone would not do.** The cookie rides along from any page
+  under `vyoh.gg`, because those are the same site. A route that set
+  `fromOtherSites` would be open to all of them, and a test asks every route.
+- **A caller that is no browser sends neither header** and gets through: a
+  webhook, the walk, `curl`. Its own secret or the session is what counts there.
+- **The session cookie has no domain,** so only this host gets it. It was for
+  `.engram.vyoh.gg` before, and a browser can still hold that one under the same
+  name and send it first. Signing in and signing out both remove it
+  (`OLD_COOKIE_DOMAIN` in `auth/cookies.ts`), until 30 days after the move.
+- **The redirect after a sign-in** goes to an absolute address, because on a laptop
+  GitHub comes back to the server's port and the page is on another. The `next`
+  parameter is validated against an open redirect.
 
 ## Configuration
 
@@ -108,8 +114,8 @@ Two secrets, `GITHUB_OAUTH_CLIENT_SECRET` and `OAUTH_STATE_SECRET`, validated in
 `config.ts` at boot alongside the rest, so a missing one is a startup failure
 rather than a 500 on the first login. The rest is not secret and is in
 `settings.ts`: the owner's id, and for the live site and a laptop each the
-page's origin, the domain of the cookie and the id of the OAuth app. A laptop
-has its own app, whose id comes from `.env`.
+page's origin and the id of the OAuth app. A laptop has its own app, whose id
+comes from `.env`.
 
 `OAUTH_STATE_SECRET` is named for what it does. The same value is called
 `SESSION_SECRET` in `vyoh.gg`, where it signs the OAuth state and nothing else —
@@ -145,7 +151,8 @@ Production still has `https://api.engram.vyoh.gg/auth/github/callback`, which
 nginx passes on.
 
 `WEB_ORIGIN` is `http://localhost:2011` in development. It is the post-login
-redirect target and the CORS allowlist, and has nothing to do with the callback.
+redirect target and the start of every link in an alert, and has nothing to do
+with the callback.
 
 An OAuth App accepts exactly one callback URL, so development and the netcup
 deploy get **separate apps**, which is what `vyoh.gg` does. Not for convenience:
@@ -223,7 +230,7 @@ Closed, and each for its own reason:
   the record being readable does not make the commentary on it readable.
 
 Still open: `want`, `dropped` and `onDisk` ride along on every card
-(`TitleSummary` in `apps/api/src/titles/list.ts`) and a stranger sees all three.
+(`TitleSummary` in `src/server/titles/list.ts`) and a stranger sees all three.
 The first two are closer to a note than to a fact about the title, and `onDisk`
 discloses what the library holds rather than what was watched. They were left
 public because the wall is the library and hiding a badge is not the same
@@ -246,20 +253,6 @@ toggle on the wall, and `/add` redirects to `/login` with the way back attached
 rather than rendering a screen whose every row ends in a refusal. The root route
 primes `/auth/me` before the first paint so those controls are absent from the
 start rather than vanishing a tick after the page arrives.
-
-## CORS is hand-rolled too
-
-One fixed origin, compared exactly, with `Vary: Origin` set whether or not it
-matched — a cache keyed on the path alone would otherwise hand one origin's
-allow header to another. A wildcard is incompatible with credentials, so the
-allowlist is not a convenience.
-
-The preflight is answered inside the hook. The guard also registers `OPTIONS /*`,
-because a hook of a plugin only runs for a route of that plugin, and a preflight
-that gets a 404 fails every credentialed request before the real one is sent. It is answered *before* the gate, since a preflight
-carries no cookies by design. The 401 carries the CORS headers too, or the
-browser reports an opaque CORS failure and the real reason never reaches the
-SPA.
 
 ## Cookies are hand-rolled
 
@@ -306,7 +299,7 @@ Each step lands on its own.
    cookie whose row has already been reaped must still log out cleanly instead
    of meeting a locked door.
 
-The arc is done. What is left is `apps/web`, which is what all of it was for.
+The arc is done. What was left is `src/web`, which is what all of it was for.
 
 ## What the unit tests do not cover
 

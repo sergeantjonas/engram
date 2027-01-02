@@ -113,7 +113,7 @@ seconds rather than moving — one thing moves in this app, and it is not this.
 ## Chunk 1 · The receiver reads `action`
 
 Landed 2026-09-25. API only. `action` is parsed with the rest of the payload in
-[tautulli.ts](../../apps/api/src/ingest/tautulli.ts). `stop`, or no action,
+[tautulli.ts](../../src/server/ingest/tautulli.ts). `stop`, or no action,
 takes today's path unchanged; every other known action is answered 204 and
 writes nothing; an unknown one is logged by name and answered 204. `intdown`
 passes the user filter, since it carries no user and writes no row. A test per
@@ -123,11 +123,11 @@ can be turned on without harm, before chunk 2 exists.
 ## Chunk 2 · Live sessions and `GET /now-watching`
 
 Landed 2026-09-25. API only. The model above as a pure function in
-[live/sessions.ts](../../apps/api/src/live/sessions.ts), with the clock passed
+[live/sessions.ts](../../src/server/live/sessions.ts), with the clock passed
 in; its entries held by an object `buildApp` creates, so each test app starts
 empty; the receiver hands it every owner event, `stop` included, ahead of the
 record's write, so a write that fails cannot leave the session showing.
-`readLiveEvent` in [tautulli.ts](../../apps/api/src/ingest/tautulli.ts) reads
+`readLiveEvent` in [tautulli.ts](../../src/server/ingest/tautulli.ts) reads
 the payload and shares the title's identity with the play's plan. A stop from
 a template without `session_key` still records its play, and warns that it
 could not be read as a live event. `GET /now-watching` on the open list: each
@@ -150,7 +150,7 @@ Checked in headless Chrome, with `/now-watching` answered from fixtures by the
 CDP harness. web-design.md's § Still open entry moves into § 01.
 
 As built, the card is Next up's — the same backdrop, scrim and thumbnail, in
-[Band.tsx](../../apps/web/src/wall/Band.tsx), which both bands draw — so the
+[Band.tsx](../../src/web/wall/Band.tsx), which both bands draw — so the
 scrim's measurement carries; over four live backdrops at 1440 and 1920 the
 lowest text reading was `--dim` at 4.80:1. The poll was timed in the page:
 0.2, 30.2 and 60.2 seconds while visible, nothing through 40 hidden seconds,
@@ -183,7 +183,7 @@ decision of its own:
   § Completion). The session holds where they started, and `GET /now-watching`
   does not answer it.
 - **Watched as the instant.** A play is dated by its Stop
-  ([tautulli.ts:268](../../apps/api/src/ingest/tautulli.ts#L268)), so pausing
+  ([tautulli.ts:268](../../src/server/ingest/tautulli.ts#L268)), so pausing
   on the credits and stopping the next morning dates the episode to the
   morning. Tautulli's Watched fires as the threshold is crossed.
 - **Recently Added for `library_presence`.** On disk within seconds rather

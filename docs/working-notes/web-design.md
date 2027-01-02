@@ -4,7 +4,7 @@
 the mockup, each departure marked as such in place. The mockup is the reference,
 not this note: [../design/engram-app.html](../design/engram-app.html), or
 <https://claude.ai/artifact/8Tu2NYg7EXNS8kDw3LanJ5> for the hosted copy. Read
-before building or changing any screen in `apps/web`.
+before building or changing any screen in `src/web`.
 
 Three screens were settled in one evening, together with a palette, a type
 system and a state vocabulary. The decisions were made against mockups rendered
@@ -22,7 +22,7 @@ instead of 963 KB, and is the one to read as source.
 Buttons do nothing, Breaking Bad on the add screen is an illustrative TMDB
 result rather than something on record, and the generated covers there are the
 fallback for a title TMDB has no poster for. Built as `Cover`
-(`apps/web/src/shell/Cover.tsx`) since 2026-09-24, its hue taken from the name
+(`src/web/shell/Cover.tsx`) since 2026-09-24, its hue taken from the name
 alone, and used wherever a poster can be missing.
 
 ## What was rejected, and why it stays rejected
@@ -539,7 +539,7 @@ second before appearing, vanishes on a timer while you are still reading it,
 does not wrap, and on a touch screen does not exist at all. It is not a
 tooltip; it is a fallback that happens to look like one on one kind of device.
 
-Use `Tip` from `apps/web/src/shell/Tooltip.tsx`, which wraps Radix Tooltip:
+Use `Tip` from `src/web/shell/Tooltip.tsx`, which wraps Radix Tooltip:
 
 ```tsx
 <Tip label="49. THE BLADE — 20 Oct 2026">
@@ -584,7 +584,7 @@ the record and has to outlive a navigation.
 ## Focus
 
 Not in the mockup, which was never driven from a keyboard. One `:focus-visible`
-rule in `apps/web/src/index.css` draws every ring: 2px of `--tx`, 2px clear of
+rule in `src/web/index.css` draws every ring: 2px of `--tx`, 2px clear of
 the element, so it clears a tile's hover ring. Settled 2026-09-24; see
 [visual-finish.md](visual-finish.md) chunk 1.
 

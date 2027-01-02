@@ -2,8 +2,6 @@ import { OWNER_GITHUB_USER_ID } from './auth/session.fixture.ts';
 import type { Config } from './config.ts';
 import type { GithubClient } from './github/client.ts';
 
-export const WEB_ORIGIN = 'http://localhost:2011';
-
 /** What `loadConfig` would have produced, for a test that drives `buildApp`. */
 export const testConfig: Config = {
   PLEX_ACCOUNT_IDS: ['1'],
@@ -15,8 +13,7 @@ export const testConfig: Config = {
   GITHUB_OAUTH_CLIENT_SECRET: 'a-client-secret',
   OWNER_GITHUB_USER_ID,
   OAUTH_STATE_SECRET: 'b'.repeat(64),
-  WEB_ORIGIN,
-  SESSION_COOKIE_DOMAIN: undefined,
+  WEB_ORIGIN: 'http://localhost:2011',
 };
 
 /** Enough of a client for `buildApp`; the suites that exercise it pass their own. */

@@ -104,7 +104,14 @@ export function buildApp(given: AppOptions | (AppOptions & AppDeps) = {}): Serve
   // has the old address. It is a 404, and its code stays out of the log too.
   app.register(
     async (old: Server) => {
-      old.all('/auth/*', async (_request, reply) => reply.callNotFound());
+      // Not `callNotFound`, which answers a GET outside /api with the page.
+      old.all('/auth/*', async (_request, reply) =>
+        reply
+          .code(404)
+          .header('cache-control', 'no-store')
+          .type('text/plain; charset=utf-8')
+          .send('Not found\n'),
+      );
     },
     { logSerializers: { req: withoutQuery } },
   );

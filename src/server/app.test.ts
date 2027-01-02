@@ -1,3 +1,6 @@
+import { mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { githubStub, testConfig } from './app.fixture.ts';
 import { buildApp } from './app.ts';
@@ -43,6 +46,31 @@ describe('the log', () => {
     expect(log).not.toContain('a-signed-state');
     // The rest is logged whole.
     expect(log).toContain('/api/titles?sort=name');
+  });
+});
+
+describe('a sign-in that comes back without /api', () => {
+  // With the page, because any other address outside /api then answers with it.
+  it('is a 404 and not the page', async () => {
+    const webRoot = await mkdtemp(join(tmpdir(), 'engram-page-'));
+    await writeFile(join(webRoot, 'index.html'), 'the page');
+    const app = buildApp({
+      config: testConfig,
+      db: sessionDb().db,
+      tmdb: null,
+      github: githubStub,
+      webRoot,
+    });
+
+    try {
+      expect((await app.inject('/login')).body).toBe('the page');
+      const response = await app.inject('/auth/github/callback?code=a-live-code');
+      expect(response.statusCode).toBe(404);
+      expect(response.body).toBe('Not found\n');
+    } finally {
+      await app.close();
+      await rm(webRoot, { recursive: true });
+    }
   });
 });
 

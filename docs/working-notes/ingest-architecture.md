@@ -334,7 +334,7 @@ unnoticed for seven weeks.
 The API process asks `TAUTULLI_STATUS_URL` (`settings.ts`) every five minutes, at
 once after a start. That is Tautulli's `/server_status`, which takes no key and answers
 `{"result": "success", "connected": true}`. An outage is one of four, in
-[outage.ts](../../apps/api/src/alerts/outage.ts):
+[outage.ts](../../src/server/alerts/outage.ts):
 
 | Reason | When |
 |---|---|

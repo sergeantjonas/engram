@@ -14,7 +14,7 @@ arrived. There was no way to say *the film*, no way to say *the 1984 one*, and
 no way to see a twenty-first result. A remake, a franchise or a common word
 buried the title being looked for, and the only way out was guessing a better
 query. The search itself is `TmdbClient.search`
-([client.ts:343](../../apps/api/src/tmdb/client.ts#L343)).
+([client.ts:343](../../src/server/tmdb/client.ts#L343)).
 
 ## Constraints that carry over
 
@@ -52,7 +52,7 @@ one that tells two shows of the same name apart.
 
 Per-kind rows carry no `media_type`, the field a `/search/multi` row's kind is
 read from, so `candidateOf`
-([client.ts:222](../../apps/api/src/tmdb/client.ts#L222)) takes a narrowed
+([client.ts:222](../../src/server/tmdb/client.ts#L222)) takes a narrowed
 row's kind from the search it came back from. A series
 row carries `origin_country` and `original_name`; a film row carries
 `original_title` and `original_language` and no country.
@@ -66,7 +66,7 @@ TMDB asks for restraint, not because a search could exhaust it.
 ## Settled
 
 - **2026-09-23 — `/add` opens on All and ignores the wall's remembered kind.**
-  [kindMemory.ts](../../apps/web/src/wall/kindMemory.ts) is read in exactly one
+  [kindMemory.ts](../../src/web/wall/kindMemory.ts) is read in exactly one
   place, the rail's HOME, and choosing a kind on `/add` does not write it: what
   the owner is searching TMDB for says nothing about how they read the wall.
 - **2026-09-23 — A kind switches endpoint; it never filters a page.** Hiding
@@ -113,7 +113,7 @@ past 500 whatever its `total_pages` says) and answers
 `{ results, page, hasMore }`, `hasMore` from `total_pages` capped at that 500.
 `TmdbClient.search` returns the page with TMDB's count, and a body that gives
 none reads as the last page. `limit` went: slicing inside a page would skip
-the rows between it and the next one, and nothing in `apps/web` passed it.
+the rows between it and the next one, and nothing in `src/web` passed it.
 
 On the web, `searchQuery` is an infinite query under the same key, so
 chunk 1's patch after an add covers every loaded page, and a *more from TMDB*
@@ -167,7 +167,7 @@ gone in five seconds.
 Landed 2026-09-23. An IMDb id (`tt0903747`), an IMDb title page — localised
 or mobile, whatever follows the id — or a themoviedb.org `/movie/603` or
 `/tv/1396` page answers with the one title it names. `parseTitleReference`
-lives in `packages/shared` beside `parseGuid`: identity is external, and the
+lives in `src/contract` beside `parseGuid`: identity is external, and the
 browser uses it too. Only the whole input counts, so a query with a space in
 it is always a search. `/search` detects it itself and asks
 `TmdbClient.find` instead, so the answer is still a candidate list — one

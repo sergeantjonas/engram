@@ -81,7 +81,6 @@ describe('loadConfig', () => {
     });
     expect(config).toMatchObject({
       WEB_ORIGIN: 'https://engram.vyoh.gg',
-      SESSION_COOKIE_DOMAIN: '.engram.vyoh.gg',
       GITHUB_OAUTH_CLIENT_ID: expect.stringMatching(/^Ov23/),
     });
   });
@@ -89,7 +88,6 @@ describe('loadConfig', () => {
   it('has those of a laptop everywhere else', () => {
     expect(loadConfig({ ...base })).toMatchObject({
       WEB_ORIGIN: 'http://localhost:2011',
-      SESSION_COOKIE_DOMAIN: undefined,
       GITHUB_OAUTH_CLIENT_ID: base.GITHUB_OAUTH_CLIENT_ID,
     });
   });

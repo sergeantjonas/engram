@@ -21,7 +21,6 @@ const config: Config = {
   OWNER_GITHUB_USER_ID: '10808486',
   OAUTH_STATE_SECRET: STATE_SECRET,
   WEB_ORIGIN,
-  SESSION_COOKIE_DOMAIN: undefined,
 };
 
 const owner = { id: 10808486, login: 'sergeantjonas' };
@@ -57,6 +56,9 @@ const setCookies = (response: { headers: Record<string, unknown> }): string[] =>
 
 const cookieNamed = (response: { headers: Record<string, unknown> }, name: string) =>
   setCookies(response).find((value) => value.startsWith(`${name}=`));
+
+const sessionCookies = (response: { headers: Record<string, unknown> }): string[] =>
+  setCookies(response).filter((value) => value.startsWith(`${SESSION_COOKIE}=`));
 
 const nonceOf = (response: { headers: Record<string, unknown> }): string =>
   (cookieNamed(response, STATE_COOKIE) ?? '').slice(`${STATE_COOKIE}=`.length).split(';')[0] ?? '';
@@ -151,7 +153,7 @@ describe('GET /auth/github/callback', () => {
 
   it('stores only the hash of what it put in the cookie', async () => {
     const response = await handshake(start());
-    const token = (cookieNamed(response, SESSION_COOKIE) ?? '')
+    const token = (sessionCookies(response).at(-1) ?? '')
       .slice(`${SESSION_COOKIE}=`.length)
       .split(';')[0];
 
@@ -164,6 +166,17 @@ describe('GET /auth/github/callback', () => {
         .digest('hex'),
     );
     expect(writes[0]?.githubUserId).toBe('10808486');
+  });
+
+  // From before the move, and sent ahead of the new one, which would then not count.
+  it('removes the session cookie of the old domain before setting the new one', async () => {
+    const [removed, set, ...more] = sessionCookies(await handshake(start()));
+
+    expect(more).toEqual([]);
+    expect(set).not.toContain('Domain');
+    expect(set).not.toContain('Max-Age=0');
+    expect(removed).toContain('Domain=.engram.vyoh.gg');
+    expect(removed).toContain('Max-Age=0');
   });
 
   // A state cookie surviving a failed attempt is a replay window.
@@ -344,6 +357,21 @@ describe('POST /auth/logout', () => {
     expect(stub.deleted).toBe(1);
     expect(cookieNamed(response, SESSION_COOKIE)).toContain('Max-Age=0');
     expect(response.headers['cache-control']).toBe('no-store');
+  });
+
+  it('removes the session cookie of the old domain as well', async () => {
+    const response = await signedInAs({}).app.inject({
+      method: 'POST',
+      url: '/api/auth/logout',
+      headers: signedIn,
+    });
+    const [own, old, ...more] = sessionCookies(response);
+
+    expect(more).toEqual([]);
+    expect(own).not.toContain('Domain');
+    expect(own).toContain('Max-Age=0');
+    expect(old).toContain('Domain=.engram.vyoh.gg');
+    expect(old).toContain('Max-Age=0');
   });
 
   // Logging out twice, or with a cookie whose row was already reaped, is a

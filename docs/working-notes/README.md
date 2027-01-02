@@ -38,11 +38,11 @@ reference. Every note carries a `**Status:**` line; trust it over this map.
   built past them, the palette and the type system, with the mockup they were
   approved from in `docs/design/`, plus the
   conventions the build has settled since — tooltips and notices among them.
-  Read before building or changing anything in `apps/web`.
+  Read before building or changing anything in `src/web`.
 - `web-depth.md` — plan. What the three built screens show about the record
   and not about the thing recorded, and the five arcs that close it: synopsis
   and stills, show status, range marks, the YEAR screen and export, the
-  progress bar. Read before scoping any `apps/web` work past the settled
+  progress bar. Read before scoping any `src/web` work past the settled
   screens.
 - `add-search.md` — plan. What `/add`'s search cannot say — a kind, a year,
   a second page, an id — and the seven chunks that let it, with what TMDB's
@@ -52,7 +52,7 @@ reference. Every note carries a `**Status:**` line; trust it over this map.
   against the design — focus, contrast, colour that must hold without hue,
   type that drifted from the note, two layout offsets, and the cover and
   backfill step the mockup drew — and the nine chunks that close it. Read
-  before changing how anything in `apps/web` looks.
+  before changing how anything in `src/web` looks.
 - `now-watching.md` — plan. The band that replaces Next up while something
   plays, fed by Tautulli's playback triggers and held in memory, and why no
   Plex token goes on the box for it. Read before touching the Tautulli

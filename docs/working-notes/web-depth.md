@@ -22,7 +22,7 @@ type split, state vocabulary and the "a control that does nothing is worse
 than no control" rule are applied everywhere. What the review found is
 structural rather than cosmetic. **The app is a ledger of the record and shows
 almost nothing about the thing recorded.** The title's `overview` is stored
-([schema.ts:75](../../apps/api/src/db/schema.ts#L75)) and never sent to the
+([schema.ts:75](../../src/server/db/schema.ts#L75)) and never sent to the
 browser; an episode carries only a name, an air date and a runtime; the add
 screen lists TMDB candidates without artwork. On the page built for
 backfilling S4E7, the only way to know what S4E7 is, is to remember its title.
@@ -121,7 +121,7 @@ The pain point, in cost order. Chunks 1 to 3 spend no TMDB calls.
 
 1. ~~**Send the overview.**~~ Landed 2026-09-21. `GET /titles/:id` carries
    `overview` beside `backdropPath`, `asStranger` passes it through, and
-   `TitleDetail` in [apps/web/src/api/titles.ts](../../apps/web/src/api/titles.ts)
+   `TitleDetail` in [src/web/api/titles.ts](../../src/web/api/titles.ts)
    mirrors it. The header draws it clamped to two lines with a "more" toggle
    that opens in place; the toggle appears only when the clamp is hiding
    something, measured off the box rather than guessed from the length. Two
@@ -157,7 +157,7 @@ The pain point, in cost order. Chunks 1 to 3 spend no TMDB calls.
    does not exist and one row per season is not worth one yet, so the heading
    derives what it can from the cells the grid already holds:
    `SEASON 2 · 2019–2020 · 10 EP · ONE MISSING`. `seasonFacts` in
-   [apps/web/src/title/season-facts.ts](../../apps/web/src/title/season-facts.ts)
+   [src/web/title/season-facts.ts](../../src/web/title/season-facts.ts)
    is pure — `today` comes in as an argument — and unit-tested on plain cells.
    The year range comes off the air dates: one year prints once, no dated
    episode prints no range. The count is every cell. The state reuses
@@ -222,7 +222,7 @@ The pain point, in cost order. Chunks 1 to 3 spend no TMDB calls.
    `airing` block — `lastAirDate`, `next` as `{season, number, airDate}`,
    `fetchedAt` — that `asStranger` passes whole, since nothing in it was
    written by hand. `airingLine` in
-   [apps/web/src/title/airing.ts](../../apps/web/src/title/airing.ts) is the
+   [src/web/title/airing.ts](../../src/web/title/airing.ts) is the
    pure derivation, `today` passed in, unit-tested on plain inputs; the header
    draws its answer after the record's state, the dates in mono. The words:
    `Returning`, `Ended`, `Cancelled` (TMDB spells it *Canceled*), anything else
@@ -495,7 +495,7 @@ The pain point, in cost order. Chunks 1 to 3 spend no TMDB calls.
    local record: 461 plays over 24 titles, all exact, 116 KB.
 
    The counting followed, pure and unit-tested in
-   [apps/web/src/year/viewings.ts](../../apps/web/src/year/viewings.ts).
+   [src/web/year/viewings.ts](../../src/web/year/viewings.ts).
    `dayOf` is the rule for which day a play is on: an exact play in the
    viewer's zone, a day entered by hand as written — read as an instant in
    UTC, not cut from the string Postgres prints in its session's zone — and a

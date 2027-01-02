@@ -5,6 +5,7 @@ import {
   type CookieOptions,
   expireCookie,
   isSecureOrigin,
+  OLD_COOKIE_DOMAIN,
   parseCookieHeader,
   SESSION_COOKIE,
   STATE_COOKIE,
@@ -52,8 +53,9 @@ export function registerAuthRoutes(
   const cookie = (maxAgeMs: number): CookieOptions => ({
     maxAgeMs,
     secure: isSecureOrigin(config.WEB_ORIGIN),
-    domain: config.SESSION_COOKIE_DOMAIN,
   });
+  const expireOldSession = (): string =>
+    expireCookie(SESSION_COOKIE, { ...cookie(0), domain: OLD_COOKIE_DOMAIN });
 
   const isOwner = (identity: GithubIdentity): boolean =>
     String(identity.id) === config.OWNER_GITHUB_USER_ID;
@@ -110,7 +112,7 @@ export function registerAuthRoutes(
     await revokeSession(db, token);
 
     return reply
-      .header('set-cookie', expireCookie(SESSION_COOKIE, cookie(0)))
+      .header('set-cookie', [expireCookie(SESSION_COOKIE, cookie(0)), expireOldSession()])
       .header('cache-control', 'no-store')
       .code(204)
       .send();
@@ -166,10 +168,12 @@ export function registerAuthRoutes(
     }
 
     const session = await createSession(db, exchange.identity, new Date());
-    reply.header(
-      'set-cookie',
+    // The old one first: to a browser that takes the two for one cookie, as the
+    // first RFC 6265 reads, the last line wins.
+    reply.header('set-cookie', [
+      expireOldSession(),
       serializeCookie(SESSION_COOKIE, session.token, cookie(SESSION_TTL_MS)),
-    );
+    ]);
 
     // Clamped again on the way out. The signature proves the value is the one
     // that was minted, never that minting clamped it — and this is the line

@@ -5,12 +5,13 @@
 ## Now
 
 In flight as of 2026-12-27: reading the library without the container on the
-slot (Next, item 11). Production runs `main`. Still open:
+slot (Next, item 11). Production runs the last version of before the files moved
+(2026-12-31), and `main` goes live with the move to the author's platform. Still open:
 what *Next up* means for a film (Next, item 2), and the two undecided questions
 under [Decisions still open](#decisions-still-open). The rest of this section is
 the record of how the web app was built.
 
-**`apps/web`** — Vite + React SPA on port 2011, shaped by the settled design: a
+**`src/web`** — Vite + React SPA on port 2011, shaped by the settled design: a
 poster wall filtered by a row of counted facets, a title page built around the
 episode grid, and adding a title by hand as a screen of its own. The design was settled
 2026-09-16 and is written down in [web-design.md](web-design.md), with the
@@ -19,7 +20,7 @@ Tailwind v4 with Radix primitives and no shadcn, settled 2026-09-18.
 
 The scaffold landed 2026-09-19: the shell asks `/auth/me` and offers sign-in or
 sign-out, `/login` explains the reason the API's callback sent the browser back
-with, and the API client sends credentials to `VITE_API_ORIGIN`. Radix joined
+with, and the API client calls `/api` on the page's own address. Radix joined
 with the title page, which is the first screen that needed a primitive: one
 popover package, not the umbrella. The screens land in this order, one commit
 each:
@@ -220,7 +221,7 @@ the viewer wants of a title. The SPA calls all four.
    takes the library from 12 titles to 82 — 53 shows and 29 movies — and the
    wall has only ever been seen at 12. Movies are not the problem: the code is
    already kind-aware end to end, audited 2026-09-21. `deriveState` returns
-   only `seen` or `unwatched` for a movie ([apps/api/src/titles/plan.ts:121](../../apps/api/src/titles/plan.ts#L121)),
+   only `seen` or `unwatched` for a movie ([src/server/titles/plan.ts:121](../../src/server/titles/plan.ts#L121)),
    so `going`, `drifting` and `gaps` cannot false-match one; `episodesInScope`
    gives a film a single null slot and rejects a season scope; the title page
    already branches on `film` and drops the grid. A movie section as a separate
@@ -241,7 +242,7 @@ the viewer wants of a title. The SPA calls all four.
      that in one word would be a synonym for two controls already there. What
      is still unfilled is the next-up band's shape for a film: `GET /next-up`
      is `where t.kind = 'show'`
-     ([apps/api/src/titles/next-up.ts:133](../../apps/api/src/titles/next-up.ts#L133))
+     ([src/server/titles/next-up.ts:133](../../src/server/titles/next-up.ts#L133))
      and the band is simply hidden under Movies rather than answered.
    - ~~**The `onDisk` null problem goes away.**~~ The walk gave
      `library_presence` its first 81 rows, so `onDisk` means something now.
@@ -483,7 +484,7 @@ the viewer wants of a title. The SPA calls all four.
   the reason as part of the mark, or leave it and treat the bulk mark as the
   later and better-informed claim.
 - **How long a show sits before it is drifting.** `DRIFTING_AFTER_DAYS` in
-  `apps/web/src/wall/facets.ts` is 180. It was judged against a library of
+  `src/web/wall/facets.ts` is 180. It was judged against a library of
   eleven where it separated four abandoned shows from five in rotation — and
   that library no longer exists to judge against. As of 2026-09-21 the record
   holds twelve titles of which ten are finished, so exactly two are in progress
@@ -499,7 +500,7 @@ the viewer wants of a title. The SPA calls all four.
   nothing captured before it. **No legacy agents on this server.** All 81 items
   carry `plex://` and a modern `imdb` / `tmdb` / `tvdb` trio, and no guid
   anywhere in the dump matches `com.plexapp.agents`. `parseGuid` still handles
-  the legacy form ([packages/shared/src/guid.ts](../../packages/shared/src/guid.ts)),
+  the legacy form ([src/contract/guid.ts](../../src/contract/guid.ts)),
   so a library that arrives with one is parsed; the season and episode it
   carries stay discarded, which costs nothing while no such library exists.
 
@@ -510,6 +511,12 @@ the viewer wants of a title. The SPA calls all four.
 
 ## Done
 
+- **2027-01-02** — One address. The page and the API share a name, so the CORS
+  headers, the preflight and the guard's own look at `Origin` are gone.
+  `@vyoh/server` refuses a change from any other page, at whatever address Engram
+  runs. The session cookie is for that one host, and signing in or out also removes
+  the one that was for `.engram.vyoh.gg`. `GET /auth/*` without `/api` is a 404
+  again. The README and these notes name the new places.
 - **2027-01-01** — One package, in the shape of the author's other projects, with
   their pipeline. The server is in `src/server`, the page in `src/web`, and what
   both use in `src/contract`. Fastify serves the page. `main` no longer makes the

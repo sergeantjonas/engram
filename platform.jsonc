@@ -1,7 +1,7 @@
 {
   "$schema": "./node_modules/@vyoh/platform/project.schema.json",
   "name": "engram", // a-z, 0-9 and dashes; folder, image and container
-  "address": "engram.vyoh.gg",
+  "address": "engram-next.vyoh.gg",
   "database": "postgres-18",
   // It used 235 MB at most on the server, with the nightly backfill.
   "memory": 512,

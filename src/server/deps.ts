@@ -17,10 +17,11 @@ export function loadDeps(): AppDeps {
       clientId: config.GITHUB_OAUTH_CLIENT_ID,
       clientSecret: config.GITHUB_OAUTH_CLIENT_SECRET,
     }),
-    notify: config.NOTIFY_SECRET
-      ? createNotifyClient({ origin: NOTIFY_ORIGIN, secret: config.NOTIFY_SECRET })
-      : null,
-    checkIn: config.HC_PING_KEY ? createCheckIn({ key: config.HC_PING_KEY }) : null,
+    notify:
+      config.SENDS && config.NOTIFY_SECRET
+        ? createNotifyClient({ origin: NOTIFY_ORIGIN, secret: config.NOTIFY_SECRET })
+        : null,
+    checkIn: config.SENDS && config.HC_PING_KEY ? createCheckIn({ key: config.HC_PING_KEY }) : null,
     tautulliStatus: (stop) => readTautulliStatus(TAUTULLI_STATUS_URL, undefined, stop),
   };
 }

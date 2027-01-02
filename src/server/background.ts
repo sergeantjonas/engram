@@ -65,7 +65,7 @@ export function registerBackgroundWork(app: Server, deps: BackgroundDeps): void 
   if (tmdb === null) {
     log.warn('no TMDB_API_KEY: nothing is backfilled');
   } else {
-    if (checkIn === null) log.warn('no HC_PING_KEY: nobody hears how the backfill ends');
+    if (checkIn === null) log.warn('no check-in: nobody hears how the backfill ends');
     app.register(
       daily(db, jobs, {
         // Pulse will know it by this name.

@@ -6,7 +6,9 @@
 
 In flight as of 2026-12-27: reading the library without the container on the
 slot (Next, item 11). Production runs the last version of before the files moved
-(2026-12-31), and `main` goes live with the move to the author's platform. Still open:
+(2026-12-31), and `main` goes live with the move to the author's platform. Before
+that it is rehearsed at engram-next.vyoh.gg on a copy of the record, and sends no
+alerts from there (`SENDS` in `src/server/settings.ts`). Still open:
 what *Next up* means for a film (Next, item 2), and the two undecided questions
 under [Decisions still open](#decisions-still-open). The rest of this section is
 the record of how the web app was built.

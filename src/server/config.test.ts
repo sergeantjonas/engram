@@ -1,5 +1,7 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { loadConfig, loadDatabaseUrl } from './config.ts';
+import { LIVE } from './settings.ts';
 
 const base = {
   DATABASE_URL: 'postgres://engram:engram@localhost:55432/engram',
@@ -80,9 +82,16 @@ describe('loadConfig', () => {
       WEB_ORIGIN: 'https://elsewhere.example',
     });
     expect(config).toMatchObject({
-      WEB_ORIGIN: 'https://engram.vyoh.gg',
+      WEB_ORIGIN: 'https://engram-next.vyoh.gg',
       GITHUB_OAUTH_CLIENT_ID: expect.stringMatching(/^Ov23/),
     });
+  });
+
+  // With only one of the two changed, a sign-in would end on another site.
+  it('comes back from a sign-in to the address that the platform has', () => {
+    const project = readFileSync('platform.jsonc', 'utf8');
+    const address = /^\s*"address": "([^"]+)"/m.exec(project)?.[1];
+    expect(LIVE.WEB_ORIGIN).toBe(`https://${address}`);
   });
 
   it('has those of a laptop everywhere else', () => {

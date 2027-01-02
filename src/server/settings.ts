@@ -11,16 +11,26 @@ export interface Settings {
   WEB_ORIGIN: string;
   /** The OAuth app at GitHub. Every sign-in shows it in the address. */
   GITHUB_OAUTH_CLIENT_ID: string;
+  /**
+   * Whether alerts go to the notify hub, and the end of the backfill to
+   * healthchecks.io. Off while another Engram does both with the same secrets.
+   * Tautulli and Sonarr report only to that one, so this one would call an
+   * episode late that has arrived, and a good backfill here would hide one that
+   * failed there. Alerts are decided all the same, and wait.
+   */
+  SENDS: boolean;
 }
 
 export const LIVE: Settings = {
-  WEB_ORIGIN: 'https://engram.vyoh.gg',
-  GITHUB_OAUTH_CLIENT_ID: 'Ov23li4Lcqv5XgUppIrS',
+  WEB_ORIGIN: 'https://engram-next.vyoh.gg',
+  GITHUB_OAUTH_CLIENT_ID: 'Ov23liL9qrt7pnyeXbe3',
+  SENDS: false,
 };
 
 /** On a laptop, where the OAuth app is another one and its id is in `.env`. */
 export const LOCAL: Omit<Settings, 'GITHUB_OAUTH_CLIENT_ID'> = {
   WEB_ORIGIN: 'http://localhost:2011',
+  SENDS: true,
 };
 
 /**
@@ -64,6 +74,7 @@ export const TAUTULLI_STATUS_URL = 'https://tautulli.vyoh.gg/tautulli/server_sta
 
 /**
  * The notify hub, which owns the Discord webhook, so Engram never holds one.
- * Alerts go there once `NOTIFY_SECRET` is set, and wait in `alert` until then.
+ * Alerts go there once `NOTIFY_SECRET` is set and the site `SENDS`, and wait in
+ * `alert` until then.
  */
 export const NOTIFY_ORIGIN = 'https://notify.vyoh.gg';
